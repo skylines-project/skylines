@@ -29,29 +29,38 @@ class Event(db.Model):
     # The user that caused the event
 
     actor_id = db.Column(
-        Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        Integer,
+        db.ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     actor = db.relationship("User", foreign_keys=[actor_id], innerjoin=True)
 
     # A user if this event is about a user (e.g. actor following user)
 
-    user_id = db.Column(Integer, db.ForeignKey("users.id", ondelete="CASCADE"))
+    user_id = db.Column(
+        Integer, db.ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
     user = db.relationship("User", foreign_keys=[user_id])
 
     # A club if this event is about a club (e.g. actor joining club)
 
-    club_id = db.Column(Integer, db.ForeignKey("clubs.id", ondelete="CASCADE"))
+    club_id = db.Column(
+        Integer, db.ForeignKey("clubs.id", ondelete="CASCADE"), index=True
+    )
     club = db.relationship("Club")
 
     # A flight if this event is about a flight
 
-    flight_id = db.Column(Integer, db.ForeignKey("flights.id", ondelete="CASCADE"))
+    flight_id = db.Column(
+        Integer, db.ForeignKey("flights.id", ondelete="CASCADE"), index=True
+    )
     flight = db.relationship("Flight")
 
     # A flight comment if this event is about a flight comment
 
     flight_comment_id = db.Column(
-        Integer, db.ForeignKey("flight_comments.id", ondelete="CASCADE")
+        Integer, db.ForeignKey("flight_comments.id", ondelete="CASCADE"), index=True
     )
     flight_comment = db.relationship("FlightComment")
 

@@ -20,14 +20,20 @@ class Notification(db.Model):
     # The event of this notification
 
     event_id = db.Column(
-        Integer, db.ForeignKey("events.id", ondelete="CASCADE"), nullable=False
+        Integer,
+        db.ForeignKey("events.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     event = db.relationship("Event", innerjoin=True)
 
     # The recipient of this notification
 
     recipient_id = db.Column(
-        Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        Integer,
+        db.ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     recipient = db.relationship("User", innerjoin=True)
 
