@@ -305,3 +305,154 @@ def test_failing_fix(server, test_user):
     # Check if the message was properly received
     assert TrackingFix.query().count() == 0
     assert commitmock.called
+
+
+# --- Midnight rollover tests ---
+
+
+@pytest.mark.parametrize(
+    "now_dt,fix_time_s,expected_dt",
+    [
+        # Forward rollover: server at 00:05, fix at 23:50 (late/queued packets)
+        (
+            datetime(2024, 6, 15, 0, 5, 0),
+            23 * 3600 + 50 * 60,
+            datetime(2024, 6, 14, 23, 50, 0),
+        ),
+        # Reverse rollover: server at 23:59, fix at 00:01 (ahead client clocks)
+        (
+            datetime(2024, 6, 15, 23, 59, 0),
+            0 * 3600 + 1 * 60,
+            datetime(2024, 6, 16, 0, 1, 0),
+        ),
+        # Same-day: server at 12:00, fix at 11:45
+        (
+            datetime(2024, 6, 15, 12, 0, 0),
+            11 * 3600 + 45 * 60,
+            datetime(2024, 6, 15, 11, 45, 0),
+        ),
+    ],
+    ids=["forward_rollover", "reverse_rollover", "same_day"],
+)
+def test_midnight_rollover(server, test_user, now_dt, fix_time_s, expected_dt):
+    """Fix timestamps roll over correctly around midnight"""
+    message = create_fix_message(
+        test_user.tracking_key,
+        fix_time_s * 1000,
+        latitude=52.0,
+        longitude=7.0,
+    )
+
+    with patch("skylines.tracking.server.datetime") as dt_mock:
+        dt_mock.utcnow.return_value = now_dt
+        server.handle(message, HOST_PORT)
+
+    fix = TrackingFix.query().one()
+    assert fix.time == expected_dt
+
+
+def test_bad_timestamp_uses_server_time(server, test_user):
+    """Timestamps outside the acceptance window fall back to server time"""
+    now_dt = datetime(2024, 6, 15, 12, 0, 0)
+    # 6 hours behind -- well outside [-1800s, +180s]
+    fix_time_s = 6 * 3600
+
+    message = create_fix_message(
+        test_user.tracking_key,
+        fix_time_s * 1000,
+        latitude=52.0,
+        longitude=7.0,
+    )
+
+    with patch("skylines.tracking.server.datetime") as dt_mock:
+        dt_mock.utcnow.return_value = now_dt
+        server.handle(message, HOST_PORT)
+
+    fix = TrackingFix.query().one()
+    assert fix.time == now_dt
+
+
+def test_future_timestamp_beyond_window_uses_server_time(server, test_user):
+    """Timestamps > +180s in the future fall back to server time"""
+    now_dt = datetime(2024, 6, 15, 12, 0, 0)
+    # 5 minutes (300s) ahead -- outside the +180s future cap
+    fix_time_s = 12 * 3600 + 5 * 60
+
+    message = create_fix_message(
+        test_user.tracking_key,
+        fix_time_s * 1000,
+        latitude=52.0,
+        longitude=7.0,
+    )
+
+    with patch("skylines.tracking.server.datetime") as dt_mock:
+        dt_mock.utcnow.return_value = now_dt
+        server.handle(message, HOST_PORT)
+
+    fix = TrackingFix.query().one()
+    assert fix.time == now_dt
+
+
+# --- USER_NAME_REQUEST tests ---
+
+
+def create_user_name_request_message(tracking_key, user_id):
+    """Build a USER_NAME_REQUEST packet for a given user_id"""
+    message = struct.pack(
+        "!IHHQII",
+        _server.MAGIC,
+        0,
+        _server.TYPE_USER_NAME_REQUEST,
+        tracking_key,
+        user_id,
+        0,  # Reserved padding to match expected 8-byte payload
+    )
+    return set_crc(message)
+
+
+def test_user_name_request_found(server, test_user):
+    """USER_NAME_REQUEST returns user data when user exists"""
+    test_user.first_name = u"Test"
+    test_user.last_name = u"Pilot"
+    db.session.commit()
+
+    message = create_user_name_request_message(test_user.tracking_key, test_user.id)
+
+    responses = []
+    server.socket = Mock()
+    server.socket.sendto = Mock(side_effect=lambda data, addr: responses.append(data))
+
+    server.handle(message, HOST_PORT)
+
+    assert len(responses) == 1
+    response = responses[0]
+
+    header = struct.unpack("!IHHQ", response[:16])
+    assert header[0] == _server.MAGIC
+    assert header[2] == _server.TYPE_USER_NAME_RESPONSE
+    assert check_crc(response)
+
+
+def test_user_name_request_not_found(server, test_user):
+    """USER_NAME_REQUEST returns NOT_FOUND for nonexistent user"""
+    message = create_user_name_request_message(test_user.tracking_key, 999999)
+
+    responses = []
+    server.socket = Mock()
+    server.socket.sendto = Mock(side_effect=lambda data, addr: responses.append(data))
+
+    server.handle(message, HOST_PORT)
+
+    assert len(responses) == 1
+    response = responses[0]
+
+    header = struct.unpack("!IHHQ", response[:16])
+    assert header[0] == _server.MAGIC
+    assert header[2] == _server.TYPE_USER_NAME_RESPONSE
+    assert check_crc(response)
+
+    # Check USER_FLAG_NOT_FOUND is set in the flags field
+    # Payload structure: user_id (I), flags (I), club_id (I), len/padding (4B), 2I
+    payload = struct.unpack("!IIIBBBBII", response[16:48])
+    flags = payload[1]
+    assert flags & _server.USER_FLAG_NOT_FOUND
