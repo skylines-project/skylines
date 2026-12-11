@@ -51,12 +51,14 @@ class User(db.Model):
 
     # The user's club (optional)
 
-    club_id = db.Column(Integer, db.ForeignKey("clubs.id", ondelete="SET NULL"))
+    club_id = db.Column(
+        Integer, db.ForeignKey("clubs.id", ondelete="SET NULL"), index=True
+    )
     club = db.relationship("Club", foreign_keys=[club_id], backref="members")
 
     # Tracking key, delay in minutes and other settings
 
-    tracking_key = db.Column(BigInteger, nullable=False, index=True)
+    tracking_key = db.Column(BigInteger, nullable=False, unique=True, index=True)
     tracking_delay = db.Column(SmallInteger, nullable=False, default=0)
 
     tracking_callsign = db.Column(Unicode(5))
@@ -204,7 +206,19 @@ class User(db.Model):
     ##############################
 
     def generate_tracking_key(self):
-        self.tracking_key = struct.unpack("I", os.urandom(4))[0]
+        # Unique index on users.tracking_key is the concurrency safety net
+        # for simultaneous inserts.
+        max_retries = 10
+        for _ in range(max_retries):
+            candidate = struct.unpack("I", os.urandom(4))[0]
+            if User.by_tracking_key(candidate) is None:
+                self.tracking_key = candidate
+                return
+        raise RuntimeError(
+            "Failed to generate unique tracking_key after {} attempts".format(
+                max_retries
+            )
+        )
 
     @property
     def tracking_key_hex(self):
