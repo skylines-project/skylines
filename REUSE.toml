@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: SkyLines contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+version = 1
+
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "SkyLines contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = "ember/public/3d/**"
+SPDX-FileCopyrightText = "XCSoar contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
