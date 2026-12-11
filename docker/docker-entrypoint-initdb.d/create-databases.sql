@@ -1,9 +1,12 @@
-CREATE DATABASE skylines;
+-- skylines database is created by POSTGRES_DB; just ensure extensions exist
 \connect skylines;
-CREATE EXTENSION postgis;
-CREATE EXTENSION fuzzystrmatch;
+CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;
 
-CREATE DATABASE skylines_test;
+-- Create test database if it doesn't exist
+SELECT 'CREATE DATABASE skylines_test'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'skylines_test')\gexec
+
 \connect skylines_test;
-CREATE EXTENSION postgis;
-CREATE EXTENSION fuzzystrmatch;
+CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;
