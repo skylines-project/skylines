@@ -94,14 +94,17 @@ class TrackingServer(DatagramServer):
 
         now = datetime.utcnow()
         now_s = ((now.hour * 60) + now.minute) * 60 + now.second
-        if now_s - 1800 < time_of_day_s < now_s + 180:
-            fix.time = datetime.combine(now.date(), time_of_day)
-        elif now_s < 1800 and time_of_day_s > 23 * 3600:
-            # midnight rollover occurred
-            fix.time = datetime.combine(now.date(), time_of_day) - timedelta(days=1)
+
+        # Circular delta handles midnight rollover in both directions.
+        # Accept fixes from 30 min behind (-1800s) to 3 min ahead (+180s).
+        diff_s = (time_of_day_s - now_s + 43200) % 86400 - 43200
+        if -1800 <= diff_s <= 180:
+            fix.time = (now + timedelta(seconds=diff_s)).replace(
+                microsecond=time_of_day.microsecond
+            )
         else:
             log("bad time stamp: " + str(time_of_day))
-            fix.time = datetime.utcnow()
+            fix.time = now
 
         fix.time_visible = fix.time + timedelta(minutes=pilot.tracking_delay)
 
