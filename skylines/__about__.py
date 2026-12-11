@@ -7,4 +7,4 @@ __version__ = "0.1.0"
 __author__ = "Tobias Bieniek"
 __email__ = "tobias.bieniek@gmx.de"
 
-__license__ = "AGPLv3"
+__license__ = "AGPL-3.0-or-later"
