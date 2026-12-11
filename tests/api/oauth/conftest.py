@@ -10,7 +10,7 @@ from skylines.app import SkyLines
 from skylines.model import User
 from skylines.database import db as _db
 
-ORIGIN = "https://www.google.com"
+ORIGIN = "https://skylines.aero"
 
 
 @pytest.fixture(scope="session")
