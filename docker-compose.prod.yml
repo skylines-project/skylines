@@ -15,6 +15,7 @@
 volumes:
   postgres_data:
   files_data:
+  mapproxy_cache:
   caddy_data:
   caddy_config:
 
@@ -29,6 +30,7 @@ x-app-env: &app-env
   SMTP_SERVER: ${SMTP_SERVER:-localhost}
   EMAIL_FROM: ${EMAIL_FROM:-SkyLines <no-reply@skylines.aero>}
   SKYLINES_MAP_TILE_URL: ${SKYLINES_MAP_TILE_URL:-/mapproxy}
+  HOME: /tmp
 
 x-app: &app
   image: ${SKYLINES_IMAGE:-ghcr.io/skylines-project/skylines:latest}
@@ -37,13 +39,19 @@ x-app: &app
     dockerfile: Dockerfile
   environment:
     <<: *app-env
-    C_FORCE_ROOT: "1"
   depends_on:
     db:
       condition: service_healthy
     redis:
       condition: service_healthy
   restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=256m
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
 
 services:
   db:
@@ -143,6 +151,8 @@ services:
         wsgi_mapproxy:application
     expose:
       - "9109"
+    volumes:
+      - mapproxy_cache:/home/skylines/code/mapproxy/cache_data
     depends_on:
       db:
         condition: service_healthy
@@ -166,3 +176,12 @@ services:
       api:
         condition: service_healthy
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
