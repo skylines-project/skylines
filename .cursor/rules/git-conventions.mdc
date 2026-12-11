@@ -47,3 +47,8 @@ No prefix when the change is project-wide or self-evident:
 - Use backticks around code identifiers: `` `ApplicationRouteMixin` ``
 - Reference PR numbers in parentheses when applicable: `(#2457)`
 - Multi-commit branches use a consistent scope prefix: `simple-auth: ...`, `weglide: ...`
+
+## Branch & PR Hygiene
+
+- Rebase on `master` with linear git history (no merge commits)
+- No bot/AI attribution in commits (author/committer, `Co-authored-by:` trailers) or PR descriptions/footers
