@@ -1,5 +1,12 @@
 # Installing SkyLines
 
+> **Note:** For new installations, we recommend using Docker. See
+> [INSTALL.docker.md](INSTALL.docker.md) for development or
+> [docs/DEPLOY.docker.md](docs/DEPLOY.docker.md) for production deployment.
+> This guide is for native (non-Docker) installation.
+
+---
+
 *SkyLines* has quite many dependencies and is not always easy to install for
 new developers. Please don't hesitate to
 [ask for help](README.md#contact-and-contributing) if you hit any roadblocks.

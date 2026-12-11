@@ -1,5 +1,11 @@
 # Vagrant
 
+> **Note:** For new installations, we recommend using Docker instead of Vagrant.
+> See [INSTALL.docker.md](INSTALL.docker.md) for development or
+> [docs/DEPLOY.docker.md](docs/DEPLOY.docker.md) for production deployment.
+
+---
+
 [Vagrant](http://www.vagrantup.com/) is a wrapper around
 [VirtualBox](http://www.virtualbox.org/).
 
