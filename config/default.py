@@ -31,6 +31,7 @@ CACHE_TYPE = "simple"
 
 SQLALCHEMY_DATABASE_URI = "postgresql:///skylines"
 SQLALCHEMY_TRACK_MODIFICATIONS = False
+SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 1800}
 
 ASSETS_LOAD_DIR = os.path.join(base, "skylines", "frontend", "static")
 

@@ -13,6 +13,7 @@ SQLALCHEMY_DATABASE_URI = os.getenv(
     "DATABASE_URL", "postgresql://postgres:postgres@db/skylines"
 )
 SQLALCHEMY_TRACK_MODIFICATIONS = False
+SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 1800}
 
 CACHE_TYPE = os.getenv("CACHE_TYPE", "simple")
 
