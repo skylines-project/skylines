@@ -17,9 +17,9 @@ from .geo import Location
 class TrackingFix(db.Model):
     __tablename__ = "tracking_fixes"
 
-    id = db.Column(Integer, autoincrement=True, primary_key=True)
+    id = db.Column(BigInteger, autoincrement=True, primary_key=True)
 
-    time = db.Column(DateTime, nullable=False, default=datetime.utcnow)
+    time = db.Column(DateTime, nullable=False, default=datetime.utcnow, index=True)
     time_visible = db.Column(DateTime, nullable=False, default=datetime.utcnow)
 
     location_wkt = db.Column("location", Geometry("POINT", srid=4326))
@@ -36,7 +36,6 @@ class TrackingFix(db.Model):
         Integer,
         db.ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
-        index=True,
     )
     pilot = db.relationship("User", innerjoin=True)
 
