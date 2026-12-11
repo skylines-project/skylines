@@ -84,7 +84,12 @@ services:
   migrate:
     <<: *app
     command: >
-      sh -c "python manage.py migrate upgrade 2>/dev/null || python manage.py db create"
+      sh -c "set -e;
+        if python -c 'from skylines.app import create_app; from skylines.database import db; app = create_app(); app.app_context().push(); db.engine.execute(\"SELECT 1 FROM alembic_version LIMIT 1\")' 2>/dev/null; then
+          python manage.py migrate upgrade;
+        else
+          python manage.py db create;
+        fi"
     restart: "no"
     depends_on:
       db:
