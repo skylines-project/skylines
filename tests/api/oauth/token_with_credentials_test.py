@@ -1,6 +1,6 @@
 from werkzeug.datastructures import Headers
 
-ORIGIN = "https://www.google.com"
+ORIGIN = "https://skylines.aero"
 
 
 def test_405_for_get(client):
