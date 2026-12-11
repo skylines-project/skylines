@@ -176,8 +176,7 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     environment:
-      DOMAIN: ${DOMAIN:-localhost}
-      TLS_EMAIL: ${TLS_EMAIL:-}
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     depends_on:
       api:
         condition: service_healthy
