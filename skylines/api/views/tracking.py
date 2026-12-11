@@ -162,7 +162,7 @@ def json(user_id):
 
 def _get_flight_path(pilot, threshold=0.001, last_update=None):
     fp = _get_flight_path2(pilot, last_update=last_update)
-    if not fp:
+    if not fp or len(fp) < 2:
         return None
 
     num_levels = 4

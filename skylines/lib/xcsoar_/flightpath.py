@@ -55,7 +55,9 @@ def run_flight_path(path, max_points=None, qnh=None):
         flight.setQNH(qnh)
 
     if max_points:
-        flight.reduce(threshold=0, max_points=max_points)
+        fixes = flight.path()
+        if len(fixes) >= 2:
+            flight.reduce(threshold=0, max_points=max_points)
 
     return flight.path()
 
