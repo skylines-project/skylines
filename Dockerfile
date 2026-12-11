@@ -99,9 +99,21 @@ RUN mkdir -p /home/skylines/code/htdocs/files \
 ARG GIT_SHA=unknown
 ENV GIT_SHA=$GIT_SHA
 
+# Create non-root user (UID/GID 10001 to avoid collision with host users)
+RUN groupadd -g 10001 skylines && \
+    useradd -u 10001 -g 10001 -s /bin/false skylines
+
+# Writable runtime directories owned by skylines user
+RUN chown 10001:10001 /home/skylines/code/htdocs/files \
+                      /home/skylines/code/htdocs/srtm && \
+    mkdir -p /home/skylines/code/mapproxy/cache_data && \
+    chown 10001:10001 /home/skylines/code/mapproxy/cache_data
+
 EXPOSE 5000
 
 ENV SKYLINES_CONFIG=/home/skylines/code/config/docker.py
+
+USER 10001:10001
 
 CMD ["gunicorn", \
      "--bind", "0.0.0.0:5000", \
