@@ -281,10 +281,10 @@ class TrackingServer(DatagramServer):
                 0,
             )
             response = set_crc(response)
-            self.transport.write(response, (host, port))
+            self.socket.sendto(response, (host, port))
 
             log(
-                "%s, USER_NAME_REQUEST %s -> NOT_FOUND"
+                "%s USER_NAME_REQUEST %s -> NOT_FOUND"
                 % (host, pilot.name.encode("utf8", "ignore"))
             )
 
