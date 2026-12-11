@@ -327,10 +327,14 @@ def _get_flight_path(flight, threshold=0.001, max_points=3000):
     if flight.qnh:
         xcsoar_flight.setQNH(flight.qnh)
 
+    fixes = xcsoar_flight.path()
+    if len(fixes) < 2:
+        return None
+
     begin = flight.takeoff_time - timedelta(seconds=2 * 60)
     end = flight.landing_time + timedelta(seconds=2 * 60)
 
-    if begin > end:
+    if begin > end or sum(1 for f in fixes if begin <= f[0] < end) < 2:
         begin = datetime.min
         end = datetime.max
 
@@ -680,13 +684,15 @@ def near(flight_id):
 
     def add_flight_path(flight):
         trace = _get_flight_path(flight, threshold=0.0001, max_points=10000)
+        if trace is None:
+            return None
         trace["additional"] = dict(
             registration=flight.registration, competition_id=flight.competition_id
         )
 
         return trace
 
-    return jsonify(flights=list(map(add_flight_path, flights)))
+    return jsonify(flights=[t for t in map(add_flight_path, flights) if t is not None])
 
 
 @flights_blueprint.route("/flights/<flight_id>", methods=["POST"], strict_slashes=False)
