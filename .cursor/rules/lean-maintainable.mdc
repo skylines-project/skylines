@@ -5,11 +5,32 @@ alwaysApply: true
 
 # Lean & Maintainable Code Bar
 
+Ponytail principles adapted from https://github.com/DietrichGebert/ponytail (MIT).
+
+## Before Writing
+
+- Read the code the change touches and trace every place it reaches: callers, tests, fixtures, config, exports
+- Check what could break for users: data that could be destroyed or exposed, callers that stop working
+
 ## Minimal Changes
 
 - Make the smallest change that solves the problem
 - One concern per PR; no drive-by refactors
 - No extra abstractions, layers, or indirection unless they pay for themselves
+
+### Reuse Ladder (stop at the first rung that fully works)
+
+1. Skip unrequested features, options, and config
+2. Reuse existing helpers and patterns in this codebase
+3. Use stdlib or platform features
+4. Use an installed dependency (never add one for a few lines)
+5. One clear line if readable at a glance
+6. Otherwise: minimum complete diff
+
+## Bug Fixes
+
+- Grep every caller of the function you touch first
+- Fix the root cause once in shared code
 
 ## Human-Readable
 
@@ -21,8 +42,26 @@ alwaysApply: true
 
 - Only where intent isn't obvious from the code itself
 - Explain *why*, not *what*
+- Shortcuts with a known limit: `shortcut: <limit>, <when to revisit>`
+
+## Testing
+
+- Non-trivial logic (branches, loops, parsers, security, data handling) ships with a small test
+- Trivial changes need none
 
 ## Dependencies
 
 - Prefer fixing or pinning over large upgrades
 - Upgrade dependencies only when the task explicitly calls for modernization
+
+## Never Cut
+
+- Trust-boundary validation
+- Error handling that prevents data loss
+- Security
+- Accessibility
+- Anything explicitly requested
+
+## Reply Footer
+
+End replies with one or two lines noting what was skipped or not checked and any risk.
