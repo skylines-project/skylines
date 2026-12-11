@@ -76,7 +76,7 @@ class Flight(db.Model):
     landing_location_wkt = db.Column("landing_location", Geometry("POINT", srid=4326))
 
     takeoff_airport_id = db.Column(
-        Integer, db.ForeignKey("airports.id", ondelete="SET NULL")
+        Integer, db.ForeignKey("airports.id", ondelete="SET NULL"), index=True
     )
     takeoff_airport = db.relationship("Airport", foreign_keys=[takeoff_airport_id])
 
@@ -98,7 +98,10 @@ class Flight(db.Model):
     olc_plus_score = db.Column(Float)
 
     igc_file_id = db.Column(
-        Integer, db.ForeignKey("igc_files.id", ondelete="CASCADE"), nullable=False
+        Integer,
+        db.ForeignKey("igc_files.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     igc_file = db.relationship("IGCFile", backref="flights", innerjoin=True)
 
