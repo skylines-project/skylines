@@ -204,6 +204,8 @@ jobs:
           tags: |
             type=sha,prefix=sha-
             type=raw,value=latest
+          labels: |
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
 
       - name: Build and push
         id: build
