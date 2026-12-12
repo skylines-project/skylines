@@ -33,7 +33,6 @@ SKYLINES_FILES_PATH = os.getenv(
 SKYLINES_ELEVATION_PATH = os.getenv(
     "SKYLINES_ELEVATION_PATH", os.path.join(_base, "htdocs", "srtm")
 )
-SKYLINES_MAPSERVER_PATH = os.path.join(_base, "mapserver")
 
 SKYLINES_TEMPORARY_DIR = "/tmp"
 SKYLINES_LISTS_DISPLAY_LENGTH = 50

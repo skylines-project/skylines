@@ -63,7 +63,6 @@ module('Acceptance | flight upload', function (hooks) {
       results: [
         {
           status: 0,
-          cacheKey: 'foobar42',
           flight: {
             pilotName: null,
             takeoffAirport: null,
@@ -182,7 +181,6 @@ module('Acceptance | flight upload', function (hooks) {
       results: [
         {
           status: 0,
-          cacheKey: 'foobar42',
           flight: {
             pilotName: null,
             takeoffAirport: null,

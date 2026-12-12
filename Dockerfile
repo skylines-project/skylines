@@ -60,7 +60,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     zlib1g-dev \
     cmake \
     cgi-mapserver \
-    libmapserver-dev \
     fonts-dejavu-core \
     curl \
     git \

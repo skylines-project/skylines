@@ -2,24 +2,19 @@ from datetime import datetime
 from tempfile import TemporaryFile
 from zipfile import ZipFile
 from enum import IntEnum
-import hashlib
-import os
 
 from collections import namedtuple
 
-from flask import Blueprint, request, current_app, abort, make_response
+from flask import Blueprint, request, current_app
 from redis.exceptions import ConnectionError
 from sqlalchemy.sql.expression import func
 
 from skylines.api.json import jsonify
-from skylines.api.cache import cache
 from skylines.api.oauth import oauth
 from skylines.database import db
 from skylines.lib import files
 from skylines.lib.util import pressure_alt_to_qnh_alt
 from skylines.lib.md5 import file_md5
-from skylines.lib.sql import query_to_sql
-from skylines.lib.string import to_unicode
 from skylines.lib.types import is_unicode
 from skylines.lib.xcsoar_ import flight_path, analyse_flight
 from skylines.model import User, Flight, IGCFile, Airspace, AircraftModel
@@ -36,18 +31,6 @@ from skylines.schemas import (
     ValidationError,
 )
 from skylines.worker import tasks
-
-from geoalchemy2.shape import from_shape
-from sqlalchemy.sql import literal_column
-from shapely.geometry import MultiLineString, LineString
-
-try:
-    import mapscript
-    import pyproj
-
-    mapscript_available = True
-except ImportError:
-    mapscript_available = False
 
 import xcsoar
 
@@ -66,28 +49,28 @@ class UploadStatus(IntEnum):
 class UploadResult(
     namedtuple(
         "UploadResult",
-        ["name", "flight", "status", "prefix", "trace", "airspace", "cache_key"],
+        ["name", "flight", "status", "prefix", "trace", "airspace"],
     )
 ):
     @classmethod
     def for_duplicate(cls, name, other, prefix):
-        return cls(name, other, UploadStatus.DUPLICATE, prefix, None, None, None)
+        return cls(name, other, UploadStatus.DUPLICATE, prefix, None, None)
 
     @classmethod
     def for_missing_date(cls, name, prefix):
-        return cls(name, None, UploadStatus.MISSING_DATE, prefix, None, None, None)
+        return cls(name, None, UploadStatus.MISSING_DATE, prefix, None, None)
 
     @classmethod
     def for_parser_error(cls, name, prefix):
-        return cls(name, None, UploadStatus.PARSER_ERROR, prefix, None, None, None)
+        return cls(name, None, UploadStatus.PARSER_ERROR, prefix, None, None)
 
     @classmethod
     def for_no_flight(cls, name, prefix):
-        return cls(name, None, UploadStatus.NO_FLIGHT, prefix, None, None, None)
+        return cls(name, None, UploadStatus.NO_FLIGHT, prefix, None, None)
 
     @classmethod
     def for_future_flight(cls, name, prefix):
-        return cls(name, None, UploadStatus.FLIGHT_IN_FUTURE, prefix, None, None, None)
+        return cls(name, None, UploadStatus.FLIGHT_IN_FUTURE, prefix, None, None)
 
 
 class TraceSchema(Schema):
@@ -107,7 +90,6 @@ class UploadResultSchema(Schema):
     airspaces = fields.Nested(
         AirspaceSchema, attribute="airspace", many=True, exclude=("shape",)
     )
-    cacheKey = fields.String(attribute="cache_key")
 
 
 def iterate_files(name, f):
@@ -306,16 +288,6 @@ def index_post():
             igc_file.weglide_status = 1
             db.session.flush()
 
-        # Store data in cache for image creation
-        cache_key = hashlib.sha1(
-            (to_unicode(flight.id) + u"_" + to_unicode(current_user.id)).encode("utf-8")
-        ).hexdigest()
-
-        cache.set(
-            "upload_airspace_infringements_" + cache_key, infringements, timeout=15 * 60
-        )
-        cache.set("upload_airspace_flight_path_" + cache_key, fp, timeout=15 * 60)
-
         airspace = (
             db.session.query(Airspace)
             .filter(Airspace.id.in_(infringements.keys()))
@@ -330,7 +302,6 @@ def index_post():
                 str(prefix),
                 trace,
                 airspace,
-                cache_key,
             )
         )
 
@@ -462,163 +433,3 @@ def verify():
             current_app.logger.info("Cannot connect to Redis server")
 
     return jsonify()
-
-
-@upload_blueprint.route(
-    "/flights/upload/airspace/<string:cache_key>/<int:airspace_id>.png"
-)
-def airspace_image(cache_key, airspace_id):
-    if not mapscript_available:
-        abort(404)
-
-    # get information from cache...
-    infringements = cache.get("upload_airspace_infringements_" + cache_key)
-    flight_path = cache.get("upload_airspace_flight_path_" + cache_key)
-
-    # abort if invalid cache key
-    if not infringements or not flight_path:
-        abort(404)
-
-    # Convert the coordinate into a list of tuples
-    coordinates = [
-        (c.location["longitude"], c.location["latitude"]) for c in flight_path
-    ]
-    # Create a shapely LineString object from the coordinates
-    linestring = LineString(coordinates)
-    # Save the new path as WKB
-    locations = from_shape(linestring, srid=4326)
-
-    highlight_locations = []
-    extent_epsg4326 = [180, 85.05112878, -180, -85.05112878]
-
-    for period in infringements[airspace_id]:
-        # Convert the coordinate into a list of tuples
-        coordinates = [
-            (c["location"]["longitude"], c["location"]["latitude"]) for c in period
-        ]
-
-        # Create a shapely LineString object from the coordinates
-        if len(coordinates) == 1:
-            # a LineString must contain at least two points...
-            linestring = LineString([coordinates[0], coordinates[0]])
-        else:
-            linestring = LineString(coordinates)
-
-        highlight_locations.append(linestring)
-
-        # gather extent
-        (minx, miny, maxx, maxy) = linestring.bounds
-
-        extent_epsg4326[0] = min(extent_epsg4326[0], minx)
-        extent_epsg4326[1] = min(extent_epsg4326[1], miny)
-        extent_epsg4326[2] = max(extent_epsg4326[2], maxx)
-        extent_epsg4326[3] = max(extent_epsg4326[3], maxy)
-
-    # Save the new path as WKB
-    highlight_multilinestring = from_shape(
-        MultiLineString(highlight_locations), srid=4326
-    )
-
-    # increase extent by factor 1.05
-    width = abs(extent_epsg4326[0] - extent_epsg4326[2])
-    height = abs(extent_epsg4326[1] - extent_epsg4326[3])
-
-    center_x = (extent_epsg4326[0] + extent_epsg4326[2]) / 2
-    center_y = (extent_epsg4326[1] + extent_epsg4326[3]) / 2
-
-    extent_epsg4326[0] = center_x - width / 2 * 1.05
-    extent_epsg4326[1] = center_y - height / 2 * 1.05
-    extent_epsg4326[2] = center_x + width / 2 * 1.05
-    extent_epsg4326[3] = center_y + height / 2 * 1.05
-
-    # minimum extent should be 0.3 deg
-    width = abs(extent_epsg4326[0] - extent_epsg4326[2])
-    height = abs(extent_epsg4326[1] - extent_epsg4326[3])
-
-    if width < 0.3:
-        extent_epsg4326[0] = center_x - 0.15
-        extent_epsg4326[2] = center_x + 0.15
-
-    if height < 0.3:
-        extent_epsg4326[1] = center_y - 0.15
-        extent_epsg4326[3] = center_y + 0.15
-
-    # convert extent from EPSG4326 to EPSG3857
-    epsg4326 = pyproj.Proj(init="epsg:4326")
-    epsg3857 = pyproj.Proj(init="epsg:3857")
-
-    x1, y1 = pyproj.transform(
-        epsg4326, epsg3857, extent_epsg4326[0], extent_epsg4326[1]
-    )
-    x2, y2 = pyproj.transform(
-        epsg4326, epsg3857, extent_epsg4326[2], extent_epsg4326[3]
-    )
-
-    extent_epsg3857 = [x1, y1, x2, y2]
-
-    # load basemap and set size + extent
-    basemap_path = os.path.join(
-        current_app.config.get("SKYLINES_MAPSERVER_PATH"), "basemap.map"
-    )
-    map_object = mapscript.mapObj(basemap_path)
-    map_object.setSize(400, 400)
-    map_object.setExtent(
-        extent_epsg3857[0], extent_epsg3857[1], extent_epsg3857[2], extent_epsg3857[3]
-    )
-
-    # enable airspace and airports layers
-    num_layers = map_object.numlayers
-    for i in range(num_layers):
-        layer = map_object.getLayer(i)
-
-        if layer.group == "Airports":
-            layer.status = mapscript.MS_ON
-
-        if layer.group == "Airspace":
-            layer.status = mapscript.MS_ON
-
-    # get flights layer
-    flights_layer = map_object.getLayerByName("Flights")
-    highlight_layer = map_object.getLayerByName("Flights_Highlight")
-
-    # set sql query for blue flight
-    one = literal_column("1 as flight_id")
-    flight_query = db.session.query(locations.label("flight_geometry"), one)
-
-    flights_layer.data = (
-        "flight_geometry FROM ("
-        + query_to_sql(flight_query)
-        + ")"
-        + " AS foo USING UNIQUE flight_id USING SRID=4326"
-    )
-
-    # set sql query for highlighted linestrings
-    highlighted_query = db.session.query(
-        highlight_multilinestring.label("flight_geometry"), one
-    )
-
-    highlight_layer.data = (
-        "flight_geometry FROM ("
-        + query_to_sql(highlighted_query)
-        + ")"
-        + " AS foo USING UNIQUE flight_id USING SRID=4326"
-    )
-
-    highlight_layer.status = mapscript.MS_ON
-
-    # get osm layer and set WMS url
-    osm_layer = map_object.getLayerByName("OSM")
-    osm_layer.connection = current_app.config.get("SKYLINES_MAP_TILE_URL") + "/service?"
-
-    # draw map
-    map_image = map_object.draw()
-
-    # get image
-    mapscript.msIO_installStdoutToBuffer()
-    map_image.write()
-    content = mapscript.msIO_getStdoutBufferBytes()
-
-    # return to client
-    resp = make_response(content)
-    resp.headers["Content-type"] = map_image.format.mimetype
-    return resp

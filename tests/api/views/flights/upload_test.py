@@ -1,9 +1,8 @@
 from mock import patch
 from pytest_voluptuous import S, Partial
-from voluptuous.validators import ExactSequence, Datetime, Match, IsTrue
+from voluptuous.validators import ExactSequence, Datetime, Match
 from werkzeug.datastructures import MultiDict
 
-from skylines.lib.compat import text_type
 from skylines.worker import tasks
 
 from tests.api import auth_for
@@ -31,7 +30,6 @@ def test_upload(db_session, client):
                 [
                     {
                         u"status": 0,
-                        u"cacheKey": IsTrue(),
                         u"flight": {
                             u"pilotName": None,
                             u"takeoffAirport": None,
@@ -107,7 +105,6 @@ def test_upload_zips(db_session, client):
                 [
                     {
                         u"status": 0,
-                        u"cacheKey": text_type,
                         u"flight": Partial(
                             {
                                 u"club": None,
@@ -125,7 +122,6 @@ def test_upload_zips(db_session, client):
                     },
                     {
                         u"status": 2,
-                        u"cacheKey": None,
                         u"flight": None,
                         u"name": u"__MACOSX/foo/._2018-04-14-fla-6ng-01.igc",
                         u"trace": None,
@@ -133,7 +129,6 @@ def test_upload_zips(db_session, client):
                     },
                     {
                         u"status": 0,
-                        u"cacheKey": text_type,
                         u"flight": Partial(
                             {
                                 u"club": None,
@@ -151,7 +146,6 @@ def test_upload_zips(db_session, client):
                     },
                     {
                         u"status": 2,
-                        u"cacheKey": None,
                         u"flight": None,
                         u"name": u"__MACOSX/._792xaaa1.igc",
                         u"trace": None,
@@ -183,7 +177,6 @@ def test_upload_multiple(db_session, client):
                 [
                     {
                         u"status": 0,
-                        u"cacheKey": text_type,
                         u"flight": Partial(
                             {
                                 u"club": None,
@@ -201,7 +194,6 @@ def test_upload_multiple(db_session, client):
                     },
                     {
                         u"status": 0,
-                        u"cacheKey": text_type,
                         u"flight": Partial(
                             {
                                 u"club": None,
@@ -294,7 +286,6 @@ def test_upload_with_weglide(db_session, client):
                 [
                     {
                         u"status": 0,
-                        u"cacheKey": IsTrue(),
                         u"flight": Partial(
                             {
                                 u"club": None,
