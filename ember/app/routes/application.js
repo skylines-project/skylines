@@ -6,8 +6,6 @@ import { isBlank } from '@ember/utils';
 import Ember from 'ember';
 import RSVP from 'rsvp';
 
-import * as Sentry from '@sentry/browser';
-
 import _availableLocales from '../utils/locales';
 
 const FALLBACK_LOCALE = 'en';
@@ -51,11 +49,6 @@ export default class ApplicationRoute extends Route {
 
   activate() {
     super.activate(...arguments);
-
-    let userId = this.get('account.user.id');
-    if (userId) {
-      Sentry.configureScope(scope => scope.setUser({ id: userId }));
-    }
   }
 
   async _determineLocale() {
