@@ -552,3 +552,17 @@ def test_unauthenticated_access_on_link_only_flight(db_session, client):
     res = client.get("/flights/{id}".format(id=flight.id))
     assert res.status_code == 200
     assert "flight" in res.json
+
+
+def test_flight_json_missing_igc_file(db_session, client, files_folder):
+    """GET /flights/<id>/json returns 404 when IGC file is missing on disk.
+
+    Regression test for #2659: missing IGC file crashed the Gunicorn worker
+    with SIGSEGV in xcsoar.so instead of returning a clean HTTP 404.
+    """
+    john = users.john()
+    flight = flights.one(igc_file=igcs.simple(owner=john))
+    add_fixtures(db_session, flight)
+
+    res = client.get("/flights/{id}/json".format(id=flight.id))
+    assert res.status_code == 404

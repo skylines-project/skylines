@@ -4,6 +4,7 @@ from bisect import bisect_left
 import xcsoar
 from flask import current_app
 from skylines.lib import files
+from skylines.lib.files import InvalidPathError
 from skylines.lib.util import pressure_alt_to_qnh_alt
 from skylines.lib.datetime import from_seconds_of_day
 from skylines.lib.xcsoar_.flightpath import flight_path, cumulative_distance
@@ -479,7 +480,10 @@ def run_analyse_flight(flight, full=None, triangle=None, sprint=None, fp=None):
     limits = get_limits()
 
     if not fp:
-        filename = files.filename_to_path(flight.igc_file.filename)
+        try:
+            filename = files.safe_filename_to_path(flight.igc_file.filename)
+        except InvalidPathError:
+            return None, None
         fp = flight_path(filename, add_elevation=True, max_points=None)
 
     if len(fp) < 2:
@@ -549,7 +553,11 @@ def run_analyse_flight(flight, full=None, triangle=None, sprint=None, fp=None):
 
 
 def analyse_flight(flight, full=512, triangle=1024, sprint=64, fp=None):
-    path = files.filename_to_path(flight.igc_file.filename)
+    try:
+        path = files.safe_filename_to_path(flight.igc_file.filename)
+    except InvalidPathError as e:
+        current_app.logger.warning("IGC file not accessible: %s", e)
+        return False
     current_app.logger.info("Analyzing " + path)
 
     root, fp = run_analyse_flight(
