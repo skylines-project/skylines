@@ -60,7 +60,16 @@ def read_time_of_day(turnpoint, flight):
     if "time" not in turnpoint:
         return None
 
-    return from_seconds_of_day(flight.takeoff_time.date(), int(turnpoint["time"]))
+    # Anchor to IGC file's UTC date when available; fallback to takeoff date.
+    # This handles flights where logging started before midnight (Day 1) but
+    # takeoff occurred after midnight (Day 2) -- without this, turnpoint times
+    # >= 86400 would shift an extra day.
+    if flight.igc_file is not None and flight.igc_file.date_utc is not None:
+        base_date = flight.igc_file.date_utc
+    else:
+        base_date = flight.takeoff_time.date()
+
+    return from_seconds_of_day(base_date, int(turnpoint["time"]))
 
 
 def delete_trace(contest_name, trace_name, flight):
