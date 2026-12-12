@@ -136,7 +136,23 @@ class TestDockerFontInstall(object):
         )
 
     def test_fontset_paths_match_dejavu_package(self):
-        """Font paths in FONTSET must match paths provided by fonts-dejavu-core."""
+        """Font paths in FONTSET must match files shipped by fonts-dejavu-core.
+
+        Debian Buster fonts-dejavu-core installs only these six TTFs (oblique /
+        italic / condensed variants live in fonts-dejavu-extra). Keep the
+        FONTSET limited to this set so the Docker image needs no extra packages.
+        """
+        # Files shipped by fonts-dejavu-core on debian:buster-slim (Dockerfile).
+        dejavu_core_files = frozenset(
+            [
+                "DejaVuSans.ttf",
+                "DejaVuSans-Bold.ttf",
+                "DejaVuSerif.ttf",
+                "DejaVuSerif-Bold.ttf",
+                "DejaVuSansMono.ttf",
+                "DejaVuSansMono-Bold.ttf",
+            ]
+        )
         fontset_path = os.path.join(MAPSERVER_DIR, "fonts", "truetype.txt")
         fonts = parse_fontset(fontset_path)
 
@@ -148,3 +164,16 @@ class TestDockerFontInstall(object):
                 "Font '{}' path '{}' must be under {} "
                 "(provided by fonts-dejavu-core in Dockerfile)"
             ).format(alias, path, dejavu_prefix)
+
+            basename = os.path.basename(path)
+            assert basename in dejavu_core_files, (
+                "Font '{}' path '{}' is not shipped by fonts-dejavu-core. "
+                "Use one of: {}"
+            ).format(alias, path, ", ".join(sorted(dejavu_core_files)))
+
+            # If the package is installed locally (e.g. in Docker), verify the
+            # file exists. Skip on hosts without /usr/share/fonts/truetype/dejavu.
+            if os.path.isdir(dejavu_prefix):
+                assert os.path.isfile(path), (
+                    "Font '{}' path '{}' is missing on this host"
+                ).format(alias, path)
