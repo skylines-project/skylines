@@ -10,7 +10,7 @@ export default class extends Component {
     source: new XYZSource({
       attributions:
         'Mountain Wave Data &copy; ' +
-        '<a href="http://www.mountain-wave-project.com/">' +
+        '<a href="https://www.mountain-wave-project.com/">' +
         'Mountain Wave Project' +
         '</a>.',
       crossOrigin: 'anonymous',
