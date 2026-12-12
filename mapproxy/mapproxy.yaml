@@ -49,7 +49,7 @@ sources:
 
   osm_tiles:
     type: tile
-    url: http://c.tile.openstreetmap.org/%(tms_path)s.%(format)s
+    url: https://tile.openstreetmap.org/%(tms_path)s.%(format)s
     grid: GLOBAL_WEBMERCATOR
 
 caches:
