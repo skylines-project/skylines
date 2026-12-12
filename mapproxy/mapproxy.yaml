@@ -19,14 +19,10 @@ globals:
     # new images
     meta_buffer: 128
 
-  http:
-    ssl_no_cert_checks: True
-
   tiles:
     expires_hours: 48
 
 services:
-  demo:
   tms:
     origin: 'nw'
   wms:
@@ -46,11 +42,6 @@ sources:
       format: image/png
     mapserver:
       working_dir: ../mapserver
-
-  osm_tiles:
-    type: tile
-    url: https://tile.openstreetmap.org/%(tms_path)s.%(format)s
-    grid: GLOBAL_WEBMERCATOR
 
 caches:
   airspace_airports_cache:
@@ -89,13 +80,6 @@ caches:
     cache:
       type: sqlite
 
-  osm_cache:
-    grids: [GLOBAL_WEBMERCATOR]
-    sources: [osm_tiles]
-    format: image/png
-    cache:
-      type: sqlite
-
 layers:
   - name: mwp
     title: Mountain Wave Project WMS
@@ -112,7 +96,3 @@ layers:
   - name: airports
     title: Airports WMS
     sources: [airports_cache]
-
-  - name: osm
-    title: OpenStreetMap Tiles
-    sources: [osm_cache]
