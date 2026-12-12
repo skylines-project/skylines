@@ -251,15 +251,14 @@ tracking:
   what-is-it: Qu'est-ce que c'est ?
   description: 'Le pistage en direct SkyLines  (Live Tracking) peut-être utilisé pour que d''autres partagent vos "voyages" lorsque vous êtes en vol. Un protocol "léger" est utilisé pour transmettre uniquement les données nécessaires. Grace à cela, il fonctionne dans des zones/altitudes où la réception est mauvaise. Par exemple : un vol de 10 heures utilise seulement 340 Ko de données quand les positions sont transmises toutes les 5 secondes !'
   clients: Clients
-  xcsoar-description: Disponible depuis la version {release}
+  xcsoar-description: prend en charge le pistage SkyLines intégré depuis {release}
   instructions-below: Instructions ci-dessous.
-  skylines-tracker-description: Maintenant disponible dans la version courante de SkyLines Tracker
   lt24-clients: Clients LiveTrack24
-  lt24-description: Vous pouvez utilisez toutes les applications utilisant le protocole {livetrack24} pour envoyer vos positions dans SkyLines. Utilisez seulement votre clé de pistage comme nom d'utilisateur, choisissez un mot de passe et utilisez {skylines} comme serveur.
-  your-live-tracking-key-is-KEY: 'Votre de clé de pistage est : {key}'
+  lt24-description: 'SkyLines prend en charge l''ancien <a href="https://www.livetrack24.com/docs/api">protocole LiveTrack24 v1</a>. Utilisez votre clé de pistage comme nom d''utilisateur, n''importe quel mot de passe et <code>skylines.aero</code> comme serveur. Note : Le protocole v1 transmet les identifiants dans l''URL, utilisez donc un mot de passe unique que vous ne réutilisez pas ailleurs.'
+  your-live-tracking-key-is-KEY: 'Votre clé de pistage est : <span class="label tracking-key">{key}</span>'
   settings: Réglage du pistage
-  login-required: Vous devez vous connecter pour  voir votre clé de pistage personnelle.
-  xcsoar-instructions: Dans XCSoar, ouvrez la boite de dialogue <em>Config système</em>, cliquez sur <em>Configuration</em> puis sur <em>Tracking</em>.  Activez SkyLines, puis saisissez votre clé de pistage.
+  login-required: Vous devez vous connecter pour voir votre clé de pistage personnelle.
+  xcsoar-instructions: Dans XCSoar, allez dans <em>Config</em> → <em>Système</em> → <em>Tracking</em>. Activez le pistage SkyLines et saisissez votre clé de pistage.
 flight-phase:
   powered: Propulsion
   circlingLeft: En spirale à gauche
