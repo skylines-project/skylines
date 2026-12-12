@@ -22,3 +22,19 @@ def test_license(client):
 
     content = res.json["content"]
     assert "GNU AFFERO GENERAL PUBLIC LICENSE" in content
+
+
+def test_changelog(client):
+    res = client.get("/changelog")
+    assert res.status_code == 200
+
+    content = res.json["content"]
+    assert "# Changelog" in content
+    assert "## [0.2.0]" in content
+    assert "## [0.2.1]" in content
+    assert "## [0.2.2]" in content
+
+    latest = res.json["latest"]
+    assert latest["title"].startswith(u"0.2.2")
+    assert isinstance(latest["items"], list)
+    assert 1 <= len(latest["items"]) <= 3

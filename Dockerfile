@@ -121,7 +121,7 @@ COPY backend/ /home/skylines/code/backend/
 COPY mapproxy/ /home/skylines/code/mapproxy/
 COPY mapserver/ /home/skylines/code/mapserver/
 COPY manage.py wsgi_skylines.py wsgi_mapproxy.py /home/skylines/code/
-COPY pytest.ini AUTHORS.md LICENSE /home/skylines/code/
+COPY pytest.ini AUTHORS.md LICENSE CHANGELOG.md /home/skylines/code/
 
 # Copy built frontend assets from Stage 1
 COPY --from=frontend /build/skylines/frontend/static/ /home/skylines/code/skylines/frontend/static/
@@ -130,8 +130,10 @@ COPY --from=frontend /build/skylines/frontend/static/ /home/skylines/code/skylin
 RUN mkdir -p /home/skylines/code/htdocs/files \
              /home/skylines/code/htdocs/srtm
 
-# Provide commit SHA at build time for /api/version endpoint
+# Provide version + commit SHA at build time for /api/version endpoint
+ARG SKYLINES_VERSION=""
 ARG GIT_SHA=""
+ENV SKYLINES_VERSION=${SKYLINES_VERSION}
 ENV SKYLINES_GIT_SHA=${GIT_SHA}
 
 # Create non-root user (UID/GID 10001 to avoid collision with host users)
