@@ -9,7 +9,7 @@ features.  Most of all *SkyLines* is truly open in all regards compared to
 other similar platforms.
 
 *SkyLines* has started development in 2012 as a spin-off from the popular
-[XCSoar](http://www.xcsoar.org/) glide computer. Internally *SkyLines* is still
+[XCSoar](https://xcsoar.org/) glide computer. Internally *SkyLines* is still
 sharing some code with XCSoar in the algorithmic areas and is providing the
 base for XCSoar's live tracking functionalities.
 
@@ -44,13 +44,13 @@ For native installation without Docker, see the legacy guides:
 
 ## Tech Stack
 
-* [PostgreSQL](http://www.postgresql.org/) database with
-  [PostGIS 2.x](http://www.postgis.net/) extension
-* [Flask](http://flask.pocoo.org/) web application microframework for Python
-* [SQLAlchemy](http://www.sqlalchemy.org/) ORM framework with
+* [PostgreSQL](https://www.postgresql.org/) database with
+  [PostGIS 2.x](https://postgis.net/) extension
+* [Flask](https://flask.palletsprojects.com/) web application microframework for Python
+* [SQLAlchemy](https://www.sqlalchemy.org/) ORM framework with
   [GeoAlchemy 2](https://geoalchemy-2.readthedocs.org) extension
 * [Ember.js](https://emberjs.com/) frontend framework
-* [gevent](http://www.gevent.org/) coroutine-based network library for Python (used for
+* [gevent](https://www.gevent.org/) coroutine-based network library for Python (used for
   the live tracking server)
 
 ## Contact and Contributing

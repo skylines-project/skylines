@@ -23,15 +23,14 @@ environment. More information can be found in [INSTALL.docker.md](INSTALL.docker
 
 ## Python, Flask and other dependencies
 
-Since *SkyLines* is written and based on [Python](http://www.python.org/) you
+Since *SkyLines* is written and based on [Python](https://www.python.org/) you
 should install it if you don't have it yet. *SkyLines* is currently targeting
 the 2.7 branch of Python. You can check your version by running `python
 --version` from the command line.
 
 All the necessary Python libraries are installed using the `pip` tool. If you
 don't have it yet please install it using e.g. `sudo apt-get install
-python-pip` on Ubuntu/Debian. More information about pip can be found at
-<http://www.pip-installer.org/>.
+python-pip` on Ubuntu/Debian.
 
 Now you can install the python dependencies by calling:
 
@@ -47,14 +46,13 @@ XCSoar tools section)*
 ## PostGIS database
 
 The *SkyLines* backend is relying on the open source database
-[PostgreSQL](http://www.postgresql.org/) and its
-[PostGIS 2.x](http://www.postgis.net/) extension, that provides it with
+[PostgreSQL](https://www.postgresql.org/) and its
+[PostGIS 2.x](https://postgis.net/) extension, that provides it with
 geospatial functionality. The `fuzzystrmatch` extension is also needed which
 is provided by the `postgresql-contrib` package on Debian/Ubuntu.
 
 To install PostGIS you should follow the instructions at
-<http://postgis.net/install> or
-<http://trac.osgeo.org/postgis/wiki/UsersWikiInstall> (for Debian/Ubuntu).
+<https://postgis.net/documentation/getting_started/> (for Debian/Ubuntu).
 Please note that you will need at least version 2.0 of PostGIS for *SkyLines*.
 
 Once PostGIS is installed you should create a database user for yourself and
@@ -89,7 +87,7 @@ by calling `pipenv run ./manage.py db create` from the the command line.
 
 ## XCSoar tools
 
-Since the [XCSoar](http://www.xcsoar.org/) project already has much of the code
+Since the [XCSoar](https://xcsoar.org/) project already has much of the code
 implemented that is necessary for flight analysis, it makes sense to reuse that
 code where applicable. *SkyLines* is using XCSoar as a python library. This library
 is built and installed by the `xcsoar` python package. To build this library you
@@ -121,8 +119,8 @@ database):
 
 ## Asynchronous tasks
 
-*SkyLines* can use [Celery](http://www.celeryproject.org) with
-[Redis](http://www.redis.io) as broker for asynchronous tasks like in-depth
+*SkyLines* can use [Celery](https://docs.celeryq.dev/) with
+[Redis](https://redis.io/) as broker for asynchronous tasks like in-depth
 analysis of flights. Celery is one of *SkyLines* requirements and will be
 installed by pip, but you need to get Redis on your own. On Debian, all you
 need is to install the `redis-server` package:

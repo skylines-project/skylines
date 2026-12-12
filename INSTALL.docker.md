@@ -75,11 +75,11 @@ If you are less familiar with Docker, [VSCode](https://code.visualstudio.com/)
 makes it easy to bootstrap a development environment to start tinkering with
 the *SkyLines* backend code.
 
-All you need to do is install [docker](http://www.vagrantup.com/), 
-[VSCode](https://code.visualstudio.com/) and the [Remote - Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
+All you need to do is install [docker](https://www.docker.com/),
+[VSCode](https://code.visualstudio.com/) and the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
 
-Check [the documentation](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
-for detailed instructions. You can also check a [tutorial](https://docs.microsoft.com/en-us/learn/modules/use-docker-container-dev-env-vs-code/2-use-as-development-environment).
+Check [the documentation](https://code.visualstudio.com/docs/devcontainers/containers)
+for detailed instructions.
 
 Once you have everything installed you can run the 
 `Remote-Containers: ReOpen in Container...` command, and your workspace will be
