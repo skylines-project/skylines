@@ -4,9 +4,6 @@ import loadInitializers from 'ember-load-initializers';
 
 import config from './config/environment';
 import Resolver from './resolver';
-import { startSentry } from './sentry';
-
-startSentry();
 
 class App extends Application {
   modulePrefix = config.modulePrefix;
