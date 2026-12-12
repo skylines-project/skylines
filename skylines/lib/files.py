@@ -9,6 +9,13 @@ from flask import current_app
 
 from skylines.lib.types import is_string, is_bytes
 
+
+class InvalidPathError(Exception):
+    """Path escapes SKYLINES_FILES_PATH or points to a missing file."""
+
+    pass
+
+
 igc_filename_numbers_regex = re.compile(r"([\w_-]+)_(\d+)")
 
 
@@ -43,6 +50,36 @@ def filename_to_path(name):
     assert is_string(name)
 
     return os.path.join(current_app.config["SKYLINES_FILES_PATH"], name)
+
+
+def safe_filename_to_path(name):
+    """Resolve filename to full path, validating containment and existence.
+
+    Raises InvalidPathError if the resolved path escapes SKYLINES_FILES_PATH
+    (e.g. via symlinks or ".." components) or if the file does not exist.
+    """
+    assert is_string(name)
+
+    files_path = current_app.config["SKYLINES_FILES_PATH"]
+    real_base = os.path.realpath(files_path)
+    candidate = os.path.join(files_path, name)
+
+    try:
+        real_path = os.path.realpath(candidate)
+    except UnicodeEncodeError:
+        raise InvalidPathError("File not found: {!r}".format(name))
+
+    # Path containment: resolved path must start with base directory + separator.
+    # This prevents sibling-prefix collisions (e.g. /files2/...) and rejects
+    # real_path == real_base since the directory itself is not a valid file.
+    real_base_prefix = real_base.rstrip(os.sep) + os.sep
+    if not real_path.startswith(real_base_prefix):
+        raise InvalidPathError("Path escapes files directory: {!r}".format(name))
+
+    if not os.path.isfile(real_path):
+        raise InvalidPathError("File not found: {!r}".format(name))
+
+    return real_path
 
 
 def open_file(name):

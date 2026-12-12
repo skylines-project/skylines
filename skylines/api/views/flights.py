@@ -15,6 +15,7 @@ from skylines.database import db
 from skylines.api.cache import cache
 from skylines.api.oauth import oauth
 from skylines.lib import files
+from skylines.lib.files import InvalidPathError
 from skylines.lib.types import is_string
 from skylines.lib.table_tools import Pager, Sorter
 from skylines.lib.dbutil import get_requested_record
@@ -322,7 +323,12 @@ def _get_flight_path(flight, threshold=0.001, max_points=3000):
         ]
     )
 
-    xcsoar_flight = xcsoar.Flight(files.filename_to_path(flight.igc_file.filename))
+    try:
+        path = files.safe_filename_to_path(flight.igc_file.filename)
+    except InvalidPathError:
+        return None
+
+    xcsoar_flight = xcsoar.Flight(path)
 
     if flight.qnh:
         xcsoar_flight.setQNH(flight.qnh)
