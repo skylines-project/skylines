@@ -3,8 +3,6 @@ import { observer } from '@ember/object';
 import { once, next } from '@ember/runloop';
 import { inject as service } from '@ember/service';
 
-import config from '../config/environment';
-
 export default Component.extend({
   tagName: '',
 
@@ -13,8 +11,6 @@ export default Component.extend({
   mapSettingsObserver: observer('mapSettings.baseLayer', 'mapSettings.overlayLayers.[]', function () {
     once(this, 'updateLayerVisibilities');
   }),
-
-  bingApiKey: config.BING_API_KEY,
 
   init() {
     this._super(...arguments);
