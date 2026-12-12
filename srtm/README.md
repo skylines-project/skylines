@@ -6,7 +6,7 @@ raster table.
 
 ## Data Source
 
-The scripts download SRTM3 tiles from [Viewfinder Panoramas](http://viewfinderpanoramas.org/),
+The scripts download SRTM3 tiles from [Viewfinder Panoramas](https://viewfinderpanoramas.org/),
 which provides void-filled, corrected DEM data at 3 arc-second (~90m) resolution.
 
 The tile list in `tiles.txt` covers most land areas worldwide.
@@ -127,6 +127,6 @@ Grant permissions: `GRANT ALL ON TABLE elevations TO your_user;`
 
 ## References
 
-- Viewfinder Panoramas: http://viewfinderpanoramas.org/
-- SRTM documentation: https://www2.jpl.nasa.gov/srtm/
+- Viewfinder Panoramas: https://viewfinderpanoramas.org/
+- SRTM documentation: https://www.earthdata.nasa.gov/data/instruments/srtm
 - PostGIS Raster: https://postgis.net/docs/RT_reference.html
