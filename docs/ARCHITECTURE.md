@@ -20,7 +20,7 @@ flights, view rankings, and use live GPS tracking. Production runs at
 | Async tasks | Celery 3 with Redis as broker + result backend |
 | Live tracking | gevent UDP server speaking the XCSoar binary protocol (port 5597) |
 | Flight analysis | `xcsoar` C++ Python extension (scoring, phases, contest legs) |
-| Maps | MapProxy (tile cache/WSGI) in front of MapServer `.map` files |
+| Maps | MapProxy (tile cache) in front of MapServer (WMS) |
 | File storage | IGC logs on disk (`SKYLINES_FILES_PATH`), keyed by `IGCFile.filename` |
 
 ## System architecture
@@ -43,7 +43,11 @@ graph TB
         W[web: Gunicorn - create_combined_app<br/>serves Ember static + /api]
         WK[worker: Celery]
         TR[tracking: gevent UDP server :5597]
-        MP[mapproxy: Gunicorn :9109]
+    end
+
+    subgraph maps[Map tile services - separate containers]
+        MS[mapserver: camptocamp/mapserver :8080<br/>WMS backend]
+        MP[mapproxy: ghcr.io/mapproxy/mapproxy :80<br/>tile cache]
     end
 
     subgraph data[Stateful backends]
@@ -51,8 +55,6 @@ graph TB
         RD[(Redis - Celery broker/result)]
         FS[/Flight files: IGC on disk or S3/]
     end
-
-    MS[MapServer .map files]
 
     B -->|HTTPS /api/*, static| P
     P --> W
@@ -66,8 +68,7 @@ graph TB
     WK --> RD
     WK --> FS
     TR --> PG
-    MP --> PG
-    MP --> MS
+    MP -->|WMS requests| MS
     MS --> PG
 ```
 
@@ -169,7 +170,8 @@ Production requires four long-running processes plus a migration step:
 | `web` | Gunicorn `wsgi_skylines:application` | HTTP | Ember static + `/api` in one app |
 | `worker` | `manage.py celery runworker` | — (Redis) | Flight analysis, meetings, WeGlide |
 | `tracking` | `manage.py tracking runserver` | UDP 5597 | XCSoar live fixes |
-| `mapproxy` | Gunicorn `wsgi_mapproxy:application` | HTTP 9109 | Tiles/WMS in front of MapServer |
+| `mapserver` | `camptocamp/mapserver:8.6` | HTTP 8080 | WMS backend for map tiles |
+| `mapproxy` | `ghcr.io/mapproxy/mapproxy:8.1.1-alpine-nginx` | HTTP 80 | Tile cache fronting MapServer |
 | `migrate` | `manage.py migrate upgrade` | — | One-shot before the others start |
 
 Docker Compose orchestrates all of them together with PostGIS, Redis, and Caddy

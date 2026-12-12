@@ -23,6 +23,7 @@ globals:
     expires_hours: 48
 
 services:
+  # Note: demo service intentionally omitted (disabled for security hardening)
   tms:
     origin: 'nw'
   wms:
@@ -33,15 +34,14 @@ services:
 
 sources:
   mapserver:
-    type: mapserver
+    type: wms
     supported_srs: ['EPSG:3857']
     req:
-      map: ../mapserver/skylines.map
+      # camptocamp/mapserver serves at / (MAPSERVER_BASE_PATH is empty by default)
+      url: http://mapserver:8080/?map=skylines
       transparent: true
     image:
       format: image/png
-    mapserver:
-      working_dir: ../mapserver
 
 caches:
   airspace_airports_cache:

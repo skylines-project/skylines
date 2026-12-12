@@ -42,11 +42,5 @@ services:
       - ./config:/home/skylines/code/config
       - ./manage.py:/home/skylines/code/manage.py
 
-  mapproxy:
-    volumes:
-      - ./mapproxy:/home/skylines/code/mapproxy
-      - ./mapserver:/home/skylines/code/mapserver
-      - ./wsgi_mapproxy.py:/home/skylines/code/wsgi_mapproxy.py
-
 volumes:
   files_data:

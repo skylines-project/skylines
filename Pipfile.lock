@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "47fd7e78b69ed2b0ffde315df29d7ec3ebac0e9f832347c8431b72f053dd0ae5"
+            "sha256": "58694338d02396d7f9af2548654ffc5c654e3342a456fa238871ebb8c20e3a47"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -310,14 +310,6 @@
             ],
             "markers": "python_version >= '2.7' and python_version not in '3.0, 3.1, 3.2, 3.3'",
             "version": "==1.1.4"
-        },
-        "mapproxy": {
-            "hashes": [
-                "sha256:79fb911c070385a5a10f594bcee57665a60a346f203c7e66c429d9d4de35fff0",
-                "sha256:7cbbd5095a7b2bd3f674165038beb05ec21723e36bf1a8cf5c6df1769e8bf355"
-            ],
-            "index": "pypi",
-            "version": "==1.11.0"
         },
         "markupsafe": {
             "hashes": [
