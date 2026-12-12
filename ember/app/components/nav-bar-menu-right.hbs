@@ -31,6 +31,18 @@
       {{/nav.link-to}}
     </nav.item>
 
+    <nav.item class="visible-xs" data-test-register-link-mobile>
+      {{#nav.link-to "users.new"}}
+        {{svg-jar "user" class="fa-svg fixed-width"}} {{t "register"}}
+      {{/nav.link-to}}
+    </nav.item>
+
+    <nav.item class="hidden-xs" data-test-register-link>
+      {{#nav.link-to "users.new"}}
+        {{t "register"}}
+      {{/nav.link-to}}
+    </nav.item>
+
     <nav.dropdown @closeOnMenuClick={{false}} class="hidden-xs" data-test-login-dropdown as |dd|>
       <dd.toggle>
         {{svg-jar "sign-in" class="fa-svg"}} {{t "login"}} {{svg-jar "caret-down" class="fa-svg"}}
