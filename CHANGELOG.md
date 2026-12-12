@@ -1,0 +1,39 @@
+# Changelog
+
+All notable user-facing changes to SkyLines are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.2.2] - Unreleased
+
+### Added
+
+- App version is shown in the footer and links to the new changelog page
+- What’s New summary on the home page, taken from the latest changelog release
+
+## [0.2.1] - 2026-12-12
+
+### Added
+
+- Register link in the top navigation for logged-out visitors
+
+### Fixed
+
+- License page works again in production
+- Mountain Wave Project and weather map labels render properly again
+- Password recovery and map attribution links use HTTPS
+- Tracking setup page: updated XCSoar instructions and removed the obsolete SkyLines Tracker app
+- Removed the misleading “error was reported to developers” notice on error pages
+- Community link now points to GitHub Discussions
+
+## [0.2.0] - 2026-12-12
+
+### Fixed
+
+- Live tracking no longer breaks when a flight crosses midnight UTC
+- Flight upload and contest analysis handle UTC midnight correctly
+- Mountain Wave Project map tiles work again
+- Flight pages return a clear error when an IGC file is missing instead of failing hard
+- Team page under About works again in production
+- Search results stay in a stable order when scores are tied
