@@ -4,8 +4,6 @@ from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm.properties import ColumnProperty
 from geoalchemy2.functions import GenericFunction
 
-from skylines.lib.types import is_unicode
-
 
 class LowerCaseComparator(ColumnProperty.Comparator):
     def __eq__(self, other):
@@ -59,25 +57,3 @@ class _ST_Contains(GenericFunction):
 
     name = "_ST_Contains"
     type = None
-
-
-def query_to_sql(query):
-    """
-    Convert a sqlalchemy query to raw SQL.
-    https://stackoverflow.com/questions/4617291/how-do-i-get-a-raw-compiled-sql-query-from-a-sqlalchemy-expression
-    """
-
-    from psycopg2.extensions import adapt as sqlescape
-
-    statement = query.statement.compile(dialect=query.session.bind.dialect)
-    dialect = query.session.bind.dialect
-
-    enc = dialect.encoding
-    params = {}
-
-    for k, v in statement.params.items():
-        if is_unicode(v):
-            v = v.encode(enc)
-        params[k] = sqlescape(v)
-
-    return statement.string % params

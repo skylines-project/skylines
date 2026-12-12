@@ -6,23 +6,11 @@ import os.path
 here = os.path.abspath(os.path.dirname(__file__))
 base = os.path.abspath(os.path.join(here, ".."))
 
-DEBUG_TB_INTERCEPT_REDIRECTS = False
-
 DEBUG = True
 SECRET_KEY = "skylines"
 
 SMTP_SERVER = "localhost"
 EMAIL_FROM = "SkyLines <no-reply@skylines.aero>"
-
-"""
-# Logging handlers (disabled in DEBUG mode)
-
-file_handler = (
-    'INFO', 'RotatingFileHandler',
-    ('/home/turbo/skylines.log', 'a', 10000, 4))
-
-LOGGING_HANDLERS = [file_handler]
-"""
 
 # This should probably be changed for a multi-threaded production server
 CACHE_TYPE = "simple"
@@ -39,7 +27,6 @@ TRACKING_RETENTION_HOURS = int(os.getenv("TRACKING_RETENTION_HOURS", "48"))
 ASSETS_LOAD_DIR = os.path.join(base, "skylines", "frontend", "static")
 
 SKYLINES_FILES_PATH = os.path.join(base, "htdocs", "files")
-SKYLINES_ELEVATION_PATH = os.path.join(base, "htdocs", "srtm")
 
 SKYLINES_TEMPORARY_DIR = "/tmp"
 
@@ -48,7 +35,6 @@ SKYLINES_LISTS_DISPLAY_LENGTH = 50
 
 BROKER_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = os.getenv("REDIS_URL", "redis://localhost:6379/0")
-CELERYD_LOG_LEVEL = "INFO"
 
 # limits for AnalyseFlight
 SKYLINES_ANALYSIS_ITER = 10e6  # iteration limit, should be around 10e6 to 50e6

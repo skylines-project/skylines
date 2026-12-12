@@ -282,10 +282,6 @@ class Flight(db.Model):
         return self.get_contest_speed("olc_plus", "classic")
 
     @property
-    def has_phases(self):
-        return bool(self._phases)
-
-    @property
     def phases(self):
         return [p for p in self._phases if not p.aggregate]
 

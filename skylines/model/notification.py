@@ -57,14 +57,7 @@ class Notification(db.Model):
             .filter(Flight.is_rankable())
         )
 
-    @classmethod
-    def count_unread(cls, recipient):
-        return cls.query_unread(recipient).count()
-
     ##############################
-
-    def mark_read(self):
-        self.time_read = datetime.utcnow()
 
     @classmethod
     def mark_all_read(cls, recipient, filter_func=None):
