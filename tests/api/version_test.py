@@ -13,6 +13,28 @@ def test_version_endpoint_returns_version(client):
     assert data["version"] == __version__
 
 
+def test_version_endpoint_prefers_skylines_version_env(client, monkeypatch):
+    monkeypatch.setenv("SKYLINES_VERSION", "0.2.2-test")
+
+    response = client.get("/version")
+    assert response.status_code == 200
+
+    data = response.json
+    assert data["version"] == "0.2.2-test"
+
+
+def test_version_endpoint_falls_back_when_env_empty(client, monkeypatch):
+    from skylines import __version__
+
+    monkeypatch.setenv("SKYLINES_VERSION", "")
+
+    response = client.get("/version")
+    assert response.status_code == 200
+
+    data = response.json
+    assert data["version"] == __version__
+
+
 def test_version_endpoint_returns_git_sha_when_set(client, monkeypatch):
     monkeypatch.setenv("SKYLINES_GIT_SHA", "abc1234")
 

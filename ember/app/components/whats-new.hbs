@@ -1,0 +1,18 @@
+{{#if this.hasItems}}
+  <section local-class="whats-new" data-test-whats-new>
+    <h2 local-class="heading">
+      {{t "whats-new"}}
+      <small local-class="title" data-test-whats-new-title>{{@latest.title}}</small>
+    </h2>
+
+    <ul local-class="items" data-test-whats-new-items>
+      {{#each @latest.items as |item|}}
+        <li>{{item}}</li>
+      {{/each}}
+    </ul>
+
+    <p local-class="more">
+      <LinkTo @route="about.changelog" data-test-whats-new-link>{{t "full-changelog"}}</LinkTo>
+    </p>
+  </section>
+{{/if}}

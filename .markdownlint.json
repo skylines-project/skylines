@@ -5,6 +5,9 @@
   "MD012": false,
   "MD013": false,
   "MD014": false,
+  "MD024": {
+    "siblings_only": true
+  },
   "MD025": false,
   "MD032": false,
   "MD033": false,

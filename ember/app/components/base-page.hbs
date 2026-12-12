@@ -11,5 +11,9 @@
     <a href="https://github.com/skylines-project/skylines" target="_blank" rel="noopener">{{t "open-source"}}</a>
     -
     <LinkTo @route="about.license">{{t "license"}}</LinkTo>
+    {{#if this.version.version}}
+      -
+      <LinkTo @route="about.changelog" data-test-footer-version>{{this.version.version}}</LinkTo>
+    {{/if}}
   </p>
 </div>
