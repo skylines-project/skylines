@@ -69,21 +69,28 @@ If you only need to run the app (not edit backend code with live reload):
 docker compose -f docker-compose.yml up --build
 ```
 
-## Usage with VSCode
+## Importing airports and airspaces
 
-If you are less familiar with Docker, [VSCode](https://code.visualstudio.com/) 
-makes it easy to bootstrap a development environment to start tinkering with
-the *SkyLines* backend code.
+GIS tables (airports, airspaces, mountain wave project) start empty. For a
+useful local map and airport search, import at least the Welt2000 airport
+database:
 
-All you need to do is install [docker](https://www.docker.com/),
-[VSCode](https://code.visualstudio.com/) and the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
+```bash
+curl -LO https://github.com/skylines-project/welt2000/raw/master/WELT2000.TXT
+docker compose run --rm \
+  -v "$PWD/WELT2000.TXT:/data/WELT2000.TXT:ro" \
+  api python manage.py import welt2000 --commit /data/WELT2000.TXT
+```
 
-Check [the documentation](https://code.visualstudio.com/docs/devcontainers/containers)
-for detailed instructions.
+Airspaces (used by MapServer / MapProxy) can be imported similarly:
 
-Once you have everything installed you can run the 
-`Remote-Containers: ReOpen in Container...` command, and your workspace will be
-re-opened from inside the container.
+```bash
+docker compose run --rm api python manage.py import airspace \
+  airspace/airspace_list.txt airspace/airspace_blacklist.txt
+```
+
+Production deployment steps, including fuller GIS import examples, are in
+[docs/DEPLOY.docker.md](docs/DEPLOY.docker.md).
 
 ## Running tests
 

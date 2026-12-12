@@ -35,13 +35,6 @@ Open <http://localhost/> to see the app.
 - [INSTALL.docker.md](INSTALL.docker.md) — Development setup with Docker
 - [docs/DEPLOY.docker.md](docs/DEPLOY.docker.md) — Production deployment guide
 
-### Manual Installation
-
-For native installation without Docker, see the legacy guides:
-- [INSTALL.md](INSTALL.md)
-- [INSTALL.vagrant.md](INSTALL.vagrant.md)
-- [INSTALL.mapserver.md](INSTALL.mapserver.md)
-
 ## Tech Stack
 
 * [PostgreSQL](https://www.postgresql.org/) database with

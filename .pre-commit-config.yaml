@@ -10,7 +10,6 @@ repos:
       - id: check-case-conflict
       - id: check-yaml
       - id: check-json
-        exclude: ^\.devcontainer/devcontainer\.json$  # JSONC with comments
       - id: check-toml
       - id: check-added-large-files
       - id: detect-private-key
