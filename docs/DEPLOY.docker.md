@@ -12,7 +12,7 @@ SkyLines runs as a set of containerized services:
 | `worker` | Celery background tasks (flight analysis) | — | — |
 | `tracking` | XCSoar live tracking server | UDP | 5597 |
 | `mapserver` | MapServer WMS backend | HTTP | 8080 (internal) |
-| `mapproxy` | Tile cache (fronts MapServer) | HTTP | 80 (internal) |
+| `mapproxy` | Tile cache (fronts MapServer) | HTTP | 9090 (internal) |
 | `db` | PostgreSQL + PostGIS | TCP | 5432 (internal) |
 | `redis` | Celery broker and cache | TCP | 6379 (internal) |
 | `caddy` | Reverse proxy with TLS | TCP | 80, 443 |

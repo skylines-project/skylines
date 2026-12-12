@@ -115,6 +115,7 @@ services:
   mapserver:
     # camptocamp/mapserver:8.6 pinned by digest for reproducibility
     image: camptocamp/mapserver@sha256:fccc9ff4d694cfe6891c9071a468cfe9e2c17223e98daf6b0c66a545c5803e9b
+    user: "33:33"
     volumes:
       - ./mapserver:/etc/mapserver:ro
     environment:
@@ -141,7 +142,7 @@ services:
       - ./mapproxy/mapproxy.yaml:/mapproxy/config/mapproxy.yaml:ro
       - mapproxy_cache:/mapproxy/config/cache_data
     expose:
-      - "80"
+      - "9090"
     depends_on:
       - mapserver
     restart: on-failure
