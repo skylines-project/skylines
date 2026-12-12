@@ -1,0 +1,52 @@
+# Pre-commit hooks for SkyLines
+# Python formatting stays in backend-lint CI job (black==20.8b1 on Python 3.6)
+# because black 20.8b1 requires typed-ast which cannot build on Python 3.12.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: cef0300fd0fc4d2a87a85fa2093c6b283ea36f4b  # v5.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-yaml
+      - id: check-json
+        exclude: ^\.devcontainer/devcontainer\.json$  # JSONC with comments
+      - id: check-toml
+      - id: check-added-large-files
+      - id: detect-private-key
+      - id: trailing-whitespace
+        exclude: (\.igc$|^tests/data/|\.md$|\.diff$|^LICENSES/|(^|/)LICENSE(\..*)?$|(^|/)COPYING(\..*)?$)
+      - id: end-of-file-fixer
+        exclude: (\.igc$|^tests/data/|\.hbs$|^LICENSES/|(^|/)LICENSE(\..*)?$|(^|/)COPYING(\..*)?$)
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        exclude: (\.igc$|^tests/data/|^LICENSES/|(^|/)LICENSE(\..*)?$|(^|/)COPYING(\..*)?$)
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: a6564f5d57444e123433a5c9af733e3975c77229  # v0.11.0.1-1
+    hooks:
+      - id: shellcheck
+
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: bf6d1792b8bc7f6cc93f10cc27735a4cb0c38e47  # v0.50.1
+    hooks:
+      - id: markdownlint
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: 914e7df21a07ef503a81201c76d2b11c789d3fca  # v1.7.12
+    hooks:
+      - id: actionlint
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: no-co-authored-by
+        name: reject Co-authored-by trailers
+        entry: 'Co-authored-by:'
+        language: pygrep
+        args: [-i]
+        stages: [commit-msg]
