@@ -67,8 +67,5 @@ coverage.xml
 # PyBuilder
 /target/
 
-# Vagrant
-/.vagrant
-
 # htdocs
 /htdocs

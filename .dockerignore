@@ -1,7 +1,6 @@
 .git
 .gitignore
 .cursor
-.vagrant
 
 # Python artifacts
 __pycache__
