@@ -8,6 +8,7 @@ export default class extends Component {
     source: new OsmSource({
       crossOrigin: 'anonymous',
     }),
+    visible: false,
     zIndex: 1,
   });
 

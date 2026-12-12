@@ -9,6 +9,7 @@ export default class extends Component {
       key: this.args.apiKey,
       imagerySet: 'AerialWithLabels',
     }),
+    visible: false,
     zIndex: 4,
   });
 

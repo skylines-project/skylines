@@ -38,7 +38,7 @@ export default Component.extend({
     });
 
     if (!baseLayers.find(layer => layer.get('name') === baseLayerNames)) {
-      baseLayers.find(layer => layer.get('name') === 'OpenStreetMap').setVisible(true);
+      baseLayers.find(layer => layer.get('name') === 'OpenTopoMap').setVisible(true);
     }
 
     let overlayLayers = layers.filter(layer => !layer.get('base_layer'));

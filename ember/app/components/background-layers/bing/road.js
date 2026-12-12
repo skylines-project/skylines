@@ -9,6 +9,7 @@ export default class extends Component {
       key: this.args.apiKey,
       imagerySet: 'Road',
     }),
+    visible: false,
     zIndex: 3,
   });
 

@@ -11,6 +11,7 @@ export default class extends Component {
       crossOrigin: 'anonymous',
       url: `${config.SKYLINES_TILE_BASEURL || ''}/tiles/1.0.0/airspace+airports/EPSG3857/{z}/{x}/{y}.png`,
     }),
+    visible: false,
     zIndex: 10,
   });
 
