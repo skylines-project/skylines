@@ -19,7 +19,6 @@ CACHE_TYPE = os.getenv("CACHE_TYPE", "simple")
 
 BROKER_URL = os.getenv("REDIS_URL", "redis://redis:6379/0")
 CELERY_RESULT_BACKEND = os.getenv("REDIS_URL", "redis://redis:6379/0")
-CELERYD_LOG_LEVEL = os.getenv("CELERYD_LOG_LEVEL", "INFO")
 
 SMTP_SERVER = os.getenv("SMTP_SERVER", "localhost")
 EMAIL_FROM = os.getenv("EMAIL_FROM", "SkyLines <no-reply@skylines.aero>")
@@ -29,9 +28,6 @@ _base = "/home/skylines/code"
 ASSETS_LOAD_DIR = os.path.join(_base, "skylines", "frontend", "static")
 SKYLINES_FILES_PATH = os.getenv(
     "SKYLINES_FILES_PATH", os.path.join(_base, "htdocs", "files")
-)
-SKYLINES_ELEVATION_PATH = os.getenv(
-    "SKYLINES_ELEVATION_PATH", os.path.join(_base, "htdocs", "srtm")
 )
 
 SKYLINES_TEMPORARY_DIR = "/tmp"

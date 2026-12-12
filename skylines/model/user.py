@@ -10,10 +10,8 @@ from sqlalchemy.types import (
     SmallInteger,
     DateTime,
     Boolean,
-    Interval,
-    String,
 )
-from sqlalchemy.sql.expression import cast, case
+from sqlalchemy.sql.expression import case
 from sqlalchemy.dialects.postgresql import INET
 from sqlalchemy.ext.hybrid import hybrid_property, hybrid_method
 
@@ -227,10 +225,6 @@ class User(db.Model):
 
         return "%X" % self.tracking_key
 
-    @classmethod
-    def tracking_delay_interval(cls):
-        return cast(cast(cls.tracking_delay, String) + " minutes", Interval)
-
     ##############################
 
     @hybrid_method
@@ -246,10 +240,6 @@ class User(db.Model):
         return self.recover_key
 
     ##############################
-
-    def is_readable(self, user):
-        """Does the current user have full read access to this object?"""
-        return self.is_writable(user)
 
     def is_writable(self, user):
         return user and (

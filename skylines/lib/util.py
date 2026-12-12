@@ -1,7 +1,3 @@
-def str_to_bool(str):
-    return str.lower() in ["1", "true", "t", "yes", "y"]
-
-
 def pressure_alt_to_qnh_alt(altitude, qnh):
     if qnh is None:
         qnh = 1013.25
