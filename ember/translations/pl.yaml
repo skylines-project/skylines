@@ -60,7 +60,7 @@ editing: Edytowanie...
 email-address: Adres email
 email-exists-already: Ten adres email już istnieje.
 email-unknown: Ten adres email jest nieznany.
-error-text: Wygląda na to, że podczas ładowania tej strony wystąpił błąd. Błąd został automatycznie zgłoszony twórcom. Spróbuj ponownie później!
+error-text: Wygląda na to, że podczas ładowania tej strony wystąpił błąd. Spróbuj ponownie później!
 fai-triangle-distance: Odległość Trójkąta FAI
 failed-to-parse-file: Parsowanie pliku nie powiodło się
 file-upload-field: Pole pliku do przesłania

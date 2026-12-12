@@ -60,7 +60,7 @@ editing: Wijzigen...
 email-address: E-mailadres
 email-exists-already: Dit e-mailadres bestaat al.
 email-unknown: Dit e-mailadres is onbekend.
-error-text: Er is een fout opgetreden bij het laden van deze pagina. De fout wordt automatisch gerapporteerd aan de ontwikkelaars. Probeer aub later opnieuw!
+error-text: Er is een fout opgetreden bij het laden van deze pagina. Probeer aub later opnieuw!
 fai-triangle-distance: FAI Driehoek Afstand
 failed-to-parse-file: Gefaald om bestand te ontleden
 file-upload-field: Bestand upload veld
