@@ -43,7 +43,7 @@ alwaysApply: false
 - Flight tracks stored as WKB-encoded `Geometry` columns
 - Custom SQL functions in `skylines/lib/sql.py` wrap PostGIS functions (`_ST_Intersects`, `_ST_Contains`)
 - `Location` and `Bounds` value objects in `skylines/model/geo.py`
-- `pyproj` for coordinate projections, `shapely` for geometry ops
+- `shapely` for geometry ops
 
 ## Migrations
 
