@@ -60,7 +60,7 @@ editing: Édition…
 email-address: Adresse mél
 email-exists-already: Cette adresse mél existe déjà
 email-unknown: Cette adresse mél est inconnue.
-error-text: Il semble qu'une erreur s'est produite lors du chargement de cette page. Elle a été signalée automatiquement aux dévelopeurs. Ré-essayez plus tard S.V.P. !
+error-text: Il semble qu'une erreur s'est produite lors du chargement de cette page. Ré-essayez plus tard S.V.P. !
 fai-triangle-distance: Distance du triangle FAI
 failed-to-parse-file: L'analyse du fichier a échouée
 file-upload-field: Champ de chargement du fichier

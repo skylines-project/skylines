@@ -65,9 +65,7 @@ editing: Bearbeiten...
 email-address: Email Adresse
 email-exists-already: Diese Email Adresse existiert bereits.
 email-unknown: Diese Email-Adresse ist unbekannt.
-error-text: |-
-  Ooopsi....beim Laden dieser Seite ist wohl ein Fehler aufgetreten. Die Entwickler wurden schon benachrichtigt.
-  Bitte probiere es später nochmal!
+error-text: Beim Laden dieser Seite ist ein Fehler aufgetreten. Bitte probiere es später nochmal!
 fai-triangle-distance: FAI-Dreieck Distanz
 failed-to-parse-file: Analyse der Datei fehlgeschlagen
 first-last: Erster / Letzter Kontakt
