@@ -59,13 +59,16 @@ class Airport(db.Model):
             self.location_wkt = location.to_wkt_element()
 
     @classmethod
-    def by_location(cls, location, distance_threshold=0.025, date=datetime.utcnow()):
+    def by_location(cls, location, distance_threshold=0.025, date=None):
+        if date is None:
+            date = datetime.utcnow()
+
         location = location.to_wkt_element()
         distance = func.ST_Distance(cls.location_wkt, location)
 
         airport = (
             db.session.query(cls, distance.label("distance"))
-            .filter(or_(cls.valid_until == None, cls.valid_until > date))
+            .filter(or_(cls.valid_until.is_(None), cls.valid_until > date))
             .order_by(distance)
             .first()
         )
@@ -78,11 +81,14 @@ class Airport(db.Model):
             return None
 
     @classmethod
-    def by_bbox(cls, bbox, date=datetime.utcnow()):
+    def by_bbox(cls, bbox, date=None):
+        if date is None:
+            date = datetime.utcnow()
+
         return (
             cls.query()
             .order_by(cls.id)
-            .filter(or_(cls.valid_until == None, cls.valid_until > date))
+            .filter(or_(cls.valid_until.is_(None), cls.valid_until > date))
             .filter(db.func.ST_Contains(bbox.make_box(), cls.location_wkt))
         )
 

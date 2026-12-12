@@ -261,7 +261,7 @@ def airport(id):
 @flights_blueprint.route("/flights/unassigned")
 @oauth.required()
 def unassigned():
-    f = and_(Flight.pilot_id is None, IGCFile.owner_id == request.user_id)
+    f = and_(Flight.pilot_id.is_(None), IGCFile.owner_id == request.user_id)
 
     return _create_list(
         filter=f, default_sorting_column="date", default_sorting_order="desc"
