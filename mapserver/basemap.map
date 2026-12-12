@@ -45,8 +45,6 @@ MAP
     NAME "OSM"
     TYPE RASTER
     STATUS ON
-    # The following connection (gis-lab.info) can be used for testing purposes
-    #CONNECTION "http://irs.gis-lab.info/?"
     CONNECTION ""
     CONNECTIONTYPE WMS
     METADATA
