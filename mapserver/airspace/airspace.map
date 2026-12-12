@@ -13,7 +13,7 @@ LAYER
   PROJECTION
     "init=epsg:4326"
   END
-  
+
   METADATA
     WMS_NAME 'Airspace_W'
     WMS_GROUP 'Airspace'
@@ -137,7 +137,7 @@ LAYER
   PROJECTION
     "init=epsg:4326"
   END
-  
+
   METADATA
     WMS_NAME 'Airspace_C_D_CTR'
     WMS_GROUP 'Airspace'

@@ -3,7 +3,7 @@
     {{#if error}}
       <BsAlert @type="danger" @dismissible={{false}}>{{error}}</BsAlert>
     {{/if}}
-  
+
     <ValidatedInput
       @value={{email}}
       @validation={{validations.attrs.email}}
@@ -11,7 +11,7 @@
       @autocomplete="email"
       @disabled={{saveTask.isRunning}}
       @didValidate={{didValidate}} />
-  
+
     <ValidatedInput
       @value={{firstName}}
       @validation={{validations.attrs.firstName}}
@@ -19,7 +19,7 @@
       @autocomplete="given-name"
       @disabled={{saveTask.isRunning}}
       @didValidate={{didValidate}} />
-  
+
     <ValidatedInput
       @value={{lastName}}
       @validation={{validations.attrs.lastName}}
@@ -27,7 +27,7 @@
       @autocomplete="family-name"
       @disabled={{saveTask.isRunning}}
       @didValidate={{didValidate}} />
-  
+
     <ValidatedInput
       @type="password"
       @value={{password}}
@@ -36,7 +36,7 @@
       @autocomplete="new-password"
       @disabled={{saveTask.isRunning}}
       @didValidate={{didValidate}} />
-  
+
     <ValidatedInput
       @type="password"
       @value={{passwordConfirmation}}
@@ -45,10 +45,10 @@
       @autocomplete="new-password"
       @disabled={{saveTask.isRunning}}
       @didValidate={{didValidate}} />
-  
+
     <button class="btn btn-primary btn-block" type="submit" disabled={{or saveTask.isRunning (not validations.isValid)}}>
       {{t (if saveTask.isRunning "registering" "register")}}
     </button>
   </form>
-  
+
 </div>
