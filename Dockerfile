@@ -31,9 +31,9 @@ RUN cd /build/ember && yarn build --environment=production
 
 
 # =============================================================================
-# Stage 2: Python backend + MapServer on Debian Buster
+# Stage 2: Python builder - compiles native extensions
 # =============================================================================
-FROM debian:buster-slim AS backend
+FROM debian:buster-slim AS python-builder
 
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
@@ -44,6 +44,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN echo "deb http://archive.debian.org/debian buster main" > /etc/apt/sources.list && \
     echo "deb http://archive.debian.org/debian-security buster/updates main" >> /etc/apt/sources.list
 
+# Build-time dependencies: compilers, dev headers, pip tooling
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python2.7 \
     python-pip \
@@ -59,24 +60,58 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libboost-python-dev \
     zlib1g-dev \
     cmake \
-    cgi-mapserver \
-    fonts-dejavu-core \
-    curl \
     git \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip install pipenv==2020.11.15
+# Install pipenv into ~/.local so it stays out of /usr/local (not shipped)
+RUN pip install --user pipenv==2020.11.15
 
-WORKDIR /home/skylines/code
+WORKDIR /build
 
-# Install Python dependencies from lockfile.
-# Export requirements.txt so pip installs packages individually (avoids
-# a single failing C++ build from blocking pure-Python packages).
-COPY Pipfile Pipfile.lock /home/skylines/code/
-RUN pipenv lock -r > /tmp/requirements.txt 2>/dev/null && \
+# Install Python dependencies from lockfile into /usr/local
+COPY Pipfile Pipfile.lock /build/
+RUN /root/.local/bin/pipenv lock -r > /tmp/requirements.txt 2>/dev/null && \
     grep -v xcsoar /tmp/requirements.txt > /tmp/requirements-core.txt && \
     pip install -r /tmp/requirements-core.txt && \
     pip install xcsoar==0.7.0
+
+
+# =============================================================================
+# Stage 3: Runtime image - only runtime dependencies, no compilers
+# =============================================================================
+FROM debian:buster-slim AS backend
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    PYTHONDONTWRITEBYTECODE=1
+
+# Buster is archived; point apt to archive.debian.org
+RUN echo "deb http://archive.debian.org/debian buster main" > /etc/apt/sources.list && \
+    echo "deb http://archive.debian.org/debian-security buster/updates main" >> /etc/apt/sources.list
+
+# Runtime dependencies only: interpreter, shared libraries, mapserver, curl
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python2.7 \
+    libpython2.7 \
+    libpq5 \
+    libgeos-c1v5 \
+    libproj13 \
+    libffi6 \
+    libssl1.1 \
+    libboost-python1.67.0 \
+    zlib1g \
+    cgi-mapserver \
+    fonts-dejavu-core \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy installed Python packages from builder stage
+COPY --from=python-builder /usr/local/lib/python2.7/dist-packages/ /usr/local/lib/python2.7/dist-packages/
+COPY --from=python-builder /usr/local/bin/gunicorn /usr/local/bin/gunicorn
+COPY --from=python-builder /usr/local/bin/celery /usr/local/bin/celery
+
+WORKDIR /home/skylines/code
 
 # Copy application code
 COPY skylines/ /home/skylines/code/skylines/
