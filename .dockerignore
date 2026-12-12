@@ -32,7 +32,8 @@ postgres_data
 # Docs and meta
 *.md
 !ember/README.md
-LICENSE
+!AUTHORS.md
+!LICENSE
 PRIVACY.md
 
 # Logs
