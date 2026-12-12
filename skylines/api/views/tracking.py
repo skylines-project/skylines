@@ -143,7 +143,7 @@ def read(user_ids):
 @tracking_blueprint.route("/live/<user_id>/json")
 def json(user_id):
     pilot = get_requested_record(User, user_id, joinedload=[User.club])
-    last_update = request.values.get("last_update", 0, type=int)
+    last_update = request.values.get("last_update", None, type=int)
 
     trace = _get_flight_path(pilot, threshold=0.001, last_update=last_update)
     if not trace:
@@ -239,10 +239,18 @@ def _get_flight_path2(pilot, last_update=None):
         start_fix.time.hour * 3600 + start_fix.time.minute * 60 + start_fix.time.second
     )
 
-    if last_update:
+    if last_update is not None:
+        # Resolve modular offset for cross-midnight scenarios.
+        # last_update and start_time are both seconds-of-day values that may
+        # span different UTC days. Use modular arithmetic to find the correct
+        # delta within the 12h window.
+        delta = (last_update - start_time) % 86400
+        if delta > 43200:
+            # Delta > 12h means last_update is actually before start_time
+            # (from client's stale epoch). Return all fixes from start.
+            delta -= 86400
         query = query.filter(
-            TrackingFix.time
-            >= start_fix.time + timedelta(seconds=(last_update - start_time))
+            TrackingFix.time >= start_fix.time + timedelta(seconds=delta)
         )
 
     result = []
