@@ -8,7 +8,6 @@ import re
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
 MAPSERVER_DIR = os.path.join(REPO_ROOT, "mapserver")
-DOCKERFILE_PATH = os.path.join(REPO_ROOT, "Dockerfile")
 
 
 def collect_map_files():
@@ -60,6 +59,20 @@ def parse_symbols_map(symbols_path):
 
 class TestMapServerConfig(object):
     """Tests for MapServer configuration files."""
+
+    def test_config_file_exists(self):
+        """MapServer 8.x CONFIG file must exist."""
+        config_path = os.path.join(MAPSERVER_DIR, "mapserver.conf")
+        assert os.path.exists(config_path), "mapserver.conf must exist"
+
+    def test_config_restricts_map_access(self):
+        """CONFIG must restrict map file access for security."""
+        config_path = os.path.join(MAPSERVER_DIR, "mapserver.conf")
+        with open(config_path, "r") as f:
+            content = f.read()
+        assert (
+            "MS_MAP_NO_PATH" in content and '"1"' in content
+        ), "mapserver.conf must set MS_MAP_NO_PATH to forbid filesystem paths in ?map="
 
     def test_fontset_file_exists(self):
         """FONTSET file referenced in skylines.map must exist."""
@@ -114,35 +127,21 @@ class TestMapServerConfig(object):
         assert "mountain_wave_project" in content, "skylines.map must include MWP layer"
 
 
-class TestDockerFontInstall(object):
-    """Validate Dockerfile installs fonts required by MapServer."""
+class TestFontsetConfig(object):
+    """Validate fontset config uses standard DejaVu paths.
 
-    def test_dockerfile_installs_dejavu_fonts(self):
-        """
-        Dockerfile must install fonts-dejavu-core for MapServer font rendering.
-
-        The MWP layer uses TrueType fonts (FONT "serif" in MWP_Label). The fontset
-        (mapserver/fonts/truetype.txt) references DejaVu fonts at
-        /usr/share/fonts/truetype/dejavu/. Without fonts-dejavu-core in the Docker
-        image, MapServer fails to render these layers, causing HTTP 500 errors.
-        """
-        with open(DOCKERFILE_PATH, "r") as f:
-            dockerfile = f.read()
-
-        assert "fonts-dejavu-core" in dockerfile, (
-            "Dockerfile must install fonts-dejavu-core. "
-            "MapServer layers using TrueType fonts (e.g., MWP_Label) will fail "
-            "with 'no image returned from source WMS' without this package."
-        )
+    MapServer now runs in a dedicated camptocamp/mapserver container that
+    includes DejaVu fonts. These tests verify the fontset references paths
+    compatible with that image.
+    """
 
     def test_fontset_paths_match_dejavu_package(self):
-        """Font paths in FONTSET must match files shipped by fonts-dejavu-core.
+        """Font paths in FONTSET must match standard DejaVu paths.
 
-        Debian Buster fonts-dejavu-core installs only these six TTFs (oblique /
-        italic / condensed variants live in fonts-dejavu-extra). Keep the
-        FONTSET limited to this set so the Docker image needs no extra packages.
+        The camptocamp/mapserver:8.6 image includes DejaVu fonts at the standard
+        /usr/share/fonts/truetype/dejavu/ location. Keep fontset paths limited
+        to the core six TTFs that all DejaVu installations include.
         """
-        # Files shipped by fonts-dejavu-core on debian:buster-slim (Dockerfile).
         dejavu_core_files = frozenset(
             [
                 "DejaVuSans.ttf",
@@ -162,18 +161,10 @@ class TestDockerFontInstall(object):
         for alias, path in fonts.items():
             assert path.startswith(dejavu_prefix), (
                 "Font '{}' path '{}' must be under {} "
-                "(provided by fonts-dejavu-core in Dockerfile)"
+                "(standard DejaVu path in camptocamp/mapserver)"
             ).format(alias, path, dejavu_prefix)
 
             basename = os.path.basename(path)
             assert basename in dejavu_core_files, (
-                "Font '{}' path '{}' is not shipped by fonts-dejavu-core. "
-                "Use one of: {}"
+                "Font '{}' path '{}' is not a core DejaVu font. " "Use one of: {}"
             ).format(alias, path, ", ".join(sorted(dejavu_core_files)))
-
-            # If the package is installed locally (e.g. in Docker), verify the
-            # file exists. Skip on hosts without /usr/share/fonts/truetype/dejavu.
-            if os.path.isdir(dejavu_prefix):
-                assert os.path.isfile(path), (
-                    "Font '{}' path '{}' is missing on this host"
-                ).format(alias, path)
