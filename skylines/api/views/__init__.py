@@ -21,6 +21,7 @@ from skylines.api.views.timeline import timeline_blueprint
 from skylines.api.views.tracking import tracking_blueprint
 from skylines.api.views.upload import upload_blueprint
 from skylines.api.views.users import users_blueprint
+from skylines.api.views.version import version_blueprint
 
 
 def register(app):
@@ -63,3 +64,4 @@ def register(app):
     app.register_blueprint(tracking_blueprint)
     app.register_blueprint(upload_blueprint)
     app.register_blueprint(users_blueprint)
+    app.register_blueprint(version_blueprint)

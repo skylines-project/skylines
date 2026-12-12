@@ -1,0 +1,70 @@
+# Releasing SkyLines
+
+## Versioning Policy
+
+SkyLines uses [Semantic Versioning](https://semver.org/) starting at `v0.2.0`:
+
+- **Major** (`X.0.0`): Breaking API or data changes
+- **Minor** (`0.X.0`): New features, backwards-compatible
+- **Patch** (`0.0.X`): Bug fixes, backwards-compatible
+
+The `v1.0.0` release is reserved for after privacy and security hardening milestones are complete.
+
+## Release Checklist
+
+1. **Bump version** in both files (must match):
+   - `skylines/__about__.py`: `__version__ = "X.Y.Z"`
+   - `ember/package.json`: `"version": "X.Y.Z"`
+
+2. **Commit and push** to `master`:
+
+   ```bash
+   git add skylines/__about__.py ember/package.json
+   git commit -m "Bump version to X.Y.Z"
+   git push origin master
+   ```
+
+3. **Verify release candidate against a production database copy** (required gate):
+   - Run the release candidate (built from `master`) against a fresh copy of the production database
+   - Execute `alembic upgrade head` and verify migrations succeed
+   - Run cleanup/maintenance jobs if applicable
+   - Perform API and UI smoke tests
+
+   **Security/GDPR guardrails:**
+   - Keep the prod DB clone strictly on the trusted host (never in CI, laptops, or shared artifacts)
+   - Run verification with outbound side effects disabled: set `MAIL_SUPPRESS_SEND=True` or use a dummy SMTP server, and disable WeGlide upload so real users cannot be emailed or duplicate flights pushed
+   - Drop the scratch DB copy immediately after verification passes
+
+4. **Create and push an annotated tag**:
+
+   ```bash
+   git tag -a vX.Y.Z -m "Release vX.Y.Z"
+   git push origin vX.Y.Z
+   ```
+
+5. **Wait for CI** to build and publish:
+   - Docker image pushed to `ghcr.io/skylines-project/skylines:X.Y.Z`
+   - GitHub Release created with auto-generated notes
+
+## Tag Protection
+
+Protect `v*` tags via a GitHub tag ruleset to prevent accidental deletion or force-pushes:
+
+1. Go to **Settings > Rules > Rulesets**
+2. Create a new **Tag ruleset**
+3. Set target pattern: `v*`
+4. Enable: **Restrict deletions**, **Restrict force pushes**, **Require linear history**
+
+## Production Deployments
+
+Pin production deployments to immutable image references:
+
+```yaml
+# Preferred: digest-pinned (immutable)
+image: ghcr.io/skylines-project/skylines@sha256:abc123...
+
+# Alternative: short-SHA tag
+image: ghcr.io/skylines-project/skylines:sha-abc1234
+```
+
+Avoid using `latest` or bare version tags in production as they are mutable.

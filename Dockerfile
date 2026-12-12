@@ -95,9 +95,9 @@ COPY --from=frontend /build/skylines/frontend/static/ /home/skylines/code/skylin
 RUN mkdir -p /home/skylines/code/htdocs/files \
              /home/skylines/code/htdocs/srtm
 
-# Provide commit SHA at build time to avoid git rev-parse in containers
-ARG GIT_SHA=unknown
-ENV GIT_SHA=$GIT_SHA
+# Provide commit SHA at build time for /api/version endpoint
+ARG GIT_SHA=""
+ENV SKYLINES_GIT_SHA=${GIT_SHA}
 
 # Create non-root user (UID/GID 10001 to avoid collision with host users)
 RUN groupadd -g 10001 skylines && \
