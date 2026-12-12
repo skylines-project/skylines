@@ -270,7 +270,7 @@ def index_post():
             results.append(UploadResult.for_no_flight(name, str(prefix)))
             continue
 
-        if flight.landing_time > datetime.now():
+        if flight.landing_time > datetime.utcnow():
             files.delete_file(filename)
             results.append(UploadResult.for_future_flight(name, str(prefix)))
             continue
