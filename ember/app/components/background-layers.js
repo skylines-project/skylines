@@ -14,7 +14,6 @@ export default Component.extend({
     once(this, 'updateLayerVisibilities');
   }),
 
-  mapBoxUrl: config.MAPBOX_TILE_URL,
   bingApiKey: config.BING_API_KEY,
 
   init() {
