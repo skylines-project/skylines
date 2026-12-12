@@ -44,7 +44,6 @@ LAYER
       POSITION AUTO
       PARTIALS false
       MINDISTANCE 20
-      ANTIALIAS true
       OFFSET 0 -16
     END
   END
@@ -115,7 +114,6 @@ LAYER
       POSITION AUTO
       PARTIALS false
       MINDISTANCE 20
-      ANTIALIAS true
       OFFSET 0 -16
     END
   END

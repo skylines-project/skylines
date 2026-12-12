@@ -87,7 +87,11 @@ services:
           python manage.py migrate upgrade;
         else
           python manage.py db create;
-        fi"
+        fi;
+        python manage.py db grant_mapserver"
+    environment:
+      <<: *app-env
+      MAPSERVER_PGPASSWORD: ${MAPSERVER_PGPASSWORD:?MAPSERVER_PGPASSWORD is required}
     restart: "no"
     depends_on:
       db:
@@ -160,23 +164,59 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  mapproxy:
-    <<: *app
-    command: >
-      gunicorn
-        --bind 0.0.0.0:9109
-        --workers ${MAPPROXY_WORKERS:-4}
-        --timeout 120
-        wsgi_mapproxy:application
-    expose:
-      - "9109"
+  mapserver:
+    # camptocamp/mapserver:8.6 pinned by digest for reproducibility
+    image: camptocamp/mapserver@sha256:fccc9ff4d694cfe6891c9071a468cfe9e2c17223e98daf6b0c66a545c5803e9b
     volumes:
-      - mapproxy_cache:/home/skylines/code/mapproxy/cache_data
+      - ./mapserver:/etc/mapserver:ro
+    environment:
+      # MapServer 8.x requires a config file
+      MAPSERVER_CONFIG_FILE: /etc/mapserver/mapserver.conf
+      # PostGIS connection (read-only mapserver role)
+      PGHOST: db
+      PGUSER: mapserver
+      PGPASSWORD: ${MAPSERVER_PGPASSWORD:?MAPSERVER_PGPASSWORD is required}
+      PGDATABASE: ${POSTGRES_DB:-skylines}
+    expose:
+      - "8080"
     depends_on:
       db:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      # Apache writes PID, fcgid shm/sockets, and GDAL temp files to /tmp
+      - /tmp:rw,noexec,nosuid,size=64m
+      # mod_fcgid needs /var/lib/apache2/fcgid for socket directory
+      - /var/lib/apache2/fcgid:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  mapproxy:
+    # ghcr.io/mapproxy/mapproxy/mapproxy:8.1.1-alpine-nginx pinned by digest
+    image: ghcr.io/mapproxy/mapproxy/mapproxy@sha256:1040c968569e8e55bfce31950a4d9be1d6c1322d70483ee7aa3ae8125c9946cf
+    volumes:
+      - ./mapproxy/mapproxy.yaml:/mapproxy/config/mapproxy.yaml:ro
+      - mapproxy_cache:/mapproxy/config/cache_data
+    expose:
+      - "80"
+    depends_on:
+      - mapserver
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      # nginx needs writable cache, log, and pid directories
+      - /var/cache/nginx:rw,noexec,nosuid,size=64m
+      - /var/log/nginx:rw,noexec,nosuid,size=16m
+      - /var/run:rw,noexec,nosuid,size=1m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
 
   caddy:
     image: caddy:2-alpine
