@@ -18,7 +18,7 @@ on your machine:
 * Install VirtualBox through your package manager or from
   [here](https://www.virtualbox.org/wiki/Downloads)
 * Install Vagrant by downloading and installing the right package from
-  <http://downloads.vagrantup.com/>
+  <https://developer.hashicorp.com/vagrant/install>
 
 Now that you have the necessary tools it is time to create and start the virtual machine:
 
