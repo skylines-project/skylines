@@ -306,10 +306,23 @@ jobs:
         with:
           context: .
           push: false
+          load: true
+          tags: skylines:ci
           build-args: |
             SKYLINES_VERSION=${{ steps.version-meta.outputs.version }}
             GIT_SHA=${{ steps.version-meta.outputs.sha }}
           cache-from: type=gha
+
+      - name: Smoke test runtime binaries
+        run: |
+          docker run --rm -e SECRET_KEY=ci-test --entrypoint sh skylines:ci -c "
+            set -e
+            python --version
+            python2 --version
+            gunicorn --version
+            celery --version
+            python manage.py --help >/dev/null
+          "
 
   docker-compose-validate:
     name: Docker Compose Validate

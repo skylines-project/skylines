@@ -93,6 +93,7 @@ RUN echo "deb http://archive.debian.org/debian buster main" > /etc/apt/sources.l
 # Runtime dependencies only: interpreter, shared libraries, curl
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python2.7 \
+    python-setuptools \
     libpython2.7 \
     libpq5 \
     libgeos-c1v5 \
@@ -102,7 +103,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libboost-python1.67.0 \
     zlib1g \
     curl \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -sf /usr/bin/python2.7 /usr/bin/python \
+    && ln -sf /usr/bin/python2.7 /usr/bin/python2
 
 # Copy installed Python packages from builder stage
 COPY --from=python-builder /usr/local/lib/python2.7/dist-packages/ /usr/local/lib/python2.7/dist-packages/
