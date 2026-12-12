@@ -1,9 +1,6 @@
 <BackgroundLayers::Osm @map={{@map}} />
 <BackgroundLayers::Relief @map={{@map}} />
+<BackgroundLayers::EsriSatellite @map={{@map}} />
 <BackgroundLayers::Airspace @map={{@map}} />
 <BackgroundLayers::Mwp @map={{@map}} />
-{{#if this.bingApiKey}}
-  <BackgroundLayers::Bing::Hybrid @apiKey={{this.bingApiKey}} @map={{@map}} />
-  <BackgroundLayers::Bing::Road @apiKey={{this.bingApiKey}} @map={{@map}} />
-{{/if}}
 <BackgroundLayers::Empty @map={{@map}} />
