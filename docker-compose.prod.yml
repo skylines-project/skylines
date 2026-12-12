@@ -57,7 +57,6 @@ services:
   db:
     image: postgis/postgis:12-2.5
     volumes:
-      - ./docker/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d:ro
       - postgres_data:/var/lib/postgresql/data
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-skylines}
