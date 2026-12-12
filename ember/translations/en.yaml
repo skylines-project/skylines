@@ -261,15 +261,14 @@ tracking:
   what-is-it: What is it?
   description: 'SkyLines Live Tracking can be used to let others take part on your journeys while you''re flying. It uses a very light-weight protocol that only transmits the necessary data and due to that it can also work in areas/altitudes where the reception isn''t very good. To give you an example: A flight of 10 hours only uses about 340 KB of traffic when the positions are transmitted every 5 seconds!'
   clients: Clients
-  xcsoar-description: available starting with {release}
+  xcsoar-description: has built-in SkyLines tracking support since {release}
   instructions-below: Instructions below.
-  skylines-tracker-description: now available in the current version of SkyLines Tracker
   lt24-clients: LiveTrack24 clients
-  lt24-description: You can also use all available applications that use the {livetrack24} protocol for sending your locations to SkyLines. Just use your Live Tracking Key as username, choose any password you want and configure {skylines} as the server.
-  your-live-tracking-key-is-KEY: 'Your Live Tracking key is: {key}'
+  lt24-description: 'SkyLines supports the <a href="https://www.livetrack24.com/docs/api">legacy LiveTrack24 v1 protocol</a>. Use your Live Tracking Key as username, any password, and <code>skylines.aero</code> as server. Note: The v1 protocol transmits credentials in the URL, so use a unique password you do not reuse elsewhere.'
+  your-live-tracking-key-is-KEY: 'Your Live Tracking key is: <span class="label tracking-key">{key}</span>'
   settings: Live Tracking Settings
   login-required: You have to login to see you own personal Live Tracking key.
-  xcsoar-instructions: In XCSoar, open the <em>Setup System</em> dialog, click on <em>Setup</em> and then <em>Tracking</em>.  Turn SkyLines tracking on, and enter your Live Tracking key.
+  xcsoar-instructions: In XCSoar, go to <em>Config</em> → <em>System</em> → <em>Tracking</em>. Enable SkyLines tracking and enter your Live Tracking key.
 flight-phase:
   powered: Powered
   circlingLeft: Circling Left
