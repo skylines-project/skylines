@@ -73,6 +73,13 @@ Here are a few guidelines for creating patches:
   (add a good description on what is changed, and why you are changing it)
 - write one patch for one change
 
+### Pre-commit Hooks
+
+Install [pre-commit](https://pre-commit.com/) hooks to catch common issues before CI:
+
+    $ pre-commit install
+    $ pre-commit install --hook-type commit-msg
+
 ## License
 
 This project is licensed under the [GNU Affero General Public License v3.0 or later](https://www.gnu.org/licenses/agpl-3.0.html) (SPDX: `AGPL-3.0-or-later`).
