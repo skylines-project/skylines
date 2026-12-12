@@ -40,7 +40,7 @@ module.exports = function (defaults) {
     },
 
     sourcemaps: {
-      enabled: true,
+      enabled: !isProduction,
       extensions: ['css', 'js'],
     },
 
