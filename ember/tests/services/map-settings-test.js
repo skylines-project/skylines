@@ -33,7 +33,7 @@ module('Unit | Service | map-settings', function (hooks) {
     this.subject = () => this.owner.lookup('service:map-settings');
   });
 
-  test('defaults to "OpenStreetMap" and "Airspace"', function (assert) {
+  test('defaults to "OpenTopoMap" and "Airspace"', function (assert) {
     this.owner.register(
       'service:cookies',
       Service.extend({
@@ -42,7 +42,7 @@ module('Unit | Service | map-settings', function (hooks) {
     );
 
     let service = this.subject();
-    assert.equal(service.get('baseLayer'), 'OpenStreetMap');
+    assert.equal(service.get('baseLayer'), 'OpenTopoMap');
     assert.deepEqual(service.get('overlayLayers'), ['Airspace']);
   });
 
@@ -114,7 +114,7 @@ module('Unit | Service | map-settings', function (hooks) {
     );
 
     let service = this.subject();
-    assert.equal(service.get('baseLayer'), 'OpenStreetMap');
+    assert.equal(service.get('baseLayer'), 'OpenTopoMap');
 
     service.setBaseLayer('foo');
     assert.equal(service.get('baseLayer'), 'foo');

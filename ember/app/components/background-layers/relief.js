@@ -7,11 +7,16 @@ export default class extends Component {
   layer = new TileLayer({
     source: new XYZSource({
       attributions:
-        'SRTM relief maps from <a target="_blank" rel="noopener" ' +
-        'href="https://maps-for-free.com/">maps-for-free.com</a>',
+        'Map data: &copy; <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener">' +
+        'OpenStreetMap</a> contributors, ' +
+        '<a href="http://viewfinderpanoramas.org" target="_blank" rel="noopener">SRTM</a> | ' +
+        'Map style: &copy; <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> ' +
+        '(<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC-BY-SA</a>)',
       crossOrigin: 'anonymous',
-      url: 'https://maps-for-free.com/layer/relief/z{z}/row{y}/{z}_{x}-{y}.jpg',
+      url: 'https://{a-c}.tile.opentopomap.org/{z}/{x}/{y}.png',
+      maxZoom: 17,
     }),
+    visible: false,
     zIndex: 2,
   });
 
@@ -19,8 +24,8 @@ export default class extends Component {
     super(...arguments);
 
     this.layer.setProperties({
-      name: 'Shaded Relief',
-      id: 'ShadedRelief',
+      name: 'OpenTopoMap',
+      id: 'OpenTopoMap',
       base_layer: true,
       display_in_layer_switcher: true,
     });

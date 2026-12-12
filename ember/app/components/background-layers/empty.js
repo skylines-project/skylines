@@ -3,7 +3,9 @@ import Component from '@glimmer/component';
 import TileLayer from 'ol/layer/Tile';
 
 export default class extends Component {
-  layer = new TileLayer({});
+  layer = new TileLayer({
+    visible: false,
+  });
 
   constructor() {
     super(...arguments);

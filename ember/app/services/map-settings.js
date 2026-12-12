@@ -11,7 +11,7 @@ const HAS_BING = Boolean(config.BING_API_KEY);
 
 export const BASE_LAYERS = [
   'OpenStreetMap',
-  'Shaded Relief',
+  'OpenTopoMap',
   HAS_BING ? 'Bing Satellite' : null,
   HAS_BING ? 'Bing Road' : null,
   'Empty',
@@ -25,7 +25,7 @@ export default class MapSettingsService extends Service {
   @service cookies;
   @service router;
 
-  @tracked _baseLayer = 'OpenStreetMap';
+  @tracked _baseLayer = 'OpenTopoMap';
   @tracked _overlayLayers = ['Airspace'];
 
   @or('_query.baselayer', '_baseLayer') baseLayer;
