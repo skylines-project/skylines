@@ -12,16 +12,7 @@ module.exports = function (defaults) {
   let environment = process.env.EMBER_ENV;
   let isProduction = environment === 'production';
 
-  let pluginsToBlacklist = [];
-  if (isProduction) {
-    pluginsToBlacklist.push('ember-freestyle', 'freestyle');
-  }
-
   let app = new EmberApp(defaults, {
-    addons: {
-      blacklist: pluginsToBlacklist,
-    },
-
     cssModules: {
       extension: 'module.scss',
       intermediateOutputPath: USE_EMBROIDER ? '_css-modules.scss' : 'app/styles/_css-modules.scss',
@@ -57,10 +48,6 @@ module.exports = function (defaults) {
       bootstrapVersion: 3,
       importBootstrapFont: false,
       importBootstrapCSS: false,
-    },
-
-    freestyle: {
-      snippetSearchPaths: ['lib/freestyle/app'],
     },
   });
 
