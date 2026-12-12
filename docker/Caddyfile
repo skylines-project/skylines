@@ -11,7 +11,7 @@
 
 	# MapProxy tile server (strip /mapproxy prefix)
 	handle_path /mapproxy/* {
-		reverse_proxy mapproxy:9109
+		reverse_proxy mapproxy:80
 	}
 
 	# Static asset cache headers

@@ -11,7 +11,8 @@ SkyLines runs as a set of containerized services:
 | `api` | Flask web app (Ember SPA + REST API) | HTTP | 5000 (internal) |
 | `worker` | Celery background tasks (flight analysis) | — | — |
 | `tracking` | XCSoar live tracking server | UDP | 5597 |
-| `mapproxy` | Tile server (MapServer backend) | HTTP | 9109 (internal) |
+| `mapserver` | MapServer WMS backend | HTTP | 8080 (internal) |
+| `mapproxy` | Tile cache (fronts MapServer) | HTTP | 80 (internal) |
 | `db` | PostgreSQL + PostGIS | TCP | 5432 (internal) |
 | `redis` | Celery broker and cache | TCP | 6379 (internal) |
 | `caddy` | Reverse proxy with TLS | TCP | 80, 443 |
@@ -125,6 +126,7 @@ Open <http://localhost/> in a browser to see the app.
 |----------|-------------|---------|
 | `POSTGRES_PASSWORD` | Database password | `openssl rand -hex 16` |
 | `SECRET_KEY` | Signs OAuth2 access tokens (see below) | `openssl rand -hex 32` |
+| `MAPSERVER_PGPASSWORD` | Password for the read-only MapServer DB role | `openssl rand -hex 16` |
 
 #### About `SECRET_KEY`
 
@@ -148,7 +150,6 @@ the database.
 | `POSTGRES_USER` | `skylines` | Database username |
 | `POSTGRES_DB` | `skylines` | Database name |
 | `GUNICORN_WORKERS` | `4` | API worker processes |
-| `MAPPROXY_WORKERS` | `4` | MapProxy worker processes |
 | `SMTP_SERVER` | `localhost` | SMTP server hostname (see [SMTP Configuration](#smtp-configuration)) |
 | `EMAIL_FROM` | `SkyLines <no-reply@skylines.aero>` | Email sender address |
 | `HTTP_PORT` | `80` | HTTP port |
@@ -207,7 +208,7 @@ services:
       - /srv/skylines/files_data:/home/skylines/code/htdocs/files
   mapproxy:
     volumes:
-      - /srv/skylines/mapproxy_cache:/home/skylines/code/mapproxy/cache_data
+      - /srv/skylines/mapproxy_cache:/mapproxy/config/cache_data
 ```
 
 ## TLS Configuration
@@ -646,6 +647,24 @@ docker compose -f docker-compose.prod.yml up -d
 # Verify
 docker compose -f docker-compose.prod.yml logs migrate
 ```
+
+### Upgrading to decoupled MapProxy/MapServer (v0.3.0+)
+
+Starting with v0.3.0, MapProxy and MapServer run in dedicated containers instead
+of the main application image. Existing deployments need to:
+
+1. **Add `MAPSERVER_PGPASSWORD` to `.env`** — Generate a strong password:
+
+   ```bash
+   echo "MAPSERVER_PGPASSWORD=$(openssl rand -hex 16)" >> .env
+   ```
+
+2. **Restart the stack** — The `migrate` service automatically runs
+   `manage.py db grant_mapserver` to create the read-only `mapserver` database
+   role and apply the necessary grants.
+
+The new containers (`mapserver` and `mapproxy`) start automatically and connect
+to the existing database using the new read-only role.
 
 ## Security Considerations
 

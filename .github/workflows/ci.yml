@@ -311,6 +311,7 @@ jobs:
         run: |
           export POSTGRES_PASSWORD=dummy
           export SECRET_KEY=dummy
+          export MAPSERVER_PGPASSWORD=dummy
           docker compose -f docker-compose.prod.yml config --quiet
 
   docker-publish:

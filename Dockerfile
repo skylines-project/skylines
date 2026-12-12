@@ -90,7 +90,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN echo "deb http://archive.debian.org/debian buster main" > /etc/apt/sources.list && \
     echo "deb http://archive.debian.org/debian-security buster/updates main" >> /etc/apt/sources.list
 
-# Runtime dependencies only: interpreter, shared libraries, mapserver, curl
+# Runtime dependencies only: interpreter, shared libraries, curl
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python2.7 \
     libpython2.7 \
@@ -101,8 +101,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libssl1.1 \
     libboost-python1.67.0 \
     zlib1g \
-    cgi-mapserver \
-    fonts-dejavu-core \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
@@ -118,9 +116,7 @@ COPY skylines/ /home/skylines/code/skylines/
 COPY config/ /home/skylines/code/config/
 COPY migrations/ /home/skylines/code/migrations/
 COPY backend/ /home/skylines/code/backend/
-COPY mapproxy/ /home/skylines/code/mapproxy/
-COPY mapserver/ /home/skylines/code/mapserver/
-COPY manage.py wsgi_skylines.py wsgi_mapproxy.py /home/skylines/code/
+COPY manage.py wsgi_skylines.py /home/skylines/code/
 COPY pytest.ini AUTHORS.md LICENSE /home/skylines/code/
 
 # Copy built frontend assets from Stage 1
@@ -140,9 +136,7 @@ RUN groupadd -g 10001 skylines && \
 
 # Writable runtime directories owned by skylines user
 RUN chown 10001:10001 /home/skylines/code/htdocs/files \
-                      /home/skylines/code/htdocs/srtm && \
-    mkdir -p /home/skylines/code/mapproxy/cache_data && \
-    chown 10001:10001 /home/skylines/code/mapproxy/cache_data
+                      /home/skylines/code/htdocs/srtm
 
 EXPOSE 5000
 
