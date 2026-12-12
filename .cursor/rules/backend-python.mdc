@@ -15,7 +15,7 @@ alwaysApply: false
 
 - `skylines/app.py` — `SkyLines(Flask)` subclass + layered factory functions
 - Config loaded from `config/default.py`, then `SKYLINES_CONFIG` env var, then optional file argument
-- Extensions initialized via `app.add_*()` methods (SQLAlchemy, cache, Celery, Sentry, logging)
+- Extensions initialized via `app.add_*()` methods (SQLAlchemy, cache, Celery, logging)
 
 ## Key Patterns
 

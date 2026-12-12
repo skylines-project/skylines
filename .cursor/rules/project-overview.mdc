@@ -61,7 +61,7 @@ Pipfile                    # Python dependencies (pipenv)
 
 `skylines/app.py` composes the app in layers:
 
-1. `create_app()` — SQLAlchemy + Sentry
+1. `create_app()` — SQLAlchemy
 2. `create_http_app()` — adds logging + Celery
 3. `create_frontend_app()` — adds Ember SPA serving
 4. `create_api_app()` — adds EGM96, cache, OAuth, API blueprints

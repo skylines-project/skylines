@@ -22,8 +22,6 @@ file_handler = (
     ('/home/turbo/skylines.log', 'a', 10000, 4))
 
 LOGGING_HANDLERS = [file_handler]
-
-SENTRY_DSN = 'https://foo:bar@sentry.io/appid'
 """
 
 # This should probably be changed for a multi-threaded production server
@@ -42,6 +40,7 @@ ASSETS_LOAD_DIR = os.path.join(base, "skylines", "frontend", "static")
 
 SKYLINES_FILES_PATH = os.path.join(base, "htdocs", "files")
 SKYLINES_ELEVATION_PATH = os.path.join(base, "htdocs", "srtm")
+SKYLINES_MAPSERVER_PATH = os.path.join(base, "mapserver")
 
 SKYLINES_TEMPORARY_DIR = "/tmp"
 

@@ -79,7 +79,7 @@ mounted at `/api`.
 
 ```mermaid
 graph LR
-    A[create_app<br/>SQLAlchemy + Sentry] --> H[create_http_app<br/>+ logging + Celery]
+    A[create_app<br/>SQLAlchemy] --> H[create_http_app<br/>+ logging + Celery]
     H --> F[create_frontend_app<br/>+ Ember SPA serving]
     H --> API[create_api_app<br/>+ OAuth + cache + blueprints]
     F --> C[create_combined_app<br/>frontend + API at /api]
