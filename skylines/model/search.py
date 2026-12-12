@@ -91,9 +91,9 @@ def combined_search_query(models, tokens, include_misses=False, ordered=True):
     if len(queries) > 1:
         query = query.union(*queries[1:])
 
-    # Order by weight (optional)
+    # Order by weight, then name and id as tie-breakers for deterministic results
     if ordered:
-        query = query.order_by(desc("weight"))
+        query = query.order_by(desc("weight"), "name", "id")
 
     return query
 
