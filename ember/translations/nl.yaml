@@ -96,6 +96,9 @@ latest: Laatste
 n-avg-distance-per-flight: gem. {distance} per vlucht
 leg-statistics: Been Statistieken
 license: Licentie
+changelog: Wijzigingslog
+whats-new: Wat is er nieuw
+full-changelog: Volledig wijzigingslog
 live-tracking: Live Tracking
 live-tracking-nav-bar-link: Live
 live-tracking-of-PILOT: Live Tracking van {pilot}
@@ -225,7 +228,7 @@ about:
   achievements: Daag jezelf uit door alle prestaties die SkyLines biedt te volbrengen. Vlieg grote driehoeken, lange final glides of doe gewoon je eerste buitenlanding
   notifications: 'Skylines heeft ook wat sociale media aspecten. Je kunt commentaar geven op vluchten en vrienden volgen en <a href="{url}">notificaties</a> krijgen als ze iets interessant gepresteerd hebben. '
   open-data: De SkyLines vluchten database is beschikbaar gemaakt onder een {license}.
-  open-source: Skylines is een <a href="{communityURL}" target="_blank" rel="noopener">gemeenschappelijk</a> project en is geheel gebaseerd op gratis software (<a href="{licenseURL}">licentie</a>). Bezoek <a href="{githubURL}" target="_blank" rel="noopener">GitHub</a> als je wil helpen!
+  open-source: Skylines is een <a href="{communityURL}" target="_blank" rel="noopener">gemeenschappelijk</a> project en is geheel gebaseerd op gratis software (<a href="{licenseURL}">licentie</a>, <a href="{changelogURL}">wijzigingslog</a>). Bezoek <a href="{githubURL}" target="_blank" rel="noopener">GitHub</a> als je wil helpen!
 search:
   search: Zoeken
   search-for-TEXT: zoeken <small>naar "{text}"</small>

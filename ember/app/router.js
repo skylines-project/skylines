@@ -76,6 +76,7 @@ Router.map(function () {
   this.route('about', function () {
     this.route('imprint');
     this.route('license');
+    this.route('changelog');
     this.route('team');
   });
 
