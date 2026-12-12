@@ -1,6 +1,5 @@
 import os
 import config
-import subprocess
 
 from flask import Flask
 
@@ -55,28 +54,6 @@ class SkyLines(Flask):
 
             self.logger.addHandler(file_handler)
 
-    def add_sentry(self):
-        import sentry_sdk
-        from sentry_sdk.integrations.flask import FlaskIntegration
-        from sentry_sdk.integrations.redis import RedisIntegration
-        from sentry_sdk.integrations.sqlalchemy import SqlalchemyIntegration
-        from sentry_sdk.integrations.celery import CeleryIntegration
-
-        sentry_config = self.config.get("SENTRY_CONFIG")
-        dsn = sentry_config.get("dsn") if sentry_config else None
-
-        sentry_sdk.init(
-            dsn=dsn,
-            release=self.get_commit_sha(),
-            traces_sample_rate=0.1,
-            integrations=[
-                FlaskIntegration(transaction_style="url"),
-                SqlalchemyIntegration(),
-                RedisIntegration(),
-                CeleryIntegration(),
-            ],
-        )
-
     def add_celery(self):
         from skylines.worker.celery import celery
 
@@ -87,27 +64,10 @@ class SkyLines(Flask):
 
         load_geoid()
 
-    def get_commit_sha(self):
-        sha = os.environ.get("GIT_SHA")
-        if sha:
-            self.logger.info("Running on git revision %s (from env)", sha)
-            return sha
-
-        try:
-            sha = subprocess.check_output(
-                ["git", "rev-parse", "--short", "HEAD"]
-            ).strip()
-            self.logger.info("Running on git revision %s", sha)
-            return sha
-        except Exception:
-            self.logger.warn("Failed to read git revision (no .git directory?)")
-            return None
-
 
 def create_app(*args, **kw):
     app = SkyLines(*args, **kw)
     app.add_sqlalchemy()
-    app.add_sentry()
     return app
 
 

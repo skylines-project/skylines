@@ -1,12 +1,11 @@
 from __future__ import absolute_import, print_function
 
+import logging
 import sys
 import struct
 from datetime import datetime, timedelta
 
-import sentry_sdk
 from gevent.server import DatagramServer
-
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.sql.expression import or_
 
@@ -14,6 +13,8 @@ from skylines.database import db
 from skylines.model import User, TrackingFix, Follower, Elevation
 from skylines.tracking.crc import check_crc, set_crc
 from skylines.tracking.datetime import ms_to_time
+
+log = logging.getLogger(__name__)
 
 # More information about this protocol can be found in the XCSoar
 # source code, source file src/Tracking/SkyLines/Protocol.hpp
@@ -44,7 +45,7 @@ TRAFFIC_FLAG_CLUB = 0x2
 USER_FLAG_NOT_FOUND = 0x1
 
 
-def log(message):
+def _print_log(message):
     print(message)
     sys.stdout.flush()
 
@@ -62,10 +63,12 @@ class TrackingServer(DatagramServer):
 
         pilot = User.by_tracking_key(key)
         if not pilot:
-            log("%s PING unknown pilot (key: %x)" % (host, key))
+            _print_log("%s PING unknown pilot (key: %x)" % (host, key))
             flags |= FLAG_ACK_BAD_KEY
         else:
-            log("%s PING %s -> PONG" % (host, pilot.name.encode("utf8", "ignore")))
+            _print_log(
+                "%s PING %s -> PONG" % (host, pilot.name.encode("utf8", "ignore"))
+            )
 
         data = struct.pack("!IHHQHHI", MAGIC, 0, TYPE_ACK, 0, id, 0, flags)
         data = set_crc(data)
@@ -77,7 +80,7 @@ class TrackingServer(DatagramServer):
 
         pilot = User.by_tracking_key(key)
         if not pilot:
-            log("%s FIX unknown pilot (key: %x)" % (host, key))
+            _print_log("%s FIX unknown pilot (key: %x)" % (host, key))
             return
 
         data = struct.unpack("!IIiiIHHHhhH", payload)
@@ -103,7 +106,7 @@ class TrackingServer(DatagramServer):
                 microsecond=time_of_day.microsecond
             )
         else:
-            log("bad time stamp: " + str(time_of_day))
+            _print_log("bad time stamp: " + str(time_of_day))
             fix.time = now
 
         fix.time_visible = fix.time + timedelta(minutes=pilot.tracking_delay)
@@ -134,7 +137,7 @@ class TrackingServer(DatagramServer):
         if flags & FLAG_ENL:
             fix.engine_noise_level = data[10]
 
-        log(
+        _print_log(
             "{} FIX {} {} {}".format(
                 host,
                 pilot.name.encode("utf8", "ignore"),
@@ -147,7 +150,7 @@ class TrackingServer(DatagramServer):
         try:
             db.session.commit()
         except SQLAlchemyError as e:
-            log("database error:" + str(e))
+            _print_log("database error:" + str(e))
             db.session.rollback()
 
     def traffic_request_received(self, host, port, key, payload):
@@ -156,7 +159,7 @@ class TrackingServer(DatagramServer):
 
         pilot = User.by_tracking_key(key)
         if pilot is None:
-            log("%s TRAFFIC_REQUEST unknown pilot (key: %x)" % (host, key))
+            _print_log("%s TRAFFIC_REQUEST unknown pilot (key: %x)" % (host, key))
             return
 
         data = struct.unpack("!II", payload)
@@ -246,7 +249,7 @@ class TrackingServer(DatagramServer):
         response = set_crc(response)
         self.socket.sendto(response, (host, port))
 
-        log(
+        _print_log(
             "%s TRAFFIC_REQUEST %s -> %d locations"
             % (host, pilot.name.encode("utf8", "ignore"), count)
         )
@@ -259,7 +262,7 @@ class TrackingServer(DatagramServer):
 
         pilot = User.by_tracking_key(key)
         if pilot is None:
-            log("%s USER_NAME_REQUEST unknown pilot (key: %x)" % (host, key))
+            _print_log("%s USER_NAME_REQUEST unknown pilot (key: %x)" % (host, key))
             return
 
         data = struct.unpack("!II", payload)
@@ -286,7 +289,7 @@ class TrackingServer(DatagramServer):
             response = set_crc(response)
             self.socket.sendto(response, (host, port))
 
-            log(
+            _print_log(
                 "%s USER_NAME_REQUEST %s -> NOT_FOUND"
                 % (host, pilot.name.encode("utf8", "ignore"))
             )
@@ -316,7 +319,7 @@ class TrackingServer(DatagramServer):
         response = set_crc(response)
         self.socket.sendto(response, (host, port))
 
-        log(
+        _print_log(
             "%s USER_NAME_REQUEST %s -> %s"
             % (
                 host,
@@ -335,7 +338,7 @@ class TrackingServer(DatagramServer):
         if not check_crc(data):
             return
 
-        (host, port) = address
+        host, port = address
 
         with self.app.app_context():
             if header[2] == TYPE_FIX:
@@ -351,7 +354,7 @@ class TrackingServer(DatagramServer):
         try:
             self.__handle(data, address)
         except Exception:
-            sentry_sdk.capture_exception()
+            log.exception("Error handling tracking packet")
 
     def serve_forever(self, **kwargs):
         if not self.app:
