@@ -225,7 +225,7 @@ about:
   achievements: Podejmij wyzwanie próbując ukończyć wszystkie osiągnięcia jakie oferuje SkyLines. Lataj na duże trójkąty, długie doloty lub zalicz sowje pierwsze lądowanie w terenie przygodnym.
   notifications: Skylines posiada elementy sieci społecznościowej. Możesz komentować loty, podążać za twoimi znajomymi i otrzymywać <a href="{url}">powiadomienia</a> jeśli oni zrobią coś interesującego.
   open-data: Baza danych SkyLines jest dostępna na licencji {license}.
-  open-source: Skylines jest projektem <a href="{teamURL}">społecznościowym</a> i całkowicie bazuje na wolnym oprogramowaniu (<a href="{licenseURL}">Licencja</a>). Odwiedź {github} jeśli chcesz pomóc!
+  open-source: Skylines jest projektem <a href="{communityURL}" target="_blank" rel="noopener">społecznościowym</a> i całkowicie bazuje na wolnym oprogramowaniu (<a href="{licenseURL}">Licencja</a>). Odwiedź <a href="{githubURL}" target="_blank" rel="noopener">GitHub</a> jeśli chcesz pomóc!
 search:
   search: Szukaj
   search-for-TEXT: Szukaj <small>dla "{text}"</small>

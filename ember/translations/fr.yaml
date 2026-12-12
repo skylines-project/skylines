@@ -222,7 +222,7 @@ about:
   achievements: Lancez-vous des défis en décrochant tous les trophées que SkyLines vous propose. Réalisez les plus grand triangles, les vols les plus longs ou simplement vous poser pour la première fois en rase campagne.
   notifications: Skylines a aussi certaines caractéristiques de réseau social. Vous pouvez commenter les vols, suivre vos amis et être <a href="{url}">notifié</a> quand ils font des vols intéressants.
   open-data: La base de données de vols SkyLines est publiée sous licence {license}.
-  open-source: Skylines est un projet <a href="{teamURL}">commautaire</a> et il est basé complètement sur des logiciels libres (<a href="{licenseURL}">License</a>). Visitez {github} si vous voulez de l'aide !
+  open-source: Skylines est un projet <a href="{communityURL}" target="_blank" rel="noopener">communautaire</a> et il est basé complètement sur des logiciels libres (<a href="{licenseURL}">License</a>). Visitez <a href="{githubURL}" target="_blank" rel="noopener">GitHub</a> si vous voulez de l'aide !
 search:
   search: Recherchez
   search-for-TEXT: Recherche <small>pour "{text}"</small>
