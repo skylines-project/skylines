@@ -47,7 +47,7 @@ graph TB
 
     subgraph maps[Map tile services - separate containers]
         MS[mapserver: camptocamp/mapserver :8080<br/>WMS backend]
-        MP[mapproxy: ghcr.io/mapproxy/mapproxy :80<br/>tile cache]
+        MP[mapproxy: ghcr.io/mapproxy/mapproxy :9090<br/>tile cache]
     end
 
     subgraph data[Stateful backends]
@@ -171,7 +171,7 @@ Production requires four long-running processes plus a migration step:
 | `worker` | `manage.py celery runworker` | — (Redis) | Flight analysis, meetings, WeGlide |
 | `tracking` | `manage.py tracking runserver` | UDP 5597 | XCSoar live fixes |
 | `mapserver` | `camptocamp/mapserver:8.6` | HTTP 8080 | WMS backend for map tiles |
-| `mapproxy` | `ghcr.io/mapproxy/mapproxy:8.1.1-alpine-nginx` | HTTP 80 | Tile cache fronting MapServer |
+| `mapproxy` | `ghcr.io/mapproxy/mapproxy:8.1.1-alpine-nginx` | HTTP 9090 | Tile cache fronting MapServer |
 | `migrate` | `manage.py migrate upgrade` | — | One-shot before the others start |
 
 Docker Compose orchestrates all of them together with PostGIS, Redis, and Caddy
