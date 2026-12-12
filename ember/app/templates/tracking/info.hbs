@@ -12,25 +12,20 @@
       <ul>
         <li>
           <b>XCSoar:</b><br>
-          {{t "tracking.xcsoar-description" htmlSafe=true release=(html-safe "<a href=\"http://www.xcsoar.org/download/latest.html\">XCSoar 6.4</a>")}}
-          (<a href="https://play.google.com/store/apps/details?id=org.xcsoar" target="_blank" rel="noopener">Google Play</a>).
+          {{t "tracking.xcsoar-description" htmlSafe=true release=(html-safe "<a href=\"https://xcsoar.org/download/\" target=\"_blank\" rel=\"noopener\">XCSoar 7</a>")}}
+          (<a href="https://play.google.com/store/apps/details?id=org.xcsoar.play" target="_blank" rel="noopener">Google Play</a>).
           {{t "tracking.instructions-below"}}
         </li>
         <li>
-          <b>SkyLines Tracker:</b><br>
-          {{t "tracking.skylines-tracker-description"}}
-          (<a href="https://play.google.com/store/apps/details?id=ch.luethi.skylinestracker" target="_blank" rel="noopener">Google Play</a>)
-        </li>
-        <li>
           <b>{{t "tracking.lt24-clients"}}:</b><br>
-          {{t "tracking.lt24-description" htmlSafe=true livetrack24=(html-safe "<a href=\"https://www.livetrack24.com/docs/api\">LiveTrack24</a>") skylines=(html-safe "<code>skylines.aero</code>")}}
+          {{t "tracking.lt24-description" htmlSafe=true}}
         </li>
       </ul>
 
       <h3>{{t "live-tracking-key"}}</h3>
 
       {{#if model.trackingKey}}
-        <p>{{t "tracking.your-live-tracking-key-is-KEY" htmlSafe=true key=(html-safe (concat "<span class=\"label tracking-key\">" model.trackingKey "</span>"))}}</p>
+        <p>{{t "tracking.your-live-tracking-key-is-KEY" htmlSafe=true key=model.trackingKey}}</p>
 
         <p><LinkTo @route="settings.tracking" class="btn btn-default btn-sm">{{svg-jar "cog" class="fa-svg"}} {{t "tracking.settings"}}</LinkTo></p>
       {{else}}
