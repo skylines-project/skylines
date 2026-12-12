@@ -33,6 +33,11 @@ SQLALCHEMY_DATABASE_URI = "postgresql:///skylines"
 SQLALCHEMY_TRACK_MODIFICATIONS = False
 SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 1800}
 
+# Rolling retention window for live tracking fixes, in hours. Used by
+# `manage.py tracking delete-old` (partition drop when tracking_fixes is
+# time-partitioned, row delete otherwise).
+TRACKING_RETENTION_HOURS = int(os.getenv("TRACKING_RETENTION_HOURS", "48"))
+
 ASSETS_LOAD_DIR = os.path.join(base, "skylines", "frontend", "static")
 
 SKYLINES_FILES_PATH = os.path.join(base, "htdocs", "files")

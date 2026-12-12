@@ -154,6 +154,7 @@ the database.
 | `HTTP_PORT` | `80` | HTTP port |
 | `HTTPS_PORT` | `443` | HTTPS port |
 | `TRACKING_PORT` | `5597` | UDP tracking port |
+| `TRACKING_RETENTION_HOURS` | `48` | Rolling retention window for live tracking fixes |
 
 ### Using Pre-built Images
 
@@ -477,22 +478,25 @@ docker compose -f docker-compose.prod.yml up -d
 
 ## Maintenance
 
-### Tracking Data Cleanup
+### Live Tracking Retention
 
-The `tracking_fix` table grows continuously from live tracking. Set up a cron
-job to delete old data:
+`tracking_fixes` is time-partitioned (daily partitions). The `tracking-cleanup`
+service runs `python manage.py tracking delete-old` hourly out of the box — it
+pre-creates the next days of partitions and drops partitions older than the
+rolling retention window (`TRACKING_RETENTION_HOURS`, default `48` hours,
+effective 48–72h with daily partitions; rolling UTC window, midnight-safe).
 
-```bash
-# Delete tracking fixes older than 30 days (run weekly)
-docker compose -f docker-compose.prod.yml run --rm api \
-  python manage.py tracking delete-old --days 30
-```
-
-**Crontab example:**
+No additional setup is required when using Docker Compose; the service starts
+automatically with the stack. For non-Compose deployments, schedule the command
+via host cron:
 
 ```cron
-0 3 * * 0 cd /srv/skylines && docker compose -f docker-compose.prod.yml run --rm api python manage.py tracking delete-old --days 30
+# /etc/cron.d/skylines — hourly partition maintenance (non-Compose only)
+0 * * * * /path/to/venv/bin/python /path/to/manage.py tracking delete-old
 ```
+
+On a non-partitioned database the same command falls back to deleting rows older
+than the retention window directly.
 
 ## Monitoring
 

@@ -147,6 +147,21 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  tracking-cleanup:
+    <<: *app
+    command:
+      - sh
+      - -c
+      - "trap 'exit 0' TERM INT; while true; do python manage.py tracking delete-old || true; sleep 3600 & wait $$!; done"
+    environment:
+      <<: *app-env
+      TRACKING_RETENTION_HOURS: ${TRACKING_RETENTION_HOURS:-48}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
   mapproxy:
     <<: *app
     command: >
