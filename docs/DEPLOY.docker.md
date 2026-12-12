@@ -580,20 +580,52 @@ Check firewall rules allow UDP traffic.
 
 ## Upgrading
 
-### Minor updates
+### Using the deploy script (recommended)
+
+The `scripts/deploy.sh` script handles digest-pinned deployments with validation
+and health checks:
 
 ```bash
-git pull
-docker compose -f docker-compose.prod.yml build
-docker compose -f docker-compose.prod.yml up -d
+# Deploy a specific image by digest
+./scripts/deploy.sh sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+
+# Dry-run mode (validate without deploying)
+DRY_RUN=1 ./scripts/deploy.sh sha256:...
+
+# Custom installation path
+SKYLINES_DIR=/srv/skylines ./scripts/deploy.sh sha256:...
 ```
 
-### Using pinned images
+The script:
+- Validates digest format (rejects moving tags like `:latest`)
+- Pulls and verifies the image
+- Persists `SKYLINES_IMAGE` to `.env` atomically (safe for later manual restarts)
+- Validates compose configuration
+- Restarts the stack with health checks (exits non-zero if API fails to become healthy)
+- Prints rollback command with the previous digest
+
+`COMPOSE_FILE` defaults to `docker-compose.prod.yml` only when unset in both the
+environment and `.env`. If your `.env` sets `COMPOSE_FILE` (e.g., for staging
+overrides), the script respects it.
+
+Find digests in GitHub Actions job summaries or the [GHCR package page](https://github.com/skylines-project/skylines/pkgs/container/skylines).
+
+### Manual upgrade
+
+For manual deployments without the script:
 
 ```bash
 # Update SKYLINES_IMAGE in .env to new digest
 # Then:
 docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
+```
+
+### Building locally
+
+```bash
+git pull
+docker compose -f docker-compose.prod.yml build
 docker compose -f docker-compose.prod.yml up -d
 ```
 
