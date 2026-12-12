@@ -4,7 +4,7 @@ from skylines.lib.changelog import parse_latest_release
 
 SAMPLE = u"""# Changelog
 
-## [0.2.2] - Unreleased
+## [0.3.0] - Unreleased
 
 ### Added
 
@@ -24,7 +24,7 @@ SAMPLE = u"""# Changelog
 def test_parse_latest_release_takes_first_section_and_caps_items():
     latest = parse_latest_release(SAMPLE)
 
-    assert latest["title"] == u"0.2.2 — Unreleased"
+    assert latest["title"] == u"0.3.0 — Unreleased"
     assert latest["items"] == [
         u"First new thing",
         u"Second new thing",

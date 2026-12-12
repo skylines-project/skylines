@@ -9,11 +9,11 @@ export default function () {
 
   this.get('/api/locale', { locale: 'en' });
 
-  this.get('/api/version', { version: '0.2.2-test', git_sha: null });
+  this.get('/api/version', { version: '0.3.0-test', git_sha: null });
   this.get('/api/changelog', {
-    content: '# Changelog\n\n## [0.2.2] - Unreleased\n\n### Added\n\n- Test changelog entry\n- Second test entry\n',
+    content: '# Changelog\n\n## [0.3.0] - Unreleased\n\n### Added\n\n- Test changelog entry\n- Second test entry\n',
     latest: {
-      title: '0.2.2 — Unreleased',
+      title: '0.3.0 — Unreleased',
       items: ['Test changelog entry', 'Second test entry'],
     },
   });

@@ -18,7 +18,7 @@ module('Acceptance | changelog', function (hooks) {
     await visit('/');
     await waitFor('[data-test-footer-version]');
 
-    assert.dom('[data-test-footer-version]').hasText('0.2.2-test');
+    assert.dom('[data-test-footer-version]').hasText('0.3.0-test');
 
     await click('[data-test-footer-version]');
     assert.equal(currentURL(), '/about/changelog');
@@ -34,7 +34,7 @@ module('Acceptance | changelog', function (hooks) {
     await visit('/');
 
     assert.dom('[data-test-whats-new]').exists();
-    assert.dom('[data-test-whats-new-title]').hasText('0.2.2 — Unreleased');
+    assert.dom('[data-test-whats-new-title]').hasText('0.3.0 — Unreleased');
     assert.dom('[data-test-whats-new-items] li').exists({ count: 2 });
     assert.dom('[data-test-whats-new-link]').hasText('Full changelog');
 
