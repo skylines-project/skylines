@@ -18,16 +18,61 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+      docker: ${{ steps.filter.outputs.docker }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            frontend:
+              - 'ember/**'
+              - '.github/workflows/**'
+              - 'Dockerfile'
+              - '.dockerignore'
+            backend:
+              - 'skylines/**'
+              - 'tests/**'
+              - 'config/**'
+              - 'migrations/**'
+              - 'mapserver/**'
+              - 'Pipfile*'
+              - '*.py'
+              - 'AUTHORS.md'
+              - '.github/workflows/**'
+              - 'Dockerfile'
+              - '.dockerignore'
+            docker:
+              - 'Dockerfile'
+              - '.dockerignore'
+              - 'docker/**'
+              - 'docker-compose*.yml'
+              - '.env.example'
+              - 'mapserver/**'
+              - 'AUTHORS.md'
+              - '.github/workflows/**'
+              - 'Pipfile*'
+              - 'config/**'
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: always() && (github.event_name != 'pull_request' || (needs.changes.result == 'success' && needs.changes.outputs.frontend == 'true'))
     env:
       COVERAGE: true
       JOBS: 1 # See https://git.io/vdao3 for details.
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.10'
       - uses: volta-cli/action@v4
@@ -59,10 +104,12 @@ jobs:
   embroider:
     name: Frontend (embroider)
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: always() && (github.event_name != 'pull_request' || (needs.changes.result == 'success' && needs.changes.outputs.frontend == 'true'))
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.10'
       - uses: volta-cli/action@v4
@@ -88,6 +135,8 @@ jobs:
   backend:
     name: Backend
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: always() && (github.event_name != 'pull_request' || (needs.changes.result == 'success' && needs.changes.outputs.backend == 'true'))
 
     container:
       image: debian:buster-slim
@@ -132,7 +181,7 @@ jobs:
             libboost-python-dev zlib1g-dev cmake \
             postgresql-client
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Cache pip
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -158,6 +207,8 @@ jobs:
   backend-lint:
     name: Backend (Lint)
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: always() && (github.event_name != 'pull_request' || (needs.changes.result == 'success' && needs.changes.outputs.backend == 'true'))
 
     container:
       image: python:3.6-buster
@@ -169,7 +220,7 @@ jobs:
           echo "deb http://archive.debian.org/debian-security buster/updates main" >> /etc/apt/sources.list
           apt-get update && apt-get install -y --no-install-recommends ca-certificates
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - run: pip install black==20.8b1
       - run: black config migrations skylines tests ./*.py --check
@@ -181,18 +232,20 @@ jobs:
       contents: read
 
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
-      - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd  # v3.0.1
+      - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
 
   docker-build:
     name: Docker Build
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: always() && (github.event_name != 'pull_request' || (needs.changes.result == 'success' && needs.changes.outputs.docker == 'true'))
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
@@ -207,9 +260,11 @@ jobs:
   docker-compose-validate:
     name: Docker Compose Validate
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: always() && (github.event_name != 'pull_request' || (needs.changes.result == 'success' && needs.changes.outputs.docker == 'true'))
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Validate development compose
         run: docker compose -f docker-compose.yml config --quiet
@@ -318,3 +373,29 @@ jobs:
           ghcr.io/skylines-project/skylines@${IMAGE_DIGEST}
           \`\`\`
           EOF
+
+  ci-status:
+    name: CI Gate
+    runs-on: ubuntu-latest
+    if: always()
+    needs:
+      - changes
+      - frontend
+      - embroider
+      - backend
+      - backend-lint
+      - pre-commit
+      - docker-build
+      - docker-compose-validate
+    steps:
+      - name: Check job results
+        env:
+          JOB_RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "Job results: $JOB_RESULTS"
+          # Fail if any job failed or was cancelled (skipped jobs are OK)
+          if echo "$JOB_RESULTS" | grep -qE '"(failure|cancelled)"'; then
+            echo "::error::One or more required jobs failed or were cancelled"
+            exit 1
+          fi
+          echo "All required jobs passed or were skipped"

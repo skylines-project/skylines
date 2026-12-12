@@ -68,3 +68,16 @@ image: ghcr.io/skylines-project/skylines:sha-abc1234
 ```
 
 Avoid using `latest` or bare version tags in production as they are mutable.
+
+### Deploy Script
+
+Use `scripts/deploy.sh` for pull-based deployments:
+
+```bash
+./scripts/deploy.sh sha256:0123456789abcdef...
+```
+
+The script validates the digest format, pulls and verifies the image, restarts
+the stack with health checks, and prints a rollback command. See
+[DEPLOY.docker.md](DEPLOY.docker.md#using-the-deploy-script-recommended) for
+full usage.
