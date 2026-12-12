@@ -68,7 +68,7 @@ jobs:
     if: always() && (github.event_name != 'pull_request' || (needs.changes.result == 'success' && needs.changes.outputs.frontend == 'true'))
     env:
       COVERAGE: true
-      JOBS: 1 # See https://git.io/vdao3 for details.
+      JOBS: 1 # Limit parallelism to avoid OOM in CI.
 
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
