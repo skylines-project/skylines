@@ -25,7 +25,9 @@ class FlightComment(db.Model):
         backref=db.backref("comments", order_by=time_created, passive_deletes=True),
     )
 
-    user_id = db.Column(Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
+    user_id = db.Column(
+        Integer, db.ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
     user = db.relationship("User", lazy="joined")
 
     text = db.Column(Unicode, nullable=False)

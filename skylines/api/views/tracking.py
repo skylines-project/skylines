@@ -221,8 +221,8 @@ def _get_flight_path2(pilot, last_update=None):
     query = TrackingFix.query().filter(
         and_(
             TrackingFix.pilot == pilot,
-            TrackingFix.location != None,
-            TrackingFix.altitude != None,
+            TrackingFix.location_wkt.isnot(None),
+            TrackingFix.altitude.isnot(None),
             TrackingFix.max_age_filter(12),
             TrackingFix.time_visible <= datetime.utcnow(),
         )

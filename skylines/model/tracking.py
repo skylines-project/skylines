@@ -119,7 +119,10 @@ class TrackingSession(db.Model):
     id = db.Column(Integer, autoincrement=True, primary_key=True)
 
     pilot_id = db.Column(
-        Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        Integer,
+        db.ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     pilot = db.relationship("User", innerjoin=True)
 

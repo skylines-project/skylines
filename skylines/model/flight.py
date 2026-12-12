@@ -59,7 +59,9 @@ class Flight(db.Model):
     )
     club = db.relationship("Club", backref="flights")
 
-    model_id = db.Column(Integer, db.ForeignKey("models.id", ondelete="SET NULL"))
+    model_id = db.Column(
+        Integer, db.ForeignKey("models.id", ondelete="SET NULL"), index=True
+    )
     model = db.relationship("AircraftModel")
     registration = db.Column(Unicode(32))
     competition_id = db.Column(Unicode(5))
@@ -81,7 +83,7 @@ class Flight(db.Model):
     takeoff_airport = db.relationship("Airport", foreign_keys=[takeoff_airport_id])
 
     landing_airport_id = db.Column(
-        Integer, db.ForeignKey("airports.id", ondelete="SET NULL")
+        Integer, db.ForeignKey("airports.id", ondelete="SET NULL"), index=True
     )
     landing_airport = db.relationship("Airport", foreign_keys=[landing_airport_id])
 
