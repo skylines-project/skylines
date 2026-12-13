@@ -116,6 +116,8 @@ services:
     # camptocamp/mapserver:8.6 pinned by digest for reproducibility
     image: camptocamp/mapserver@sha256:fccc9ff4d694cfe6891c9071a468cfe9e2c17223e98daf6b0c66a545c5803e9b
     user: "33:33"
+    # The image sets APACHE_RUN_DIR=/tmp/apache2; recreate it when /tmp is a fresh tmpfs
+    command: sh -c "mkdir -p /tmp/apache2 && exec /usr/local/bin/start-server"
     volumes:
       - ./mapserver:/etc/mapserver:ro
     environment:
