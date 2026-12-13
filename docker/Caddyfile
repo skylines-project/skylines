@@ -9,9 +9,9 @@
 
 	header Strict-Transport-Security "max-age=31536000;"
 
-	# MapProxy tile server (strip /mapproxy prefix)
-	handle_path /mapproxy/* {
-		reverse_proxy mapproxy:9090
+	# MapProxy tile server (mapproxy nginx expects the /mapproxy prefix)
+	handle /mapproxy/* {
+		reverse_proxy mapproxy:80
 	}
 
 	# Static asset cache headers

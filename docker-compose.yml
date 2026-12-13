@@ -138,13 +138,15 @@ services:
     restart: on-failure
 
   mapproxy:
-    # ghcr.io/mapproxy/mapproxy/mapproxy:8.1.1-alpine-nginx pinned by digest
-    image: ghcr.io/mapproxy/mapproxy/mapproxy@sha256:1040c968569e8e55bfce31950a4d9be1d6c1322d70483ee7aa3ae8125c9946cf
+    # ghcr.io/mapproxy/mapproxy/mapproxy:6.0.1-alpine-nginx pinned by digest
+    # (7.x/8.x bundle numpy built for x86-64-v2, which skylines-new's CPU lacks;
+    # 6.0.1 is the newest tag with baseline x86-64 numpy; its nginx listens on :80)
+    image: ghcr.io/mapproxy/mapproxy/mapproxy@sha256:aba87f3835b7d54dfcac99b16c2488a89aa6cbf16a9e206a47293892139c2244
     volumes:
       - ./mapproxy/mapproxy.yaml:/mapproxy/config/mapproxy.yaml:ro
       - mapproxy_cache:/mapproxy/config/cache_data
     expose:
-      - "9090"
+      - "80"
     depends_on:
       - mapserver
     restart: on-failure
