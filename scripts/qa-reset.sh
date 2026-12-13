@@ -49,7 +49,7 @@ if [[ "$WIPE_DB" == "1" ]]; then
   [[ -d pgdata ]] && mv pgdata "pgdata.bak-$ts"
   mkdir pgdata
   docker compose up -d db
-  for i in $(seq 1 30); do
+  for _ in $(seq 1 30); do
     docker inspect skylines-qa-db-1 --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' 2>/dev/null | grep -q healthy && break
     sleep 5
   done
@@ -69,7 +69,7 @@ docker compose up -d
 
 echo ">> waiting for health"
 for svc in db redis api; do
-  for i in $(seq 1 30); do
+  for _ in $(seq 1 30); do
     state=$(docker inspect "skylines-qa-$svc-1" --format '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' 2>/dev/null || echo missing)
     echo "  $svc: $state"
     [[ "$state" == *running* && ( "$state" != *health* || "$state" == *healthy* ) ]] && break
