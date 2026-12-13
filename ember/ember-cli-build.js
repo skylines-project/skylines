@@ -35,7 +35,12 @@ module.exports = function (defaults) {
       extensions: ['css', 'js'],
     },
 
-    sassOptions: { implementation: require('sass') },
+    sassOptions: {
+      implementation: require('sass'),
+      // bootstrap-sass 3.4.3 (via ember-bootstrap) still mixes declarations after
+      // nested rules; silence that third-party noise until the Bootstrap 5 work
+      silenceDeprecations: ['mixed-decls'],
+    },
 
     svgJar: {
       sourceDirs: ['public/svg'],

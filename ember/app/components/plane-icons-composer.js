@@ -1,5 +1,5 @@
 import Component from '@ember/component';
-import { action, getWithDefault, observer } from '@ember/object';
+import { action, get, observer } from '@ember/object';
 import { once } from '@ember/runloop';
 
 import Icon from 'ol/style/Icon';
@@ -64,7 +64,7 @@ export default Component.extend({
       let point = fix.get('pointXY');
 
       if (point) {
-        let type = getWithDefault(fix, 'flight.model.type', 'glider');
+        let type = get(fix, 'flight.model.type') ?? 'glider';
         let style = STYLES[type] || STYLES['glider'];
 
         style.getImage().setRotation(fix.get('heading'));

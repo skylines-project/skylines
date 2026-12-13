@@ -46,6 +46,20 @@ Make use of the many generators for code, try `ember help generate` for more det
 
 Specify what it takes to deploy your app.
 
+## Dependency resolutions (`package.json` `resolutions`)
+
+The pins below force a single hoisted copy of each package because their
+dependents request incompatible ranges (per `yarn.lock`); each pinned version
+is verified against Ember 3.24 by the test suite. Revisit them with the Ember
+upgrade tracked in skylines-project/skylines#2635.
+
+* `@ember/render-modifiers@2.1.0` — `ember-bootstrap@4.3.0` and `ember-popper` want `^1.0.2`, `ember-basic-dropdown`/`ember-flatpickr` want `^2.0.x`; 2.1.0 satisfies the latter and works for all four.
+* `ember-element-helper@0.4.0` — `ember-bootstrap` wants `^0.3.1`, `ember-basic-dropdown` wants `^0.5.5`; pinned to the single 0.4.0 copy known to work with Ember 3.24.
+* `ember-modifier@2.1.2` — `ember-click-outside`/`ember-ref-bucket` want `^2.1.x`, `ember-style-modifier@0.7.0` wants `^3.0.0`; pinned to 2.1.2 to stay on the 2.x line that Ember 3.24 supports here.
+* `ember-style-modifier@0.7.0` — `ember-bootstrap` wants `^0.6.0`, `ember-basic-dropdown` wants `^0.7.0`; 0.7.0 satisfies the latter and works for both.
+* `ember-get-config@0.5.0` — `ember-cli-notifications@6.3.4` wants `^0.2.4`, `ember-cli-mirage` accepts `0.2.4 - 0.5.0`; 0.5.0 satisfies the latter.
+* `ember-maybe-in-element@2.0.2` — `ember-basic-dropdown` wants `^2.0.3`; pinned to 2.0.2 to stay on the 2.0.x line that works with Ember 3.24.
+
 ## Further Reading / Useful Links
 
 * [ember.js](https://emberjs.com/)

@@ -8,7 +8,7 @@
 <@nav.item>{{#@nav.link-to "statistics.pilot" this.account.user.id}}{{svg-jar "bar-chart" class="fa-svg fixed-width"}} {{t "statistics"}}{{/@nav.link-to}}</@nav.item>
 
 {{@menu.divider}}
-<@nav.item>{{#@nav.link-to "settings" data-test-setting-link}}{{svg-jar "cog" class="fa-svg fixed-width"}} {{t "settings"}}{{/@nav.link-to}}</@nav.item>
+<@nav.item><@nav.link-to @route="settings" data-test-setting-link>{{svg-jar "cog" class="fa-svg fixed-width"}} {{t "settings"}}</@nav.link-to></@nav.item>
 
 {{@menu.divider}}
 <@nav.item><a href="#" {{action (perform this.logoutTask)}}>{{svg-jar "sign-out" class="fa-svg fixed-width"}} {{t "logout"}}</a></@nav.item>

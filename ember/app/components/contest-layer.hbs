@@ -1,5 +1,5 @@
-{{did-insert this.setVisible @visible}}
-{{did-update this.setVisible @visible}}
+{{did-insert-helper this.setVisible @visible}}
+{{did-update-helper this.setVisible @visible}}
 {{#each @flights as |flight|}}
   {{#each flight.contests as |contest|}}
     {{#if contest}}

@@ -79,10 +79,11 @@ export default Component.extend({
     try {
       yield this.ajax.request('/api/flights/upload/verify', { method: 'POST', json });
       let ids = json.map(flight => flight.id);
+      let transitionTo = this.transitionTo ?? (() => {});
       if (ids.length === 1) {
-        this.getWithDefault('transitionTo')('flight', ids[0]);
+        transitionTo('flight', ids[0]);
       } else {
-        this.getWithDefault('transitionTo')('flights.list', ids.join(','));
+        transitionTo('flights.list', ids.join(','));
       }
     } catch (error) {
       this.set('error', error);

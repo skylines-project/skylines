@@ -56,7 +56,7 @@ export default Component.extend(Validations, {
 
     try {
       yield this.ajax.request('/api/users', { method: 'POST', json });
-      this.getWithDefault('transitionTo')('login');
+      (this.transitionTo ?? (() => {}))('login');
     } catch (error) {
       this.set('error', error);
     }

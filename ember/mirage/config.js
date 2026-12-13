@@ -1,25 +1,34 @@
+import Server from 'ember-cli-mirage/server';
+
 import * as Clubs from './route-handlers/clubs';
 import * as Notifications from './route-handlers/notifications';
 import * as Settings from './route-handlers/settings';
 import * as Users from './route-handlers/users';
 
-export default function () {
-  this.passthrough('/translations/**');
-  this.passthrough('/write-coverage');
+export default function (config) {
+  return new Server({
+    ...config,
 
-  this.get('/api/locale', { locale: 'en' });
+    routes() {
+      this.passthrough('/translations/**');
+      this.passthrough('/write-coverage');
 
-  this.get('/api/version', { version: '0.3.0-test', git_sha: null });
-  this.get('/api/changelog', {
-    content: '# Changelog\n\n## [0.3.0] - Unreleased\n\n### Added\n\n- Test changelog entry\n- Second test entry\n',
-    latest: {
-      title: '0.3.0 — Unreleased',
-      items: ['Test changelog entry', 'Second test entry'],
+      this.get('/api/locale', { locale: 'en' });
+
+      this.get('/api/version', { version: '0.3.0-test', git_sha: null });
+      this.get('/api/changelog', {
+        content:
+          '# Changelog\\n\\n## [0.3.0] - Unreleased\\n\\n### Added\\n\\n- Test changelog entry\\n- Second test entry\\n',
+        latest: {
+          title: '0.3.0 — Unreleased',
+          items: ['Test changelog entry', 'Second test entry'],
+        },
+      });
+
+      Clubs.register(this);
+      Notifications.register(this);
+      Settings.register(this);
+      Users.register(this);
     },
   });
-
-  Clubs.register(this);
-  Notifications.register(this);
-  Settings.register(this);
-  Users.register(this);
 }

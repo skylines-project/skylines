@@ -18,7 +18,9 @@ export default class extends Component {
 
   defaultTab = window.innerWidth >= 768 ? 'overview' : null;
 
-  @computed('mapExtent', 'cesiumEnabled', 'fixCalc.flights.[]')
+  // @each is limited to one level deep, so watch `coordinates` (recomputed from
+  // `fixes.[]` on every live-tracking push) instead of `fixes.[]` directly
+  @computed('mapExtent', 'cesiumEnabled', 'fixCalc.flights.{[],@each.coordinates}')
   get timeInterval() {
     if (this.cesiumEnabled) {
       return null;
