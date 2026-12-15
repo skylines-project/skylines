@@ -33,7 +33,7 @@ postgres_data
 *.md
 !ember/README.md
 !AUTHORS.md
-LICENSE
+!LICENSE
 PRIVACY.md
 
 # Logs

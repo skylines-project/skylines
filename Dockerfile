@@ -87,7 +87,7 @@ COPY backend/ /home/skylines/code/backend/
 COPY mapproxy/ /home/skylines/code/mapproxy/
 COPY mapserver/ /home/skylines/code/mapserver/
 COPY manage.py wsgi_skylines.py wsgi_mapproxy.py /home/skylines/code/
-COPY pytest.ini AUTHORS.md /home/skylines/code/
+COPY pytest.ini AUTHORS.md LICENSE /home/skylines/code/
 
 # Copy built frontend assets from Stage 1
 COPY --from=frontend /build/skylines/frontend/static/ /home/skylines/code/skylines/frontend/static/
