@@ -37,8 +37,15 @@ def _list():
 
     fields = ["id", "name"]
 
-    if "club" in request.args:
-        users = users.filter_by(club_id=request.args.get("club"))
+    club_raw = request.args.get("club")
+    if club_raw:
+        try:
+            club_id = int(club_raw)
+        except ValueError:
+            return jsonify(error="invalid-request"), 400
+        if not 0 < club_id <= 2 ** 31 - 1:
+            return jsonify(error="invalid-request"), 400
+        users = users.filter_by(club_id=club_id)
     else:
         fields.append("club")
 
