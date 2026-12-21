@@ -41,3 +41,10 @@ def test_with_club_parameter(db_session, client):
     assert res.status_code == 200
     assert len(res.json["users"]) == 1
     assert res.json == {u"users": [{u"id": john.id, u"name": u"John Doe"}]}
+
+    res = client.get("/users?club=")
+    assert res.status_code == 200
+    assert len(res.json["users"]) == 3
+
+    res = client.get("/users?club=invalid")
+    assert res.status_code == 400
