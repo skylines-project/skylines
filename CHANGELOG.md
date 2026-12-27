@@ -5,6 +5,14 @@ All notable user-facing changes to SkyLines are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-28
+
+### Fixed
+
+- Esri World Imagery tiles load correctly again (replaced discontinued Bing layers)
+- OpenTopoMap tiles load correctly again (replaced discontinued maps-for-free layer)
+- Live barogram bounds no longer jump unexpectedly during flight tracking
+
 ## [0.3.0] - 2026-12-12
 
 ### Added
