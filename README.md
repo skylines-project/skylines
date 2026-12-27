@@ -48,8 +48,7 @@ Open <http://localhost/> to see the app.
 
 ## Contact and Contributing
 
-Follow news on [Facebook](https://www.facebook.com/skylines.project) and
-[Twitter](https://twitter.com/skylinesproject).
+Follow news on [Twitter](https://twitter.com/skylinesproject).
 
 Bugs and feature requests can be submitted on
 [GitHub Issues](https://github.com/skylines-project/skylines/issues). New ideas
