@@ -19,6 +19,11 @@ export default class extends OAuth2PasswordGrant {
     return this._addSettings(data);
   }
 
+  async invalidate() {
+    await super.invalidate(...arguments);
+    this.account.clear();
+  }
+
   async _addSettings(data) {
     await this.account.loadSettings(data.access_token);
     return data;

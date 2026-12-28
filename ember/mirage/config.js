@@ -15,6 +15,8 @@ export default function (config) {
 
       this.get('/api/locale', { locale: 'en' });
 
+      this.post('/api/oauth/revoke', {});
+
       this.get('/api/version', { version: '0.3.1-test', git_sha: null });
       this.get('/api/changelog', {
         content:

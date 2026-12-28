@@ -1,6 +1,6 @@
 import { computed, getProperties } from '@ember/object';
-import { alias } from '@ember/object/computed';
 import Service, { inject as service } from '@ember/service';
+import { tracked } from '@glimmer/tracking';
 
 import { task } from 'ember-concurrency';
 
@@ -8,7 +8,11 @@ export default class AccountService extends Service {
   @service ajax;
   @service session;
 
-  @alias('loadSettingsTask.lastSuccessful.value') sessionData;
+  @tracked _sessionData = null;
+
+  get sessionData() {
+    return this._sessionData;
+  }
 
   @computed('sessionData.{id,name}')
   get user() {
@@ -18,11 +22,18 @@ export default class AccountService extends Service {
     }
   }
 
-  @alias('sessionData.club') club;
+  get club() {
+    return this.sessionData?.club;
+  }
 
-  // eslint-disable-next-line require-await
+  clear() {
+    this._sessionData = null;
+  }
+
   async loadSettings(accessToken) {
-    return this.loadSettingsTask.perform(accessToken);
+    let result = await this.loadSettingsTask.perform(accessToken);
+    this._sessionData = result;
+    return result;
   }
 
   @(task(function* (accessToken) {
