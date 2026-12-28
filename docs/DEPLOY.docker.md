@@ -189,27 +189,28 @@ hardened settings:
 
 ### Host Bind-Mount Permissions
 
-If you use host bind-mounts instead of Docker volumes (for easier backups or
-shared storage), the directories must be owned by UID/GID `10001:10001`:
+`docker-compose.prod.yml` requires `SKYLINES_FILES_DIR` and bind-mounts the
+`files_data` volume from that host path. Production uses `/srv/skylines/files`.
+QA and other stacks must point it at their own directory. The directory must
+exist and be owned by UID/GID `10001:10001` before the first
+`docker compose up`:
 
 ```bash
 # Create directories with correct ownership
-sudo mkdir -p /srv/skylines/{files_data,mapproxy_cache}
-sudo chown -R 10001:10001 /srv/skylines/files_data
+sudo mkdir -p /srv/skylines/{files,mapproxy_cache}
+sudo chown -R 10001:10001 /srv/skylines/files
 ```
 
 The `mapproxy_cache` directory (named volume or bind mount) does not need
 manual ownership setup; the one-shot `mapproxy-init` service sets it to
 `100:101` on every `docker compose up`.
 
-Then modify your compose override or `.env` to use bind-mounts:
+For other host bind-mounts (for example `mapproxy_cache`), modify your compose
+override or `.env`:
 
 ```yaml
 # docker-compose.override.yml
 services:
-  api:
-    volumes:
-      - /srv/skylines/files_data:/home/skylines/code/htdocs/files
   mapproxy-init:
     volumes:
       - /srv/skylines/mapproxy_cache:/mapproxy/config/cache_data

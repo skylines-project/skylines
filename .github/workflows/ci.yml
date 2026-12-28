@@ -341,6 +341,7 @@ jobs:
           export POSTGRES_PASSWORD=dummy
           export SECRET_KEY=dummy
           export MAPSERVER_PGPASSWORD=dummy
+          export SKYLINES_FILES_DIR=/srv/skylines/files
           docker compose -f docker-compose.prod.yml config --quiet
 
   docker-publish:
