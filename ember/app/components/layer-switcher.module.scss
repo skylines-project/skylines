@@ -21,9 +21,12 @@
 }
 
 .panel {
+  // Open to the left of the layer toggle so the panel clears the
+  // play / fullscreen / 3D column (and any controls added below it).
   position: absolute;
-  top: 40px;
-  right: 0;
+  top: 0;
+  right: 100%;
+  margin-right: 8px;
 }
 
 .base_layers,
