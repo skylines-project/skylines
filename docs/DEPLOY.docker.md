@@ -195,8 +195,12 @@ shared storage), the directories must be owned by UID/GID `10001:10001`:
 ```bash
 # Create directories with correct ownership
 sudo mkdir -p /srv/skylines/{files_data,mapproxy_cache}
-sudo chown -R 10001:10001 /srv/skylines/files_data /srv/skylines/mapproxy_cache
+sudo chown -R 10001:10001 /srv/skylines/files_data
 ```
+
+The `mapproxy_cache` directory (named volume or bind mount) does not need
+manual ownership setup; the one-shot `mapproxy-init` service sets it to
+`100:101` on every `docker compose up`.
 
 Then modify your compose override or `.env` to use bind-mounts:
 
@@ -206,6 +210,9 @@ services:
   api:
     volumes:
       - /srv/skylines/files_data:/home/skylines/code/htdocs/files
+  mapproxy-init:
+    volumes:
+      - /srv/skylines/mapproxy_cache:/mapproxy/config/cache_data
   mapproxy:
     volumes:
       - /srv/skylines/mapproxy_cache:/mapproxy/config/cache_data

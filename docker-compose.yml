@@ -137,6 +137,24 @@ services:
         condition: service_completed_successfully
     restart: on-failure
 
+  mapproxy-init:
+    # Same image as mapproxy; fix volume ownership before mapproxy starts
+    image: ghcr.io/mapproxy/mapproxy/mapproxy@sha256:aba87f3835b7d54dfcac99b16c2488a89aa6cbf16a9e206a47293892139c2244
+    user: "0:0"
+    entrypoint: ["chown", "-R", "100:101", "/mapproxy/config/cache_data"]
+    command: []
+    volumes:
+      - mapproxy_cache:/mapproxy/config/cache_data
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_READ_SEARCH
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
   mapproxy:
     # ghcr.io/mapproxy/mapproxy/mapproxy:6.0.1-alpine-nginx pinned by digest
     # (7.x/8.x bundle numpy built for x86-64-v2, which skylines-new's CPU lacks;
@@ -148,7 +166,10 @@ services:
     expose:
       - "80"
     depends_on:
-      - mapserver
+      mapproxy-init:
+        condition: service_completed_successfully
+      mapserver:
+        condition: service_started
     restart: on-failure
 
   caddy:
