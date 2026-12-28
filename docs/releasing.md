@@ -24,7 +24,7 @@ The `v1.0.0` release is reserved for after privacy and security hardening milest
 
    ```bash
    git add skylines/__about__.py ember/package.json CHANGELOG.md
-   git commit -m "Bump version to X.Y.Z"
+   git commit -m "Release: Bump version to X.Y.Z"
    git push origin master
    ```
 
@@ -42,7 +42,7 @@ The `v1.0.0` release is reserved for after privacy and security hardening milest
 5. **Create and push an annotated tag**:
 
    ```bash
-   git tag -a vX.Y.Z -m "Release vX.Y.Z"
+   git tag -a vX.Y.Z -m "SkyLines X.Y.Z"
    git push origin vX.Y.Z
    ```
 
