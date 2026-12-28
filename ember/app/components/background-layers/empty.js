@@ -1,9 +1,12 @@
 import Component from '@glimmer/component';
 
-import TileLayer from 'ol/layer/Tile';
+import VectorLayer from 'ol/layer/Vector';
+import VectorSource from 'ol/source/Vector';
 
 export default class extends Component {
-  layer = new TileLayer({
+  // A `TileLayer` without a source makes the `OLCesium` constructor throw.
+  layer = new VectorLayer({
+    source: new VectorSource(),
     visible: false,
   });
 
