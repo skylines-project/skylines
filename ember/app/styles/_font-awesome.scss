@@ -14,6 +14,10 @@
     text-align: center;
   }
 
+  &.rotate-90 {
+    transform: rotateZ(90deg);
+  }
+
   &.rotate-270 {
     transform: rotateZ(270deg);
   }

@@ -115,6 +115,20 @@ live-tracking-key: Live Tracking Key
 loading: Loading...
 login: Login
 logout: Logout
+map-3d:
+  controls: 3D map controls
+  map: 3D map
+  pan-down: Move down
+  pan-left: Move left
+  pan-right: Move right
+  pan-up: Move up
+  reset: Reset to north and top-down view
+  rotate-left: Rotate left
+  rotate-right: Rotate right
+  tilt-down: Tilt down
+  tilt-up: Tilt up
+  zoom-in: Zoom in
+  zoom-out: Zoom out
 mark-all-as-read: Mark all as read
 members: Members
 members-of-CLUB: Members <small>of <a href="{clubURL}">{club}</a></small>

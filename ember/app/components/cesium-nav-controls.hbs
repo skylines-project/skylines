@@ -1,0 +1,24 @@
+<div
+  local-class="controls"
+  class="ol-unselectable"
+  role="group"
+  aria-label={{t "map-3d.controls"}}
+  data-test-cesium-nav
+  {{on "keydown" this.handleKeyDown}}
+>
+  {{#each this.controls as |control|}}
+    <button
+      type="button"
+      title="{{t control.label}} ({{control.key}})"
+      aria-label={{t control.label}}
+      data-test-cesium-nav-button={{control.id}}
+      {{on "click" (fn this.handleClick control)}}
+    >
+      {{#if control.icon}}
+        {{svg-jar control.icon class=(concat "fa-svg " control.iconClass)}}
+      {{else}}
+        N
+      {{/if}}
+    </button>
+  {{/each}}
+</div>
