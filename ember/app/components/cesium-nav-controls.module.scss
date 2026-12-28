@@ -1,0 +1,32 @@
+.controls {
+  z-index: 1005;
+
+  position: absolute;
+  top: 164px;
+  right: 12px;
+
+  display: grid;
+  grid-template-columns: repeat(3, 32px);
+  grid-auto-rows: 32px;
+
+  // Not enough room below the other map buttons, e.g. on phones in landscape mode
+  @media (max-height: 520px) {
+    top: 12px;
+    right: 52px;
+  }
+
+  button {
+    padding: 0;
+
+    background: white;
+    background: rgba(255,255,255,0.7);
+    border: 1px solid #bbb;
+    border-radius: 4px;
+
+    cursor: pointer;
+
+    &:hover {
+      background: white;
+    }
+  }
+}
