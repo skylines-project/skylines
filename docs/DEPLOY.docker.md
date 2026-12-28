@@ -610,7 +610,7 @@ The script:
 - Pulls and verifies the image
 - Persists `SKYLINES_IMAGE` to `.env` atomically (safe for later manual restarts)
 - Validates compose configuration
-- Rolls out app services with health checks (exits non-zero if API fails to become healthy). Changes to `db` or `redis` configuration are not rolled out by the script and need a planned restart in a maintenance window.
+- Rolls out app services with health checks (exits non-zero if API fails to become healthy), then restarts Caddy. Changes to `db` or `redis` configuration are not rolled out by the script and need a planned restart in a maintenance window.
 - Prints rollback command with the previous digest
 
 `COMPOSE_FILE` defaults to `docker-compose.prod.yml` only when unset in both the

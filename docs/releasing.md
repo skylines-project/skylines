@@ -82,8 +82,8 @@ Use `scripts/deploy.sh` for pull-based deployments:
 ```
 
 The script validates the digest format, pulls and verifies the image, rolls out
-app services with health checks, and prints a rollback command. Changes to `db`
-or `redis` configuration are not rolled out by the script and need a planned
-restart in a maintenance window. See
+app services with health checks, restarts Caddy, and prints a rollback command.
+Changes to `db` or `redis` configuration are not rolled out by the script and
+need a planned restart in a maintenance window. See
 [DEPLOY.docker.md](DEPLOY.docker.md#using-the-deploy-script-recommended) for
 full usage.

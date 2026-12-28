@@ -219,6 +219,10 @@ main() {
         die "Deploy failed: API did not become healthy"
     fi
 
+    # Restart caddy to pick up any Caddyfile changes (single-file bind mount keeps old inode)
+    log "Restarting caddy..."
+    docker compose restart caddy
+
     log "Deploy complete"
     log "Rollback command: $0 $previous_digest"
 }
