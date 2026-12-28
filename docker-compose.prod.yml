@@ -15,6 +15,11 @@
 volumes:
   postgres_data:
   files_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${SKYLINES_FILES_DIR:?SKYLINES_FILES_DIR is required}
   mapproxy_cache:
   caddy_data:
   caddy_config:
