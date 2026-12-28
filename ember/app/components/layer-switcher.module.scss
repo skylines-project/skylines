@@ -20,6 +20,12 @@
   background: white;
 }
 
+.panel {
+  position: absolute;
+  top: 40px;
+  right: 0;
+}
+
 .base_layers,
 .overlay_layers {
   background: white;
@@ -28,8 +34,9 @@
   box-shadow: 0 0 8px rgba(50,50,50,0.3);
   border: 1px solid #bbb;
   float: right;
+  clear: right;
 }
 
 .overlay_layers {
-  margin-right: 5px;
+  margin-top: 5px;
 }
