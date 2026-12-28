@@ -1,6 +1,18 @@
-<div local-class="GraphicLayerSwitcher" class="ol-unselectable" ...attributes>
+<div
+  local-class="GraphicLayerSwitcher"
+  class="ol-unselectable"
+  data-test-layer-switcher
+  ...attributes
+  {{did-insert this.setupMapClickListener}}
+  {{will-destroy this.teardownMapClickListener}}
+>
+  <div id="GraphicLayerSwitcher-toggle">
+    <button type="button" {{on "click" this.toggle}}>
+      <img src="../../images/layers.png" alt="Layers">
+    </button>
+  </div>
   {{#if this.open}}
-    <div id="GraphicLayerSwitcher-open" {{on-click-outside (fn (mut this.open) false) eventType="mousedown"}}>
+    <div id="GraphicLayerSwitcher-open" local-class="panel" {{on-click-outside this.close eventType="mousedown" exceptSelector="#GraphicLayerSwitcher-toggle"}}>
       <div local-class="base_layers">
         {{#each this.BASE_LAYERS as |layer|}}
           <LayerSwitcherElement
@@ -19,12 +31,6 @@
           />
         {{/each}}
       </div>
-    </div>
-  {{else}}
-    <div id="GraphicLayerSwitcher-closed">
-      <button type="button" {{on "click" (fn (mut this.open) true)}}>
-        <img src="../../images/layers.png">
-      </button>
     </div>
   {{/if}}
 </div>
