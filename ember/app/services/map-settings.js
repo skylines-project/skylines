@@ -5,7 +5,7 @@ import { tracked } from '@glimmer/tracking';
 
 import parseQueryString from 'skylines/utils/parse-query-string';
 
-export const BASE_LAYERS = ['OpenStreetMap', 'OpenTopoMap', 'Satellite', 'Empty'];
+export const BASE_LAYERS = ['OpenTopoMap', 'OpenStreetMap', 'Satellite', 'Empty'];
 export const OVERLAY_LAYERS = ['Airspace', 'Mountain Wave Project'];
 
 export const BASE_LAYER_COOKIE_KEY = 'base_layer';
