@@ -669,7 +669,8 @@ of the main application image. Existing deployments need to:
 
 2. **Restart the stack** — The `migrate` service automatically runs
    `manage.py db grant_mapserver` to create the read-only `mapserver` database
-   role and apply the necessary grants.
+   role, apply the necessary grants, and revoke `CREATE` on schema `public`
+   from `PUBLIC` (so non-owner roles cannot create objects there).
 
 The new containers (`mapserver` and `mapproxy`) start automatically and connect
 to the existing database using the new read-only role.

@@ -50,6 +50,13 @@ The `v1.0.0` release is reserved for after privacy and security hardening milest
    - Docker image pushed to `ghcr.io/skylines-project/skylines:X.Y.Z`
    - GitHub Release created with auto-generated notes
 
+## v0.4.0 Release Notes
+
+The `migrate` service runs `db grant_mapserver` on every deploy, so the first
+v0.4.0 deploy automatically revokes `CREATE ON SCHEMA public FROM PUBLIC`. The
+QA prod-clone gate verifies this — run `\dn+ public` and confirm the access
+privileges show `=U/skylines` (USAGE only, no C for CREATE on PUBLIC).
+
 ## Tag Protection
 
 Protect `v*` tags via a GitHub tag ruleset to prevent accidental deletion or force-pushes:

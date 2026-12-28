@@ -14,6 +14,10 @@ def _grant_mapserver_access(password=None):
     If password is provided, creates/updates the mapserver role with that password.
     If password is None, only applies table grants (skips if role doesn't exist).
 
+    Also revokes CREATE on schema public from PUBLIC, which prevents all
+    non-owner roles (not just mapserver) from creating objects in public.
+    The database owner (superuser running alembic) keeps CREATE via ownership.
+
     This is idempotent: safe to run on fresh or existing databases.
     """
     from sqlalchemy import text
@@ -71,6 +75,22 @@ def _grant_mapserver_access(password=None):
             conn.execute(text("GRANT USAGE ON SCHEMA public TO mapserver"))
             conn.execute(text("GRANT SELECT ON TABLE geometry_columns TO mapserver"))
             conn.execute(text("GRANT SELECT ON TABLE spatial_ref_sys TO mapserver"))
+
+        # Revoke CREATE from PUBLIC so non-owner roles cannot create objects
+        # in schema public. The superuser/owner keeps CREATE via ownership.
+        # This is idempotent and always runs, even without a password.
+        conn.execute(text("REVOKE CREATE ON SCHEMA public FROM PUBLIC"))
+
+        # Verify the REVOKE took effect (non-owner REVOKE only warns)
+        if role_exists:
+            still_has_create = conn.execute(
+                text("SELECT has_schema_privilege('mapserver', 'public', 'CREATE')")
+            ).scalar()
+            if still_has_create:
+                raise RuntimeError(
+                    "REVOKE CREATE ON SCHEMA public FROM PUBLIC failed: "
+                    "mapserver still has CREATE privilege"
+                )
 
         if not role_exists:
             trans.commit()
