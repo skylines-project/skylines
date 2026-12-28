@@ -2,25 +2,28 @@
 # Wipe and redeploy the SkyLines QA/staging environment on skylines-new.
 #
 # Usage:
-#   ./scripts/qa-reset.sh [--wipe-db] [--image ghcr.io/skylines-project/skylines:sha-XXXX]
+#   DUMP_FILE=/path/to/dump ./scripts/qa-reset.sh [--wipe-db] [--image ghcr.io/skylines-project/skylines:sha-XXXX]
 #
 # Options:
-#   --wipe-db   Also reset the QA database: stop db, replace /opt/skylines-qa/pgdata
-#               with a fresh cluster and restore /root/qa-noelev.dump
-#               (prod DB copy minus elevations). Without this flag the existing
-#               QA database is kept.
+#   --wipe-db   Also reset the QA database: stop db, delete /opt/skylines-qa/pgdata,
+#               create a fresh cluster and restore $DUMP_FILE (required; prod DB
+#               copy minus elevations). Without this flag the existing QA
+#               database is kept.
 #   --image X   Override SKYLINES_IMAGE in /opt/skylines-qa/.env for this deploy
 #               (e.g. the sha- image CI built from a master commit, or :v0.3.0).
 #
 # Safety: this script refuses to run anywhere except /opt/skylines-qa and never
-# touches the production skylines-* compose project.
+# touches the production skylines-* compose project. Always pass -p skylines-qa:
+# with -f, Compose would otherwise derive the project name from the first file's
+# directory (repo/), which could collide with production.
 
 set -euo pipefail
 
 QA_DIR="${QA_DIR:-/opt/skylines-qa}"
-DUMP_FILE="${DUMP_FILE:-/root/qa-noelev.dump}"
+DUMP_FILE="${DUMP_FILE:-}"
 WIPE_DB=0
 IMAGE=""
+COMPOSE=(docker compose -p skylines-qa -f repo/docker-compose.prod.yml -f docker-compose.qa.yml)
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -35,6 +38,11 @@ if [[ "$QA_DIR" != "/opt/skylines-qa" ]]; then
 fi
 cd "$QA_DIR"
 
+if ! "${COMPOSE[@]}" config | grep '^name: skylines-qa$' >/dev/null; then
+  echo "refusing: compose project name is not skylines-qa" >&2
+  exit 2
+fi
+
 if [[ -n "$IMAGE" ]]; then
   sed -i "s|^SKYLINES_IMAGE=.*|SKYLINES_IMAGE=$IMAGE|" .env
   echo "SKYLINES_IMAGE -> $IMAGE"
@@ -43,12 +51,19 @@ fi
 PGUSER_VALUE=$(grep '^POSTGRES_USER=' .env | cut -d= -f2-)
 
 if [[ "$WIPE_DB" == "1" ]]; then
+  if [[ -z "$DUMP_FILE" ]]; then
+    echo "DUMP_FILE is required with --wipe-db" >&2
+    exit 2
+  fi
+  if [[ ! -f "$DUMP_FILE" ]]; then
+    echo "DUMP_FILE not found: $DUMP_FILE" >&2
+    exit 2
+  fi
   echo ">> wiping QA database (pgdata) and restoring $DUMP_FILE"
-  docker compose down
-  ts=$(date +%s)
-  [[ -d pgdata ]] && mv pgdata "pgdata.bak-$ts"
+  "${COMPOSE[@]}" down
+  rm -rf pgdata
   mkdir pgdata
-  docker compose up -d db
+  "${COMPOSE[@]}" up -d db
   for _ in $(seq 1 30); do
     docker inspect skylines-qa-db-1 --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' 2>/dev/null | grep -q healthy && break
     sleep 5
@@ -57,15 +72,16 @@ if [[ "$WIPE_DB" == "1" ]]; then
   nice -n 19 docker exec -i skylines-qa-db-1 \
     pg_restore -U "$PGUSER_VALUE" -d skylines --no-owner --no-privileges /tmp/qa.dump \
     || { echo "restore failed" >&2; exit 1; }
-  echo ">> restore done; old pgdata kept at pgdata.bak-$ts"
+  docker exec skylines-qa-db-1 rm -f /tmp/qa.dump
+  echo ">> restore done"
 else
   echo ">> keeping existing QA database"
-  docker compose down
+  "${COMPOSE[@]}" down
 fi
 
 echo ">> deploying QA stack"
-docker compose pull --ignore-pull-failures || true
-docker compose up -d
+"${COMPOSE[@]}" pull --ignore-pull-failures || true
+"${COMPOSE[@]}" up -d
 
 echo ">> waiting for health"
 for svc in db redis api; do
