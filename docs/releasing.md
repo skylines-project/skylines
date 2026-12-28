@@ -81,7 +81,9 @@ Use `scripts/deploy.sh` for pull-based deployments:
 ./scripts/deploy.sh sha256:0123456789abcdef...
 ```
 
-The script validates the digest format, pulls and verifies the image, restarts
-the stack with health checks, and prints a rollback command. See
+The script validates the digest format, pulls and verifies the image, rolls out
+app services with health checks, and prints a rollback command. Changes to `db`
+or `redis` configuration are not rolled out by the script and need a planned
+restart in a maintenance window. See
 [DEPLOY.docker.md](DEPLOY.docker.md#using-the-deploy-script-recommended) for
 full usage.

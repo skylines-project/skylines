@@ -15,6 +15,7 @@ set -euo pipefail
 readonly IMAGE_REGISTRY="ghcr.io/skylines-project/skylines"
 readonly DIGEST_PATTERN='^sha256:[0-9a-f]{64}$'
 readonly SKYLINES_DIR="${SKYLINES_DIR:-/opt/skylines}"
+readonly APP_SERVICES="migrate api worker tracking tracking-cleanup mapserver mapproxy-init mapproxy"
 
 usage() {
     echo "Usage: $0 <digest>"
@@ -191,9 +192,10 @@ main() {
     # Persist SKYLINES_IMAGE to .env atomically
     update_env_file "$image"
 
-    # Restart stack
-    log "Restarting stack..."
-    docker compose up -d --remove-orphans
+    # Roll out app services (db and redis config changes need a maintenance window)
+    log "Rolling out app services..."
+    # shellcheck disable=SC2086
+    docker compose up -d --no-deps --remove-orphans $APP_SERVICES </dev/null
 
     # Wait for API health check
     log "Waiting for API health check..."
