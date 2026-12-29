@@ -1,6 +1,6 @@
-from flask_script import Manager
+import click
 
-from .mark_all_unread import MarkAllUnread
+from .mark_all_unread import mark_all_unread_command
 
-manager = Manager(help="Perform operations related to notifications")
-manager.add_command("mark-all-unread", MarkAllUnread())
+manager = click.Group(help="Perform operations related to notifications")
+manager.add_command(mark_all_unread_command)

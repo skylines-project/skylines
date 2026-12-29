@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 
 from skylines.database import db
 from skylines.model import Flight, IGCFile
@@ -9,16 +9,8 @@ from skylines.lib import files
 from .selector import selector_options, select
 
 
-class DeleteFlights(Command):
+class DeleteFlights(object):
     """ Delete flights by given criteria """
-
-    option_list = selector_options + (
-        Option(
-            "--confirm",
-            action="store_true",
-            help="confirm to really delete the selected flights",
-        ),
-    )
 
     def run(self, confirm, **kwargs):
 
@@ -42,3 +34,18 @@ class DeleteFlights(Command):
                 db.session.delete(flight)
                 db.session.delete(flight.igc_file)
                 db.session.commit()
+
+
+delete_flights_command = click.Command(
+    "delete-flights",
+    callback=DeleteFlights().run,
+    help=DeleteFlights.__doc__,
+    params=selector_options
+    + [
+        click.Option(
+            ["--confirm"],
+            is_flag=True,
+            help="confirm to really delete the selected flights",
+        ),
+    ],
+)

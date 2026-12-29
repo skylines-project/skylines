@@ -1,15 +1,15 @@
-from flask_script import Manager
+import click
 
-from .analysis import Analyze, AnalyzeDelayed
-from .copy_flights import CopyFlights
-from .delete_flights import DeleteFlights
-from .update_flight_paths import UpdateFlightPaths
-from .find_meetings import FindMeetings
+from .analysis import analyze_command, analyze_delayed_command
+from .copy_flights import copy_flights_command
+from .delete_flights import delete_flights_command
+from .update_flight_paths import update_flight_paths_command
+from .find_meetings import find_meetings_command
 
-manager = Manager(help="Perform operations related to recorded flights")
-manager.add_command("analyze", Analyze())
-manager.add_command("analyze-delayed", AnalyzeDelayed())
-manager.add_command("copy-flights", CopyFlights())
-manager.add_command("delete-flights", DeleteFlights())
-manager.add_command("update-flight-paths", UpdateFlightPaths())
-manager.add_command("find-meetings", FindMeetings())
+manager = click.Group(help="Perform operations related to recorded flights")
+manager.add_command(analyze_command)
+manager.add_command(analyze_delayed_command)
+manager.add_command(copy_flights_command)
+manager.add_command(delete_flights_command)
+manager.add_command(update_flight_paths_command)
+manager.add_command(find_meetings_command)

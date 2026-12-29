@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 from flask import current_app
 from skylines.database import db
 from skylines.model import Flight
@@ -9,22 +9,8 @@ from skylines.worker import tasks
 from .selector import selector_options, select
 
 
-class FindMeetings(Command):
+class FindMeetings(object):
     """ Find meetings points between flights """
-
-    option_list = selector_options + (
-        Option(
-            "--force",
-            action="store_true",
-            help="re-analyse all flights, not just the scheduled ones",
-        ),
-        Option(
-            "--async",
-            dest="_async",
-            action="store_true",
-            help="put flights in celery queue",
-        ),
-    )
 
     def run(self, force, _async, **kwargs):
         q = db.session.query(Flight)
@@ -75,3 +61,21 @@ class FindMeetings(Command):
             if n_success == 0 and n_failed == 0:
                 break
             offset += n_failed + n_success
+
+
+find_meetings_command = click.Command(
+    "find-meetings",
+    callback=FindMeetings().run,
+    help=FindMeetings.__doc__,
+    params=selector_options
+    + [
+        click.Option(
+            ["--force"],
+            is_flag=True,
+            help="re-analyse all flights, not just the scheduled ones",
+        ),
+        click.Option(
+            ["--async", "_async"], is_flag=True, help="put flights in celery queue"
+        ),
+    ],
+)

@@ -1,4 +1,4 @@
-from flask_script import Command, Option
+import click
 
 import re
 from skylines.database import db
@@ -7,10 +7,8 @@ from skylines.model import AircraftModel
 r = re.compile(r"^(.*?)\s*\.+[\.\s]*(\d+)\s*$")
 
 
-class DMStIndex(Command):
+class DMStIndex(object):
     """ Add or update dmst handicaps in SkyLines """
-
-    option_list = (Option("path", help="DMSt index list file"),)
 
     def run(self, path):
         for line in open(path):
@@ -27,3 +25,13 @@ class DMStIndex(Command):
                     model.dmst_index = index
 
         db.session.commit()
+
+
+dmst_index_command = click.Command(
+    "dmst-index",
+    callback=DMStIndex().run,
+    help=DMStIndex.__doc__,
+    params=[
+        click.Argument(["path"]),
+    ],
+)

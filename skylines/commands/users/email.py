@@ -1,6 +1,6 @@
 from __future__ import absolute_import, print_function
 
-from flask_script import Command, Option
+import click
 
 import io
 import smtplib
@@ -12,12 +12,8 @@ from skylines.database import db
 from skylines.model import User
 
 
-class Email(Command):
+class Email(object):
     """ Send email to all users """
-
-    option_list = (
-        Option("path", help="path to a text file with the content of the email"),
-    )
 
     def run(self, path):
         with io.open(path, mode="r", encoding="utf-8") as f:
@@ -55,3 +51,13 @@ class Email(Command):
 
             except BaseException as e:
                 print("Sending email failed: {}", e)
+
+
+email_command = click.Command(
+    "email",
+    callback=Email().run,
+    help=Email.__doc__,
+    params=[
+        click.Argument(["path"]),
+    ],
+)

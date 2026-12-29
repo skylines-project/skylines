@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 
 import re
 import shutil
@@ -79,26 +79,8 @@ airspace_openair_class = [
 ]
 
 
-class AirspaceCommand(Command):
+class AirspaceCommand(object):
     """ Download and import airspace files for the mapserver """
-
-    option_list = (
-        Option("airspace_list", nargs="?", help="airspace list file"),
-        Option("airspace_blacklist", nargs="?", help="airspace blacklist file"),
-        Option(
-            "--country",
-            action="append",
-            help="Update only the airspace of this country.",
-        ),
-        Option(
-            "--url",
-            help="Import single airspace file from file/url. "
-            "You need to specify a country and the filetype "
-            "when using this option.",
-        ),
-        Option("--filetype", help="Choose 'sua' or 'openair'."),
-        Option("--debug", action="store_true", help="Be more verbose"),
-    )
 
     def run(self, airspace_list, airspace_blacklist, country, url, filetype, debug):
         # the lines in airspace_list contain the following:
@@ -517,3 +499,27 @@ class AirspaceCommand(Command):
 
         print(name + " has unknown height format: '" + height + "'")
         return height
+
+
+airspace_command = click.Command(
+    "airspace",
+    callback=AirspaceCommand().run,
+    help=AirspaceCommand.__doc__,
+    params=[
+        click.Argument(["airspace_list"], required=False),
+        click.Argument(["airspace_blacklist"], required=False),
+        click.Option(
+            ["--country"],
+            multiple=True,
+            help="Update only the airspace of this country.",
+        ),
+        click.Option(
+            ["--url"],
+            help="Import single airspace file from file/url. "
+            "You need to specify a country and the filetype "
+            "when using this option.",
+        ),
+        click.Option(["--filetype"], help="Choose 'sua' or 'openair'."),
+        click.Option(["--debug"], is_flag=True, help="Be more verbose"),
+    ],
+)

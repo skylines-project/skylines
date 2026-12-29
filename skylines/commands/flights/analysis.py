@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 
 from flask import current_app
 from sqlalchemy.orm import joinedload
@@ -12,16 +12,8 @@ from skylines.worker import tasks
 from .selector import selector_options, select
 
 
-class Analyze(Command):
+class Analyze(object):
     """ (Re)analyze flights """
-
-    option_list = selector_options + (
-        Option(
-            "--force",
-            action="store_true",
-            help="re-analyse all flights, not just the scheduled ones",
-        ),
-    )
 
     def run(self, force, **kwargs):
         q = db.session.query(Flight)
@@ -68,16 +60,23 @@ class Analyze(Command):
             offset += n_success + n_failed
 
 
-class AnalyzeDelayed(Command):
-    """ Schedule flight reanalysis via celery worker """
-
-    option_list = selector_options + (
-        Option(
-            "--force",
-            action="store_true",
+analyze_command = click.Command(
+    "analyze",
+    callback=Analyze().run,
+    help=Analyze.__doc__,
+    params=selector_options
+    + [
+        click.Option(
+            ["--force"],
+            is_flag=True,
             help="re-analyse all flights, not just the scheduled ones",
         ),
-    )
+    ],
+)
+
+
+class AnalyzeDelayed(object):
+    """ Schedule flight reanalysis via celery worker """
 
     def run(self, force, **kwargs):
         current_app.add_celery()
@@ -100,3 +99,18 @@ class AnalyzeDelayed(Command):
     def do(self, flight_id):
         print(flight_id)
         tasks.analyse_flight.delay(flight_id)
+
+
+analyze_delayed_command = click.Command(
+    "analyze-delayed",
+    callback=AnalyzeDelayed().run,
+    help=AnalyzeDelayed.__doc__,
+    params=selector_options
+    + [
+        click.Option(
+            ["--force"],
+            is_flag=True,
+            help="re-analyse all flights, not just the scheduled ones",
+        ),
+    ],
+)

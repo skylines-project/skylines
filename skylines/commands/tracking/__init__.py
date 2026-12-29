@@ -1,20 +1,20 @@
-from flask_script import Manager
+import click
 
-from .clear import Clear
-from .delete_old import DeleteOld
-from .export import Export
-from .fill_missing_keys import FillMissingKeys
-from .generate import Generate
-from .generate_through_daemon import GenerateThroughDaemon
-from .server import Server
-from .stats import Stats
+from .clear import clear_command
+from .delete_old import delete_old_command
+from .export import export_command
+from .fill_missing_keys import fill_missing_keys_command
+from .generate import generate_command
+from .generate_through_daemon import generate_through_daemon_command
+from .server import server_command
+from .stats import stats_command
 
-manager = Manager(help="Perform operations related to live tracking")
-manager.add_command("clear", Clear())
-manager.add_command("delete-old", DeleteOld())
-manager.add_command("export", Export())
-manager.add_command("fill-missing-keys", FillMissingKeys())
-manager.add_command("generate", Generate())
-manager.add_command("generate-through-daemon", GenerateThroughDaemon())
-manager.add_command("runserver", Server())
-manager.add_command("stats", Stats())
+manager = click.Group(help="Perform operations related to live tracking")
+manager.add_command(clear_command)
+manager.add_command(delete_old_command)
+manager.add_command(export_command)
+manager.add_command(fill_missing_keys_command)
+manager.add_command(generate_command)
+manager.add_command(generate_through_daemon_command)
+manager.add_command(server_command)
+manager.add_command(stats_command)

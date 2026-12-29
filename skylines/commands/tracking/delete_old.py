@@ -5,7 +5,7 @@ import re
 from datetime import datetime, timedelta
 
 from flask import current_app
-from flask_script import Command
+import click
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
@@ -122,7 +122,7 @@ def drop_partitions(conn, names, parent=TRACKING_FIXES_TABLE):
         conn.execute(text("DROP TABLE IF EXISTS {}".format(name)))
 
 
-class DeleteOld(Command):
+class DeleteOld(object):
     """Drop expired live tracking data: partitions when time-partitioned,
     rows otherwise."""
 
@@ -162,3 +162,10 @@ class DeleteOld(Command):
                 print("%d live tracking locations cleared." % result)
         finally:
             conn.close()
+
+
+delete_old_command = click.Command(
+    "delete-old",
+    callback=DeleteOld().run,
+    help=DeleteOld.__doc__,
+)

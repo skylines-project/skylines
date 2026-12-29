@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 
 import os
 import shutil
@@ -11,10 +11,8 @@ from skylines.model import Flight, IGCFile
 from .selector import selector_options, select
 
 
-class CopyFlights(Command):
+class CopyFlights(object):
     """ Copy flight files by one or more properties """
-
-    option_list = (Option("dest", help="Destination directory"),) + selector_options
 
     def run(self, dest, **kwargs):
         if not os.path.exists(dest):
@@ -39,3 +37,14 @@ class CopyFlights(Command):
                 current_app.config["SKYLINES_FILES_PATH"], flight.igc_file.filename
             )
             shutil.copy(src, dest)
+
+
+copy_flights_command = click.Command(
+    "copy-flights",
+    callback=CopyFlights().run,
+    help=CopyFlights.__doc__,
+    params=[
+        click.Argument(["dest"]),
+    ]
+    + selector_options,
+)

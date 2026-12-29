@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 
 from datetime import timedelta
 from itertools import chain
@@ -9,13 +9,8 @@ from skylines.database import db
 from skylines.model import TrackingFix, User
 
 
-class Stats(Command):
+class Stats(object):
     """ Analyse live tracks and output statistics """
-
-    option_list = (
-        Option("user", type=int, help="a user ID"),
-        Option("--json", action="store_true", help="enable JSON output"),
-    )
 
     def run(self, user, json):
         stats = self.gather_statistics(user)
@@ -124,3 +119,14 @@ class Stats(Command):
                 avg_dt=session.get("avg_dt", 0),
             )
         )
+
+
+stats_command = click.Command(
+    "stats",
+    callback=Stats().run,
+    help=Stats.__doc__,
+    params=[
+        click.Argument(["user"], type=int),
+        click.Option(["--json"], is_flag=True, help="enable JSON output"),
+    ],
+)

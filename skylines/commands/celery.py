@@ -1,11 +1,11 @@
-from flask_script import Manager
+import click
 from skylines import create_celery_app
 from skylines.worker.celery import celery
 
-manager = Manager(help="Perform operations related to the Celery task queue")
+manager = click.Group(help="Perform operations related to the Celery task queue")
 
 
-@manager.command
+@manager.command()
 def runworker():
     """ Runs the Celery background worker process """
     create_celery_app()

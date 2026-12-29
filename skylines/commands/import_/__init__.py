@@ -1,12 +1,12 @@
-from flask_script import Manager
+import click
 
-from .airspace import AirspaceCommand
-from .dmst_index import DMStIndex
-from .mwp import MWP
-from .welt2000 import Welt2000
+from .airspace import airspace_command
+from .dmst_index import dmst_index_command
+from .mwp import mwp_command
+from .welt2000 import welt2000_command
 
-manager = Manager(help="Import external data into the database")
-manager.add_command("airspace", AirspaceCommand())
-manager.add_command("dmst-index", DMStIndex())
-manager.add_command("mwp", MWP())
-manager.add_command("welt2000", Welt2000())
+manager = click.Group(help="Import external data into the database")
+manager.add_command(airspace_command)
+manager.add_command(dmst_index_command)
+manager.add_command(mwp_command)
+manager.add_command(welt2000_command)
