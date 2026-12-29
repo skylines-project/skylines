@@ -51,10 +51,8 @@
 
 	# Everything else goes to the Flask combined app
 	reverse_proxy api:5000 {
-		# Health checks to upstream
-		health_uri /
-		health_interval 30s
-		health_timeout 5s
+		# Hold requests while api is replaced during a rollout
+		lb_try_duration 30s
 
 		# Headers for proper client IP forwarding
 		header_up X-Real-IP {remote_host}
