@@ -10,6 +10,10 @@ Repository: https://github.com/XCSoar/XCSoar
 Commit:     3f1a96c3a1e7395fc040cb2b4ebef58b0a66b7ff
 ```
 
+This was the newest commit touching `python/` or `build/python.mk` when
+checked on 2026-12-29. The latest release (`v7.47.1`) does not include the
+December 2026 Python 3 fixes.
+
 ## Build
 
 ```bash
@@ -24,10 +28,62 @@ Runtime dep (trixie): `libfmt10`
 
 Output: `output/UNIX_PYTHON/opt/bin/xcsoar.so` (~1MB stripped)
 
+## Tests
+
+The `test` stage runs two suites on Python 3.12. The `XCSoar Python 3` CI job
+builds that stage when the wrapper, its tests, the IGC fixtures they use, the
+recipe Dockerfile, or the CI workflow change.
+
+- `tests/lib/xcsoar/` (22 tests) runs the unmodified wrapper and models,
+  without a database. The same tests run against `xcsoar==0.7.0` on Python 2.7.
+  `real_flight_test.py` analyses the recorded flights `tests/data/simple.igc`
+  and `tests/data/2018-04-14-fla-6ng-01.igc` and repeats the `xcsoar` calls
+  made by the API views and `model/airspace.py`. The other tests also use
+  `empty.igc` and `single_fix.igc`.
+- Upstream's `python/test/test_xcsoar.py` runs on
+  `2018-04-14-fla-6ng-01.igc`, because it needs a flight with a release.
+
+The Python packages pinned in the `test` stage only serve these tests.
+The real Python 3 dependencies are chosen in #2714.
+
+The flight upload API tests in `tests/api/views/flights/` are left to #2714.
+They start the full API app, so they need a PostGIS database and replacements
+for dependencies such as Celery 3, which does not install on Python 3.12.
+
+## Differences from xcsoar 0.7.0
+
+The upstream module rejects floats wherever it expects integers
+(`PyLong_AsLong`), while Python 2 truncated them. Passing a float to
+`Flight()` or to `encode(method="signed")` raises `SystemError`. Before
+switching, cast these values with `int()`, or have upstream accept floats:
+
+- `skylines/lib/xcsoar_/flightpath.py`: `get_elevation()` stores float
+  elevations, which then reach `Flight()` in `analysis.py` and
+  `model/airspace.py`.
+- `skylines/api/views/upload.py`: the altitudes passed to `encode()`.
+- `skylines/api/views/flights.py`: the elevations passed to `encode()`.
+- `skylines/api/views/tracking.py`: `groundspeed` and `tas` of each fix.
+
+`Flight()` and `encode()` also take and return `str` only, never `bytes`.
+
+Flight times and OLC classic distances matched on the three recorded fixtures
+(including `792xaaa1.igc` in `tests/data/igcs.zip`). Some other results differ:
+
+- `simple.igc`: no DMSt result and a shorter OLC triangle duration.
+- `792xaaa1.igc`: a different OLC triangle (4395 m instead of 3685 m).
+- `Flight.encode()["altitude"]` differs by about a metre at a few points, so
+  the expected barogram in `tests/api/views/flights/read_test.py` will change.
+
 ## #2638 Guard
 
-Measured on commit 3f1a96c: `reduce()` on a 0-fix Flight aborts with SIGABRT,
-while 1-fix and 2-fix work. The existing `len(fixes) >= 2` guards stay.
+Upstream has not fixed this. `DouglasPeuckerMod::Classify()` still writes to
+`fixes[start]` when the range is empty, and `DouglasPeuckerMod.cpp` was last
+changed in 2023.
+
+Measured on commit 3f1a96c: `reduce()` on a 0-fix Flight, or on a time range
+after the last fix, hits a `std::vector` bounds assertion and aborts with
+SIGABRT. 1-fix and 2-fix work. The existing `len(fixes) >= 2` guards stay.
+No test requires the crash; add one that asserts success once upstream fixes it.
 
 ## Call Sites
 
@@ -35,7 +91,7 @@ while 1-fix and 2-fix work. The existing `len(fixes) >= 2` guards stay.
 |------|-----|
 | `lib/xcsoar_/flightpath.py` | `Flight()`, `setQNH()`, `path()`, `reduce()` |
 | `lib/xcsoar_/analysis.py` | `Flight()`, `times()`, `analyse()` |
-| `api/views/flights.py` | `Flight()`, `reduce()`, `encode()` |
-| `api/views/tracking.py` | `Flight()`, `reduce()`, `encode()` |
+| `api/views/flights.py` | `Flight()`, `setQNH()`, `path()`, `reduce()`, `Flight.encode()`, `xcsoar.encode()` |
+| `api/views/tracking.py` | `Flight()`, `path()`, `reduce()`, `Flight.encode()`, `xcsoar.encode()` |
 | `api/views/upload.py` | `xcsoar.encode()` |
-| `model/airspace.py` | `Airspaces()`, `addPolygon()`, `optimise()`, `findIntrusions()` |
+| `model/airspace.py` | `Airspaces()`, `addPolygon()`, `optimise()`, `Flight()`, `setQNH()`, `findIntrusions()` |

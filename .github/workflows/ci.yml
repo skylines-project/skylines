@@ -24,6 +24,7 @@ jobs:
       frontend: ${{ steps.filter.outputs.frontend }}
       backend: ${{ steps.filter.outputs.backend }}
       docker: ${{ steps.filter.outputs.docker }}
+      xcsoar: ${{ steps.filter.outputs.xcsoar }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -62,6 +63,12 @@ jobs:
               - '.github/workflows/**'
               - 'Pipfile*'
               - 'config/**'
+            xcsoar:
+              - 'skylines/lib/xcsoar_/**'
+              - 'tests/lib/xcsoar/**'
+              - 'tests/data/*.igc'
+              - 'docker/xcsoar-python3-builder.Dockerfile'
+              - '.github/workflows/ci.yml'
 
   frontend:
     name: Frontend
@@ -338,6 +345,18 @@ jobs:
             python manage.py --help >/dev/null
           "
 
+  xcsoar-python3:
+    name: XCSoar Python 3
+    runs-on: ubuntu-latest
+    needs: [changes]
+    if: always() && (github.event_name != 'pull_request' || (needs.changes.result == 'success' && needs.changes.outputs.xcsoar == 'true'))
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
       - name: Build and test XCSoar Python 3 module recipe
         uses: docker/build-push-action@0adf9959216b96bec444f325f1e493d4aa344497 # v6.14.0
         with:
@@ -345,8 +364,8 @@ jobs:
           file: docker/xcsoar-python3-builder.Dockerfile
           target: test
           push: false
-          cache-from: type=gha,scope=xcsoar-py3
-          cache-to: type=gha,mode=max,scope=xcsoar-py3
+          cache-from: type=gha,scope=xcsoar-py3-ci
+          cache-to: type=gha,mode=max,scope=xcsoar-py3-ci
 
   docker-compose-validate:
     name: Docker Compose Validate
@@ -504,6 +523,7 @@ jobs:
       - python3-probe
       - docker-build
       - docker-compose-validate
+      - xcsoar-python3
     steps:
       - name: Check job results
         env:
