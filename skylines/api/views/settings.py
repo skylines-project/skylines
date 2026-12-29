@@ -78,6 +78,7 @@ def update():
             return jsonify(error="wrong-password"), 403
 
         current_user.password = data["password"]
+        current_user.revoke_sessions()
         current_user.recover_key = None
 
     if "club_id" in data and data["club_id"] != current_user.club_id:

@@ -33,7 +33,11 @@ class CustomProvider(OAuth2Provider):
         app.register_blueprint(self.blueprint)
 
     def generate_token(self, request):
-        token = {"user": request.user.id, "exp": int(time.time() + request.expires_in)}
+        token = {
+            "user": request.user.id,
+            "exp": int(time.time() + request.expires_in),
+            "v": request.user.token_version,
+        }
 
         if request.scopes is not None:
             token["scope"] = " ".join(request.scopes)
