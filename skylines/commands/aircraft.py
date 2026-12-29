@@ -1,14 +1,17 @@
 from __future__ import print_function
 
-from flask_script import Manager
+import click
 from skylines.database import db
 from skylines.model import AircraftModel
 
-manager = Manager(help="Perform operations related to the aircraft tables")
+manager = click.Group(help="Perform operations related to the aircraft tables")
 
 
-@manager.command
-def add_model(name, kind=0, index=0):
+@manager.command("add_model")
+@click.argument("name")
+@click.option("-k", "--kind", default=0)
+@click.option("-i", "--index", default=0)
+def add_model(name, kind, index):
     """ Add a new aircraft model to the database """
 
     model = AircraftModel(name=name, kind=kind)
@@ -19,21 +22,22 @@ def add_model(name, kind=0, index=0):
     db.session.commit()
 
 
-@manager.command
+@manager.command("remove_model")
+@click.argument("index")
 def remove_model(index):
     """ Remove the aircraft model from database """
     AircraftModel.query(id=index).delete()
     db.session.commit()
 
 
-@manager.command
+@manager.command("_list")
 def _list():
     """ Shows the list of aircrafts"""
     aircraftModels = AircraftModel.query().all()
-    return aircraftModels
+    print(aircraftModels)
 
 
-@manager.command
+@manager.command("kind_enum")
 def kind_enum():
     """ Shows possible values of kind property"""
     print(

@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 
 from skylines.database import db
 from skylines.model import Airport
@@ -9,22 +9,8 @@ from datetime import datetime
 from sqlalchemy.sql.expression import or_, and_
 
 
-class Welt2000(Command):
+class Welt2000(object):
     """ Import all airports from the WELT2000 project """
-
-    option_list = (
-        Option(
-            "--commit",
-            action="store_true",
-            help="commit changes. Otherwise no changes are made to the database",
-        ),
-        Option(
-            "welt2000_path",
-            nargs="?",
-            metavar="WELT2000.TXT",
-            help="path to the WELT2000 file",
-        ),
-    )
 
     def run(self, commit, welt2000_path):
         welt2000 = get_database(path=welt2000_path)
@@ -144,6 +130,21 @@ class Welt2000(Command):
                         item, row2dict(airport)[item], airport_w2k.__dict__[item]
                     )
                 )
+
+
+welt2000_command = click.Command(
+    "welt2000",
+    callback=Welt2000().run,
+    help=Welt2000.__doc__,
+    params=[
+        click.Option(
+            ["--commit"],
+            is_flag=True,
+            help="commit changes. Otherwise no changes are made to the database",
+        ),
+        click.Argument(["welt2000_path"], required=False, metavar="WELT2000.TXT"),
+    ],
+)
 
 
 class DictDiffer(object):

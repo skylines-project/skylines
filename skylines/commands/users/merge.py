@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 
 import sys
 
@@ -8,13 +8,8 @@ from skylines.database import db
 from skylines.model import User, Club, IGCFile, Flight, TrackingFix
 
 
-class Merge(Command):
+class Merge(object):
     """ Merge two user accounts """
-
-    option_list = (
-        Option("new_id", type=int, help="ID of the new user account"),
-        Option("old_id", type=int, help="ID of the old user account"),
-    )
 
     def run(self, new_id, old_id):
         new = db.session.query(User).get(new_id)
@@ -64,3 +59,14 @@ class Merge(Command):
             new.tracking_key = old.tracking_key
 
         db.session.commit()
+
+
+merge_command = click.Command(
+    "merge",
+    callback=Merge().run,
+    help=Merge.__doc__,
+    params=[
+        click.Argument(["new_id"], type=int),
+        click.Argument(["old_id"], type=int),
+    ],
+)

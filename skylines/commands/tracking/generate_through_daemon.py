@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 
 import sys
 import socket
@@ -19,14 +19,8 @@ from random import randint
 from time import sleep
 
 
-class GenerateThroughDaemon(Command):
+class GenerateThroughDaemon(object):
     """ Generate fake live tracks for debugging on daemon """
-
-    option_list = (
-        Option("--host", type=str, default="127.0.0.1"),
-        Option("--port", type=int, default=5597),
-        Option("user_id", type=int, help="a user ID"),
-    )
 
     def run(self, user_id, **kwargs):
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -83,3 +77,15 @@ class GenerateThroughDaemon(Command):
 
             i += 1
             _time += 1000
+
+
+generate_through_daemon_command = click.Command(
+    "generate-through-daemon",
+    callback=GenerateThroughDaemon().run,
+    help=GenerateThroughDaemon.__doc__,
+    params=[
+        click.Option(["--host"], type=str, default="127.0.0.1"),
+        click.Option(["--port"], type=int, default=5597),
+        click.Argument(["user_id"], type=int),
+    ],
+)

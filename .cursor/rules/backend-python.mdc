@@ -9,7 +9,7 @@ alwaysApply: false
 ## Runtime
 
 - Python **2.7** (EOL — the codebase uses `from __future__` imports, `u""` string prefixes, and Python 2 idioms throughout)
-- Dependencies managed via **Pipfile** (pipenv); CLI via `manage.py` (Flask-Script)
+- Dependencies managed via **Pipfile** (pipenv); CLI via `manage.py` (Flask CLI / click)
 
 ## Flask App Structure
 

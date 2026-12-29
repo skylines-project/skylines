@@ -53,7 +53,7 @@ docker/                    # Docker support files (Caddyfile, DB init SQL)
 Dockerfile                 # Multi-stage: node:14-buster (frontend) + debian:buster-slim (backend)
 docker-compose.yml         # Full stack: db, redis, api, worker, tracking, mapproxy, caddy, migrate
 docker-compose.override.yml # Dev overrides: volume mounts, debug ports, dev server
-manage.py                  # CLI entry point (Flask-Script)
+manage.py                  # CLI entry point (Flask CLI / click)
 Pipfile                    # Python dependencies (pipenv)
 ```
 

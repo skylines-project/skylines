@@ -1,11 +1,11 @@
 import os
 
-from flask_script import Manager, prompt_bool
+import click
 from flask_migrate import stamp
 
 from skylines.database import db
 
-manager = Manager(help="Perform database operations")
+manager = click.Group(help="Perform database operations")
 
 
 def _grant_mapserver_access(password=None):
@@ -114,7 +114,7 @@ def _grant_mapserver_access(password=None):
         conn.close()
 
 
-@manager.command
+@manager.command()
 def create():
     """ Initialize the database by creating the necessary tables and indices """
 
@@ -129,15 +129,15 @@ def create():
     _grant_mapserver_access(password=password)
 
 
-@manager.command
+@manager.command()
 def drop():
     """ Drops database tables """
 
-    if prompt_bool("Are you sure you want to lose all your data"):
+    if click.confirm("Are you sure you want to lose all your data"):
         db.drop_all()
 
 
-@manager.command
+@manager.command()
 def bootstrap():
     """ Bootstrap the database with some initial data """
 
@@ -146,7 +146,7 @@ def bootstrap():
     _bootstrap()
 
 
-@manager.command
+@manager.command("grant_mapserver")
 def grant_mapserver():
     """ Create/update mapserver role and grant read-only access to GIS tables """
 

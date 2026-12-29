@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 
 import sys
 from math import sin
@@ -12,10 +12,8 @@ from skylines.database import db
 from skylines.model import TrackingFix, User
 
 
-class Generate(Command):
+class Generate(object):
     """ Generate fake live tracks for debugging """
-
-    option_list = (Option("user_id", type=int, help="a user ID"),)
 
     def run(self, user_id):
         user = User.get(user_id)
@@ -49,3 +47,13 @@ class Generate(Command):
             sleep(1)
 
             i += 1
+
+
+generate_command = click.Command(
+    "generate",
+    callback=Generate().run,
+    help=Generate.__doc__,
+    params=[
+        click.Argument(["user_id"], type=int),
+    ],
+)

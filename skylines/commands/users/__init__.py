@@ -1,8 +1,8 @@
-from flask_script import Manager
+import click
 
-from .merge import Merge
-from .email import Email
+from .merge import merge_command
+from .email import email_command
 
-manager = Manager(help="Perform operations related to user accounts")
-manager.add_command("email", Email())
-manager.add_command("merge", Merge())
+manager = click.Group(help="Perform operations related to user accounts")
+manager.add_command(email_command)
+manager.add_command(merge_command)

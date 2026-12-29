@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 
 import hashlib
 import aerofiles.igc
@@ -13,10 +13,8 @@ from skylines.database import db
 from skylines.model import TrackingFix, User
 
 
-class Export(Command):
+class Export(object):
     """ Export live tracks as IGC files """
-
-    option_list = (Option("user", type=int, help="a user ID"),)
 
     MANUFACTURER_CODE = "SKY"
 
@@ -116,3 +114,13 @@ class Export(Command):
             f["pressure_alt"] = f["gps_alt"] = fix.altitude
 
         writer.write_fix(**f)
+
+
+export_command = click.Command(
+    "export",
+    callback=Export().run,
+    help=Export.__doc__,
+    params=[
+        click.Argument(["user"], type=int),
+    ],
+)

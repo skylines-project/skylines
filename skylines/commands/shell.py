@@ -1,4 +1,6 @@
-from flask_script import Shell as BaseShell
+import code
+
+import click
 
 from flask import current_app
 from skylines import model, database
@@ -8,6 +10,7 @@ def make_context():
     return dict(app=current_app, model=model, db=database.db)
 
 
-class Shell(BaseShell):
-    def __init__(self, *args, **kw):
-        super(Shell, self).__init__(make_context=make_context, *args, **kw)
+@click.command("shell")
+def shell_command():
+    """Runs a Python shell inside Flask application context."""
+    code.interact(local=make_context())

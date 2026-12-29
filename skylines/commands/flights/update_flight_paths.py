@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 
 from sqlalchemy.orm import joinedload
 from skylines.database import db
@@ -9,16 +9,8 @@ from skylines.model import Flight
 from .selector import selector_options, select
 
 
-class UpdateFlightPaths(Command):
+class UpdateFlightPaths(object):
     """ Update Skylines flight paths """
-
-    option_list = selector_options + (
-        Option(
-            "--force",
-            action="store_true",
-            help="re-analyse all flights, not just the scheduled ones",
-        ),
-    )
 
     def run(self, force, **kwargs):
         q = db.session.query(Flight)
@@ -61,3 +53,18 @@ class UpdateFlightPaths(Command):
             if n_success == 0 and n_failed == 0:
                 break
             offset += n_failed + n_success
+
+
+update_flight_paths_command = click.Command(
+    "update-flight-paths",
+    callback=UpdateFlightPaths().run,
+    help=UpdateFlightPaths.__doc__,
+    params=selector_options
+    + [
+        click.Option(
+            ["--force"],
+            is_flag=True,
+            help="re-analyse all flights, not just the scheduled ones",
+        ),
+    ],
+)

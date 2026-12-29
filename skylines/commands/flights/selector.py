@@ -1,22 +1,22 @@
 from __future__ import print_function
 
-from flask_script import Option
+import click
 from sqlalchemy import func
 from datetime import datetime
 
 from skylines.model import Airport, Flight
 
 
-selector_options = (
-    Option("--date-from", help="Date from (YYYY-MM-DD)"),
-    Option("--date-to", help="Date to (YYYY-MM-DD)"),
-    Option("--uploaded-from", help="Date from (YYYY-MM-DD)"),
-    Option("--uploaded-to", help="Date to (YYYY-MM-DD)"),
-    Option("--private", action="store_true", help="Process private flights, too"),
-    Option("--country-code", help="Country code of the start airport"),
-    Option("--airport-name", help="Airport name of the start airport"),
-    Option("ids", metavar="ID", nargs="*", type=int, help="Any number of flight IDs."),
-)
+selector_options = [
+    click.Option(["--date-from"], help="Date from (YYYY-MM-DD)"),
+    click.Option(["--date-to"], help="Date to (YYYY-MM-DD)"),
+    click.Option(["--uploaded-from"], help="Date from (YYYY-MM-DD)"),
+    click.Option(["--uploaded-to"], help="Date to (YYYY-MM-DD)"),
+    click.Option(["--private"], is_flag=True, help="Process private flights, too"),
+    click.Option(["--country-code"], help="Country code of the start airport"),
+    click.Option(["--airport-name"], help="Airport name of the start airport"),
+    click.Argument(["ids"], nargs=-1, metavar="ID", type=int),
+]
 
 
 def select(q, **kwargs):

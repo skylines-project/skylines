@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from flask_script import Command, Option
+import click
 
 import math
 from skylines.database import db
@@ -11,13 +11,8 @@ from geoalchemy2.shape import from_shape
 from shapely.geometry import LineString
 
 
-class MWP(Command):
+class MWP(object):
     """ Import data from the Mountain Wave Project """
-
-    option_list = (
-        Option("center_shapefile", metavar="MountainWaveCenterP.shp"),
-        Option("extend_shapefile", metavar="MountainWaveExtend.shp"),
-    )
 
     def run(self, center_shapefile, extend_shapefile):
         from osgeo import ogr
@@ -204,3 +199,14 @@ class MWP(Command):
             return 337.5
         else:
             return None
+
+
+mwp_command = click.Command(
+    "mwp",
+    callback=MWP().run,
+    help=MWP.__doc__,
+    params=[
+        click.Argument(["center_shapefile"], metavar="MountainWaveCenterP.shp"),
+        click.Argument(["extend_shapefile"], metavar="MountainWaveExtend.shp"),
+    ],
+)
