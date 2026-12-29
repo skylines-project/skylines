@@ -59,68 +59,24 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=builder /build/xcsoar.so /usr/local/lib/python3.12/site-packages/
 
-# API compatibility tests for SkyLines call sites:
-# - Flight: setQNH, path, reduce, times, analyse
-# - Airspaces: addPolygon, optimise, findIntrusions
-# - encode (signed, double)
-# - #2638: 0-fix reduce() crashes (SIGABRT), 1-fix and 2-fix work
-RUN python3 << 'EOF'
-import xcsoar
-from datetime import datetime, timedelta
-import subprocess
-import sys
+# shortcut: test-only versions until #2714 provides a Python 3 Pipfile
+RUN pip install --no-cache-dir \
+    flask==2.2.5 werkzeug==2.2.3 flask-sqlalchemy==2.5.1 sqlalchemy==1.4.54 \
+    geoalchemy2==0.13.3 shapely==2.0.7 pytz==2024.2 pytest==8.3.5 mock==4.0.3
 
-print('=== SkyLines API Compatibility Tests ===')
+WORKDIR /skylines
+COPY --from=builder /build/xcsoar/python/test/test_xcsoar.py upstream_test/
+COPY config/ config/
+COPY skylines/ skylines/
+COPY tests/__init__.py tests/
+COPY tests/data/ tests/data/
+COPY tests/lib/xcsoar/ tests/lib/xcsoar/
 
-# Fix tuple format matching skylines/lib/xcsoar_/flightpath.py FlightPathFix:
-# (datetime, seconds_of_day, location, gps_alt, pressure_alt, enl, track, groundspeed, tas, ias, siu, elevation)
-base_time = datetime(2026, 12, 28, 10, 0, 0)
-fixes = [
-    (base_time, 36000, {'latitude': 50.0, 'longitude': 8.0}, 500, 500, None, 90, 50, None, None, 8, 400),
-    (base_time + timedelta(seconds=60), 36060, {'latitude': 50.01, 'longitude': 8.01}, 550, 550, None, 95, 55, None, None, 8, 410),
-    (base_time + timedelta(seconds=120), 36120, {'latitude': 50.02, 'longitude': 8.02}, 600, 600, None, 100, 60, None, None, 8, 420),
-]
+# Upstream's smoke script needs a flight with a detected release.
+RUN python3 upstream_test/test_xcsoar.py tests/data/2018-04-14-fla-6ng-01.igc \
+        > /tmp/upstream.log 2>&1 || (cat /tmp/upstream.log; exit 1) && \
+    echo "Upstream test_xcsoar.py: OK"
 
-# Flight API (flightpath.py, analysis.py, api/views/flights.py, tracking.py)
-flight = xcsoar.Flight(fixes)
-flight.setQNH(1013.25)
-assert len(flight.path()) == 3, 'path() failed'
-flight.reduce(threshold=0, max_points=100)
-assert isinstance(flight.times(), list), 'times() failed'
-analysis = flight.analyse(
-    base_time - timedelta(seconds=300), base_time,
-    base_time + timedelta(seconds=120), base_time + timedelta(seconds=420),
-    full=512, triangle=1024, sprint=64, max_iterations=100000, max_tree_size=1000000)
-assert isinstance(analysis, dict), 'analyse() failed'
-print('Flight API: OK')
-
-# encode (api/views/flights.py, tracking.py, upload.py)
-assert xcsoar.encode([1, 2, 3], method='signed') == 'AAA', 'encode signed failed'
-xcsoar.encode([50.0, 50.01], floor=1e5, method='double')
-print('encode: OK')
-
-# Airspaces API (model/airspace.py)
-airspaces = xcsoar.Airspaces()
-airspaces.addPolygon(
-    [{'latitude': 50.0, 'longitude': 8.0}, {'latitude': 50.1, 'longitude': 8.0},
-     {'latitude': 50.1, 'longitude': 8.1}, {'latitude': 50.0, 'longitude': 8.1},
-     {'latitude': 50.0, 'longitude': 8.0}],
-    '123', 'D', 0, 'AGL', 5000, 'MSL')
-airspaces.optimise()
-assert isinstance(airspaces.findIntrusions(flight), dict), 'findIntrusions failed'
-print('Airspaces API: OK')
-
-# #2638: reduce() edge cases
-xcsoar.Flight(fixes[:2]).reduce(threshold=0, max_points=100)  # 2-fix OK
-xcsoar.Flight(fixes[:1]).reduce(threshold=0, max_points=100)  # 1-fix OK
-print('reduce 2-fix, 1-fix: OK')
-
-# 0-fix reduce() aborts - run in subprocess to verify without crashing test
-result = subprocess.run([sys.executable, '-c',
-    'import xcsoar; xcsoar.Flight([]).reduce(threshold=0, max_points=100)'],
-    capture_output=True, timeout=10)
-assert result.returncode == -6, f'0-fix reduce expected SIGABRT (-6), got {result.returncode}'
-print('reduce 0-fix: SIGABRT (existing len(fixes) >= 2 guards stay)')
-
-print('All tests passed')
-EOF
+# Skip tests/conftest.py, which only adds fixtures these tests do not use.
+RUN python3 -m pytest -v --noconftest --disable-warnings -p no:cacheprovider \
+    tests/lib/xcsoar
