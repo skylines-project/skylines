@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "90fd734a3ae1bfab475896664a9e16e03a76652f0be9b71b589753d945f5734f"
+            "sha256": "a043fbc4dbef48313e634e532c95b8392f03158213461fe308e3e482836b1f73"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -151,11 +151,11 @@
         },
         "flask-migrate": {
             "hashes": [
-                "sha256:a361578cb829681f860e4de5ed2c48886264512f0c16144e404c36ddc95ab49c",
-                "sha256:c24d105c5d6cc670de20f8cbfb909e04f4e04b8784d0df070005944de1f21549"
+                "sha256:26871836a4e46d2d590cf8e558c6d60039e1c003079b240689d845726b6b57c0",
+                "sha256:ae2f05671588762dd83a21d8b18c51fe355e86783e24594995ff8d7380dffe38"
             ],
             "index": "pypi",
-            "version": "==2.4.0"
+            "version": "==2.7.0"
         },
         "flask-oauthlib": {
             "hashes": [
