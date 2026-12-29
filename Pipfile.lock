@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "bae5b5a91a06733a09a49f8394357f56d452b4f6cae3d7cdbfbc6726d6e6f8d5"
+            "sha256": "90fd734a3ae1bfab475896664a9e16e03a76652f0be9b71b589753d945f5734f"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -917,10 +917,10 @@
         },
         "pytest-voluptuous": {
             "hashes": [
-                "sha256:65e6c66f0d28f4ead0fc5903cca9892328df4fe73a45751fd1089498e36cd9d7"
+                "sha256:a3856e9812b219fec1c3f2fd8249c0bac6927e1d5e52a3961e4ae903f54d494f"
             ],
             "index": "pypi",
-            "version": "==1.1.0"
+            "version": "==1.2.0"
         },
         "python-dateutil": {
             "hashes": [
