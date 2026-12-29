@@ -134,11 +134,14 @@ Open <http://localhost/> in a browser to see the app.
 tokens are stateless and verified by signature — they are **not** stored in
 the database.
 
+A password change or password reset revokes that user's sessions: it bumps
+`users.token_version` (so older access tokens are rejected) and deletes their
+refresh-token rows from the `token` table.
+
 **Rotating `SECRET_KEY`:**
 - Immediately invalidates all existing access tokens (users must re-login)
 - Does **not** revoke refresh tokens (stored in the database)
-- To fully revoke all sessions, rotate `SECRET_KEY` and truncate the
-  `oauth_token` table
+- To sign out everyone, rotate `SECRET_KEY` and truncate the `token` table
 
 ### Optional Environment Variables
 

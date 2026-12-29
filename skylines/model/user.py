@@ -88,6 +88,9 @@ class User(db.Model):
 
     admin = db.Column(Boolean, nullable=False, default=False)
 
+    # Bumped on password change/reset so older JWT access tokens are rejected
+    token_version = db.Column(Integer, nullable=False, default=0, server_default="0")
+
     ##############################
 
     def __init__(self, *args, **kw):
@@ -238,6 +241,13 @@ class User(db.Model):
         self.recover_time = datetime.utcnow()
         self.recover_ip = ip
         return self.recover_key
+
+    def revoke_sessions(self):
+        # Does not commit: caller commits password write + bump + delete together.
+        from skylines.model.oauth import RefreshToken
+
+        self.token_version = self.token_version + 1
+        db.session.query(RefreshToken).filter_by(user_id=self.id).delete()
 
     ##############################
 

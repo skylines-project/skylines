@@ -161,6 +161,7 @@ def recover_step2_post(json):
         return jsonify(error="recovery-key-unknown"), 422
 
     user.password = data["password"]
+    user.revoke_sessions()
     user.recover_key = None
 
     db.session.commit()

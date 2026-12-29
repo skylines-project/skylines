@@ -27,6 +27,12 @@ class AccessToken(object):
         except BadSignature:
             return None
 
+        from skylines.model.user import User
+
+        user = User.get(decoded["user"])
+        if user is None or int(decoded.get("v", 0)) != user.token_version:
+            return None
+
         return AccessToken(
             access_token,
             user_id=decoded["user"],
