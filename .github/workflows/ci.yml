@@ -338,6 +338,16 @@ jobs:
             python manage.py --help >/dev/null
           "
 
+      - name: Build and test XCSoar Python 3 module recipe
+        uses: docker/build-push-action@0adf9959216b96bec444f325f1e493d4aa344497 # v6.14.0
+        with:
+          context: .
+          file: docker/xcsoar-python3-builder.Dockerfile
+          target: test
+          push: false
+          cache-from: type=gha,scope=xcsoar-py3
+          cache-to: type=gha,mode=max,scope=xcsoar-py3
+
   docker-compose-validate:
     name: Docker Compose Validate
     runs-on: ubuntu-latest
