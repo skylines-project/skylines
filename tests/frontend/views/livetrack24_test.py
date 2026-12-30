@@ -391,6 +391,26 @@ def test_track_rejections_store_nothing(
     assert TrackingSession.query().count() == 0
 
 
+def test_track_huge_timestamp_is_bad_request(client, pilot):
+    response = track(
+        client,
+        "GET",
+        leolive=1,
+        user=format(pilot.tracking_key, "X"),
+        tm="99999999999999999999",
+        lat="1",
+        lon="2",
+    )
+    assert response.status_code == 400
+    assert response.get_data(as_text=True) == html_error(
+        400,
+        "Bad Request",
+        "`tm` (time) has to be a POSIX timestamp.",
+    )
+    assert TrackingFix.query().count() == 0
+    assert TrackingSession.query().count() == 0
+
+
 def test_track_session_id_must_match_tracking_key(client, pilot):
     key = pilot.tracking_key
     bad_sid = 0x80000000 | ((key + 1) & 0x00FFFFFF)

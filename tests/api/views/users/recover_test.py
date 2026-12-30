@@ -50,6 +50,35 @@ def test_recover_step1_sends_mail(db_session, client):
     assert stored.recover_key == int(recovery_key, 16)
 
 
+def test_recover_step1_sends_mail_with_unicode_name(db_session, client):
+    user = users.john(
+        first_name=u"Jürgen",
+        last_name=u"Müller",
+        email_address=u"juergen.mueller@example.com",
+    )
+    add_fixtures(db_session, user)
+
+    smtp = MagicMock()
+    with patch("skylines.api.views.users.smtplib.SMTP", return_value=smtp):
+        res = client.post("/users/recover", json={u"email": user.email_address})
+
+    assert res.status_code == 200
+    assert res.json == {}
+
+    smtp.sendmail.assert_called_once()
+    from_addr, to_addrs, message = smtp.sendmail.call_args[0]
+    assert _as_text(from_addr) == "SkyLines <no-reply@skylines.aero>"
+    assert _as_text(to_addrs) == user.email_address
+
+    parsed = email.message_from_string(message)
+    assert _as_text(parsed["From"]) == "SkyLines <no-reply@skylines.aero>"
+    assert _as_text(parsed["To"]) == user.email_address
+    assert _as_text(parsed["Subject"]) == "SkyLines password recovery"
+
+    payload = parsed.get_payload(decode=True)
+    assert u"Jürgen Müller".encode("utf-8") in payload
+
+
 def test_recover_step2_unknown_key(db_session, client):
     john = users.john()
     add_fixtures(db_session, john)

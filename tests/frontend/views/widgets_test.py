@@ -376,6 +376,43 @@ def test_flights_js_links_use_request_host(client, db_session):
     )
 
 
+@pytest.mark.parametrize(
+    "distance_m,distance_km",
+    [
+        (100500, 101),
+        (100499, 100),
+    ],
+)
+def test_flights_js_rounds_distance_half_up(
+    client, db_session, distance_m, distance_km
+):
+    """Jinja true-divides metres, then 2.7 round() sends 100500 m to 101 km."""
+    john = users.john()
+    flight = flights.one(
+        igc_file=igcs.simple(owner=john),
+        pilot=john,
+        registration=u"D-ROUND",
+        date_local=date(2020, 9, 1),
+        takeoff_time=datetime(2020, 9, 1, 10, 0, 0),
+        landing_time=datetime(2020, 9, 1, 12, 0, 0),
+        olc_classic_distance=distance_m,
+    )
+    add_fixtures(db_session, john, flight)
+
+    response = client.get("/widgets/v1.0/flights.js", query_string={"limit": 10})
+    assert response.status_code == 200
+
+    header = EMPTY_TABLE[: -len("</table>")]
+    rows = flight_row(
+        flight,
+        pilot_link(john),
+        distance_km=distance_km,
+    )
+    assert response.get_data(as_text=True) == wrap_js(
+        "onFlightsLoaded", header + rows + "</table>"
+    )
+
+
 def test_flights_js_shows_model_and_igc_owner(client, db_session):
     """flight.model and igc_file.owner render as names, not repr text"""
     owner = users.john(first_name=u"Jürgen", last_name=u"Müller")
