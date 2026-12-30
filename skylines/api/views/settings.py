@@ -1,10 +1,9 @@
 from flask import Blueprint, request
-from sqlalchemy.sql.expression import and_, or_
 
 from skylines.api.json import jsonify
 from skylines.api.oauth import oauth
 from skylines.database import db
-from skylines.model import User, Club, Flight, IGCFile
+from skylines.model import User, Club
 from skylines.model.notification import create_club_join_event
 from skylines.schemas import CurrentUserSchema, ValidationError
 
@@ -98,20 +97,7 @@ def update():
 
         create_club_join_event(club_id, current_user)
 
-        # assign the user's new club to all of his flights that have
-        # no club yet
-        flights = Flight.query().join(IGCFile)
-        flights = flights.filter(
-            and_(
-                Flight.club_id == None,
-                or_(
-                    Flight.pilot_id == current_user.id,
-                    IGCFile.owner_id == current_user.id,
-                ),
-            )
-        )
-        for flight in flights:
-            flight.club_id = club_id
+        current_user.assign_club_to_clubless_flights(club_id)
 
     db.session.commit()
 
