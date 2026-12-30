@@ -39,6 +39,19 @@ def test_group_help(app, group, command):
     assert command in result.output
 
 
+def test_celery_runworker_starts_worker(app):
+    with patch("skylines.commands._create_app", return_value=app), patch(
+        "skylines.commands.celery.create_celery_app"
+    ) as create_celery_app, patch(
+        "skylines.commands.celery.celery.worker_main"
+    ) as worker_main:
+        result = CliRunner().invoke(manager, ["celery", "runworker"])
+
+    assert result.exit_code == 0, result.output
+    create_celery_app.assert_called_once_with()
+    worker_main.assert_called_once_with(["worker", "--loglevel=INFO"])
+
+
 def test_missing_config_exits_with_error():
     result = CliRunner().invoke(manager, ["-c", "missing.py", "aircraft", "kind_enum"])
     assert result.exit_code == 1
