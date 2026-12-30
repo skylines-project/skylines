@@ -10,6 +10,7 @@ import click
 import pytest
 from click.testing import CliRunner
 from geoalchemy2.shape import to_shape
+
 try:
     from unittest.mock import patch
 except ImportError:

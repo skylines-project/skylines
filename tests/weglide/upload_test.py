@@ -1,5 +1,6 @@
 import pytest
 import requests
+
 try:
     from unittest.mock import patch, Mock
 except ImportError:

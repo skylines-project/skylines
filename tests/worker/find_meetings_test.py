@@ -4,6 +4,7 @@ from __future__ import absolute_import
 from datetime import date, datetime, timedelta
 
 from geoalchemy2.shape import from_shape
+
 try:
     from unittest.mock import patch
 except ImportError:
