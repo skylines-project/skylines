@@ -9,7 +9,7 @@ import shapefile
 from geoalchemy2.shape import to_shape
 
 from skylines.model import MountainWaveProject
-from skylines.commands.import_.mwp import MWP
+from skylines.commands.import_.mwp import MWP, _country_code
 
 
 @pytest.mark.parametrize(
@@ -35,6 +35,21 @@ from skylines.commands.import_.mwp import MWP
 )
 def test_parse_wind_direction(raw, expected):
     assert MWP().parse_wind_direction(raw) == expected
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("DEU", "DE"),
+        ("AUT", "AT"),
+        ("CHE", "CH"),
+        ("de", "DE"),
+        ("", None),
+        ("Germany", None),
+    ],
+)
+def test_country_code_fits_two_character_column(raw, expected):
+    assert _country_code(raw) == expected
 
 
 def _remove_shapefile(path):
@@ -72,7 +87,7 @@ def _write_shapefiles(center_path, extend_path, name="Föhnwelle", encoding="lat
         center.point(10.0, 47.0)
         center.record(
             name,
-            "DE",
+            "DEU",
             3.5,
             "SW Foehn",
             "SW",
@@ -94,9 +109,9 @@ def _write_shapefiles(center_path, extend_path, name="Föhnwelle", encoding="lat
 
 def _assert_imported_wave(wave):
     assert wave.name == "Föhnwelle"
-    # https://github.com/skylines-project/skylines/issues/2788
-    assert wave.country_code is None
-    assert wave.vertical is None
+    # The shapefile stores ISO 3166-1 alpha-3; country_code holds two characters.
+    assert wave.country_code == "DE"
+    assert wave.vertical == 3.5
     assert wave.synoptical == "SW Foehn"
     assert wave.main_wind_direction == "SW"
     assert wave.additional == "extra"
