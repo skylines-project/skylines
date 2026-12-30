@@ -159,7 +159,7 @@ jobs:
             python2.7 python-pip python-setuptools python-wheel python-dev \
             build-essential libpq-dev libgeos-dev libproj-dev libffi-dev libssl-dev \
             libboost-python-dev zlib1g-dev cmake \
-            postgresql-client
+            postgresql-client python-gdal
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
