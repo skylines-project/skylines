@@ -43,7 +43,7 @@
                 <a href="//{{ request.host|e }}/flights/airport/{{ flight.takeoff_airport.id }}">{{ flight.takeoff_airport.name|e }}</a>
             {%- endif %}
         </td>
-        <td class="col-aircraft" title="{{ flight.registration|e or flight.igc_file.registration|e }}">
+        <td class="col-aircraft" title="{{ (flight.registration or flight.igc_file.registration or '')|e }}">
             {% if flight.model -%}
             {{ flight.model|e }}
             {%- elif flight.igc_file.model %}
