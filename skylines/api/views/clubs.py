@@ -120,6 +120,32 @@ def update(club_id):
     return jsonify()
 
 
+@clubs_blueprint.route(
+    "/clubs/<club_id>/members/<user_id>", methods=["DELETE"], strict_slashes=False
+)
+@oauth.required()
+def remove_member(club_id, user_id):
+    current_user = User.get(request.user_id)
+    if not current_user:
+        return jsonify(error="invalid-token"), 401
+
+    club = get_requested_record(Club, club_id)
+    if not club.is_writable(current_user):
+        return jsonify(error="forbidden"), 403
+
+    user = get_requested_record(User, user_id)
+    if user.club_id != club.id:
+        return jsonify(), 404
+
+    if club.owner_id == user.id:
+        return jsonify(error="owner-must-transfer"), 422
+
+    user.club_id = None
+    db.session.commit()
+
+    return jsonify()
+
+
 def _must_transfer_club(user):
     if user.club_id is None:
         return False
