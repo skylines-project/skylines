@@ -1,4 +1,5 @@
 import datetime
+import math
 from bisect import bisect_left
 
 import xcsoar
@@ -266,7 +267,7 @@ def save_phases(root, flight):
         ph = FlightPhase()
         ph.aggregate = True
         ph.phase_type = FlightPhase.PT_CIRCLING
-        ph.fraction = round(phdata["fraction"] * 100)
+        ph.fraction = int(math.floor(phdata["fraction"] * 100 + 0.5))
         ph.circling_direction = CD_IDX[statname]
         ph.alt_diff = phdata["alt_diff"]
         ph.duration = datetime.timedelta(seconds=phdata["duration"])
@@ -282,7 +283,7 @@ def save_phases(root, flight):
     ph.circling_direction = FlightPhase.CD_TOTAL
     ph.alt_diff = phdata["alt_diff"]
     ph.duration = datetime.timedelta(seconds=phdata["duration"])
-    ph.fraction = round(phdata["fraction"] * 100)
+    ph.fraction = int(math.floor(phdata["fraction"] * 100 + 0.5))
     ph.distance = phdata["distance"]
     ph.speed = phdata["speed"]
     ph.vario = phdata["vario"]
