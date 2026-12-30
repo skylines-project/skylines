@@ -646,7 +646,7 @@ def test_ping_exact_ack_bad_key_bytes(server):
     assert replies == [EXPECTED_ACK_BAD_KEY]
 
 
-def test_ping_and_fix_non_ascii_pilot_name(server, db_session):
+def test_ping_and_fix_non_ascii_pilot_name(server, db_session, capsys):
     """PING/FIX with a non-ASCII pilot name yield exact ACK bytes and a stored row"""
     pilot = create_pilot(
         db_session,
@@ -671,6 +671,7 @@ def test_ping_and_fix_non_ascii_pilot_name(server, db_session):
     replies = capture_replies(server)
     server.handle(ping, HOST_PORT)
     assert replies == [EXPECTED_ACK_PING_ID_7]
+    assert capsys.readouterr()[0] == u"127.0.0.1 PING Jürgen Müller -> PONG\n"
 
     now = datetime(2013, 1, 1, 12, 34, 56)
     now_s = ((now.hour * 60) + now.minute) * 60 + now.second
@@ -685,6 +686,11 @@ def test_ping_and_fix_non_ascii_pilot_name(server, db_session):
     with patch("skylines.tracking.server.datetime") as dt_mock:
         dt_mock.utcnow.return_value = now
         server.handle(fix_msg, HOST_PORT)
+
+    assert (
+        capsys.readouterr()[0]
+        == u"127.0.0.1 FIX Jürgen Müller 12:34:56 POINT(7.52 52.7)\n"
+    )
 
     fix = TrackingFix.query().one()
     assert fix.pilot_id == pilot.id
@@ -1039,6 +1045,25 @@ def test_fix_subsecond_time_truncation(server, test_user):
 
     fix = TrackingFix.query().one()
     assert fix.time == datetime(2013, 1, 1, 12, 34, 56, 789000)
+
+
+def test_fix_subsecond_at_future_window_edge(server, test_user):
+    """FIX at +180s with leftover ms stays inside the acceptance window.
+
+    time_of_day_ms / 1000 must truncate to whole seconds. A float division
+    would make diff_s = 180.999 and reject the packet at the +180s edge.
+    """
+    now = datetime(2013, 1, 1, 12, 0, 0)
+    # 12:03:00.999 -> truncates to +180s (accepted); float would be +180.999
+    time_of_day_ms = (12 * 3600 + 3 * 60) * 1000 + 999
+    message = create_fix_message(test_user.tracking_key, time_of_day_ms)
+
+    with patch("skylines.tracking.server.datetime") as dt_mock:
+        dt_mock.utcnow.return_value = now
+        server.handle(message, HOST_PORT)
+
+    fix = TrackingFix.query().one()
+    assert fix.time == datetime(2013, 1, 1, 12, 3, 0, 999000)
 
 
 def test_midnight_rollover_with_milliseconds(server, test_user):
