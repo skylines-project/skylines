@@ -35,9 +35,8 @@ def test_sfn(db_session, client):
 
 
 def test_writable(db_session, client):
-    lva = clubs.lva()
-    john = users.john(club=lva)
-    add_fixtures(db_session, lva, john)
+    john = users.john()
+    lva = clubs.commit_owner_member(db_session, clubs.lva(), john)
 
     res = client.get("/clubs/{id}".format(id=lva.id), headers=auth_for(john))
     assert res.status_code == 200
@@ -47,7 +46,7 @@ def test_writable(db_session, client):
         "timeCreated": "2015-12-24T12:34:56+00:00",
         "website": "http://www.lv-aachen.de",
         "isWritable": True,
-        "owner": None,
+        "owner": {"id": john.id, "name": john.name},
     }
 
 

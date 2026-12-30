@@ -11,6 +11,18 @@ def test_create(db_session, client, test_user):
     assert club
     assert club.owner_id == test_user.id
 
+    res = client.get("/clubs/{id}".format(id=club.id), headers=auth_for(test_user))
+    assert res.status_code == 200
+    assert res.json["isWritable"] is True
+
+    res = client.post(
+        "/clubs/{id}".format(id=club.id),
+        headers=auth_for(test_user),
+        json={"website": "https://example.com"},
+    )
+    assert res.status_code == 200
+    assert Club.get(club.id).website == u"https://example.com"
+
 
 def test_without_authentication(db_session, client):
     res = client.put("/clubs", json={"name": "LV Aachen"})
