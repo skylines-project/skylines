@@ -10,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.sql.expression import or_
 
 from skylines.database import db
+from skylines.lib.string import unicode_to_str
 from skylines.model import User, TrackingFix, Follower, Elevation
 from skylines.tracking.crc import check_crc, set_crc
 from skylines.tracking.datetime import ms_to_time
@@ -66,9 +67,7 @@ class TrackingServer(DatagramServer):
             _print_log("%s PING unknown pilot (key: %x)" % (host, key))
             flags |= FLAG_ACK_BAD_KEY
         else:
-            _print_log(
-                "%s PING %s -> PONG" % (host, pilot.name.encode("utf8", "ignore"))
-            )
+            _print_log("%s PING %s -> PONG" % (host, unicode_to_str(pilot.name)))
 
         data = struct.pack("!IHHQHHI", MAGIC, 0, TYPE_ACK, 0, id, 0, flags)
         data = set_crc(data)
@@ -92,7 +91,7 @@ class TrackingServer(DatagramServer):
         # import the time stamp from the packet if it's within a
         # certain range
         time_of_day_ms = data[1] % (24 * 3600 * 1000)
-        time_of_day_s = time_of_day_ms / 1000
+        time_of_day_s = time_of_day_ms // 1000
         time_of_day = ms_to_time(data[1])
 
         now = datetime.utcnow()
@@ -140,7 +139,7 @@ class TrackingServer(DatagramServer):
         _print_log(
             "{} FIX {} {} {}".format(
                 host,
-                pilot.name.encode("utf8", "ignore"),
+                unicode_to_str(pilot.name),
                 fix.time and fix.time.time(),
                 fix.location,
             )
@@ -218,7 +217,7 @@ class TrackingServer(DatagramServer):
             .limit(32)
         )
 
-        response = ""
+        response = b""
         count = 0
         for fix in query:
             location = fix.location
@@ -230,7 +229,7 @@ class TrackingServer(DatagramServer):
                 t.hour * 3600000
                 + t.minute * 60000
                 + t.second * 1000
-                + t.microsecond / 1000
+                + t.microsecond // 1000
             )
             response += struct.pack(
                 "!IIiihHI",
@@ -251,7 +250,7 @@ class TrackingServer(DatagramServer):
 
         _print_log(
             "%s TRAFFIC_REQUEST %s -> %d locations"
-            % (host, pilot.name.encode("utf8", "ignore"), count)
+            % (host, unicode_to_str(pilot.name), count)
         )
 
     def username_request_received(self, host, port, key, payload):
@@ -291,7 +290,7 @@ class TrackingServer(DatagramServer):
 
             _print_log(
                 "%s USER_NAME_REQUEST %s -> NOT_FOUND"
-                % (host, pilot.name.encode("utf8", "ignore"))
+                % (host, unicode_to_str(pilot.name))
             )
 
             return
@@ -323,8 +322,8 @@ class TrackingServer(DatagramServer):
             "%s USER_NAME_REQUEST %s -> %s"
             % (
                 host,
-                pilot.name.encode("utf8", "ignore"),
-                user.name.encode("utf8", "ignore"),
+                unicode_to_str(pilot.name),
+                unicode_to_str(user.name),
             )
         )
 
