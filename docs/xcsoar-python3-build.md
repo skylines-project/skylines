@@ -44,7 +44,7 @@ recipe Dockerfile, or the CI workflow change.
   `2018-04-14-fla-6ng-01.igc`, because it needs a flight with a release.
 
 The Python packages pinned in the `test` stage only serve these tests.
-The real Python 3 dependencies are chosen in #2714.
+The real Python 3 dependencies are listed in `requirements-python3.txt`.
 
 The flight upload API tests in `tests/api/views/flights/` are left to #2714.
 They start the full API app, so they need a PostGIS database and replacements
