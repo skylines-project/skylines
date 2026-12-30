@@ -2,6 +2,7 @@
 from __future__ import absolute_import
 
 import os
+import zipfile
 from datetime import date, datetime, timedelta
 
 import xcsoar
@@ -37,6 +38,14 @@ def analyse(path, date_utc):
     return flight
 
 
+def get_triangle(flight):
+    return next(
+        trace
+        for trace in flight.traces
+        if trace.contest_type == "olc_plus" and trace.trace_type == "triangle"
+    )
+
+
 def test_analyse_short_flight():
     flight = analyse(igcs.simple_path, date(2011, 6, 18))
 
@@ -45,6 +54,22 @@ def test_analyse_short_flight():
     assert flight.olc_classic_distance == approx(7872, abs=5)
     assert flight.olc_triangle_distance == approx(4003, abs=5)
     assert flight.olc_plus_score == approx(9.07, abs=0.01)
+
+    triangle = get_triangle(flight)
+    assert triangle.duration == timedelta(seconds=142)
+    assert triangle.times == sorted(triangle.times)
+
+
+def test_analyse_triangle_closing_pair_regression(tmpdir):
+    with zipfile.ZipFile(igcs.zip_path) as archive:
+        archive.extract("792xaaa1.igc", str(tmpdir))
+
+    flight = analyse(str(tmpdir.join("792xaaa1.igc")), date(2017, 9, 2))
+
+    assert flight.olc_triangle_distance == approx(3685, abs=5)
+    triangle = get_triangle(flight)
+    assert triangle.duration == timedelta(seconds=269)
+    assert triangle.times == sorted(triangle.times)
 
 
 def test_analyse_flight_with_release():

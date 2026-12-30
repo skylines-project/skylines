@@ -29,9 +29,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /build
 
 # Clone XCSoar at pinned commit
+# shortcut: XCSoar #3697 (6b518031) drops tp3; remove when the pin contains the fix
 RUN git init xcsoar && cd xcsoar && \
     git fetch --depth=1 https://github.com/XCSoar/XCSoar.git ${XCSOAR_COMMIT} && \
-    git checkout FETCH_HEAD
+    git checkout FETCH_HEAD && \
+    sed -i \
+        -e 's/FindRange({triangle.tp1, triangle.tp2})/FindRange({triangle.tp1, triangle.tp3})/' \
+        src/Engine/Contest/Solvers/TriangleContest.cpp && \
+    grep -qF 'FindRange({triangle.tp1, triangle.tp3})' \
+        src/Engine/Contest/Solvers/TriangleContest.cpp
 
 # Build optimized Python module
 WORKDIR /build/xcsoar

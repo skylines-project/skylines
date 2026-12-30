@@ -1,3 +1,4 @@
+import sys
 from datetime import datetime
 
 from pytest_voluptuous import S
@@ -89,7 +90,12 @@ def test_basic_flight_json(db_session, client):
                 u"model": None,
                 u"registration": u"LY-KDR",
             },
-            u"barogram_h": u"cH??D?EKOk@o@U}@k@OGUIEg@c@S[KIKKKI[]_@a@WSGYQk@",
+            # XCSoar 0.7.0 and upstream differ by 1 m at one point
+            u"barogram_h": (
+                u"cH??D?EKOk@o@U}@k@OGUIEg@c@S[KIKKKI[]_@a@WSGYQk@"
+                if sys.version_info[0] == 2
+                else u"cH??D?EKOk@m@W}@k@OGUIEg@c@S[KIKKKI[]_@a@WSGYQk@"
+            ),
             u"barogram_t": u"ik_A{B{@gASISSg@]S]]IIIIMIIISIIISIIIIIIIIIIII",
             u"contests": Unordered(
                 [

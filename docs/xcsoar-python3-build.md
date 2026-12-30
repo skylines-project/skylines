@@ -34,12 +34,13 @@ The `test` stage runs two suites on Python 3.12. The `XCSoar Python 3` CI job
 builds that stage when the wrapper, its tests, the IGC fixtures they use, the
 recipe Dockerfile, or the CI workflow change.
 
-- `tests/lib/xcsoar/` (23 tests) runs the unmodified wrapper and models,
+- `tests/lib/xcsoar/` (25 tests) runs the unmodified wrapper and models,
   without a database. The same tests run against `xcsoar==0.7.0` on Python 2.7.
-  `real_flight_test.py` analyses the recorded flights `tests/data/simple.igc`
-  and `tests/data/2018-04-14-fla-6ng-01.igc` and repeats the `xcsoar` calls
-  made by the API views and `model/airspace.py`. The other tests also use
-  `empty.igc` and `single_fix.igc`.
+  `real_flight_test.py` analyses the recorded flights `tests/data/simple.igc`,
+  `tests/data/2018-04-14-fla-6ng-01.igc`, and `792xaaa1.igc` extracted from
+  `tests/data/igcs.zip`, and repeats the `xcsoar` calls made by the API views
+  and `model/airspace.py`. The other tests also use `empty.igc` and
+  `single_fix.igc`.
 - Upstream's `python/test/test_xcsoar.py` runs on
   `2018-04-14-fla-6ng-01.igc`, because it needs a flight with a release.
 
@@ -67,13 +68,35 @@ call sites now cast with `int()` so behaviour matches Python 2 truncation:
 
 `Flight()` and `encode()` also take and return `str` only, never `bytes`.
 
-Flight times and OLC classic distances matched on the three recorded fixtures
-(including `792xaaa1.igc` in `tests/data/igcs.zip`). Some other results differ:
+## Triangle Solver Correction
 
-- `simple.igc`: no DMSt result and a shorter OLC triangle duration.
-- `792xaaa1.igc`: a different OLC triangle (4395 m instead of 3685 m).
-- `Flight.encode()["altitude"]` differs by about a metre at a few points, so
-  the expected barogram in `tests/api/views/flights/read_test.py` will change.
+Upstream commit `6b518031` changed the closing-pair lookup from turnpoints
+`tp1..tp3` to `tp1..tp2`. On the pinned commit this can put the finish before
+the third turnpoint: `simple.igc` produced a 132 s trace instead of 142 s, and
+`792xaaa1.igc` produced 4395 m instead of 3685 m. The builder changes the
+second lookup bound back to `triangle.tp3` until the pinned XCSoar commit
+contains the fix for [upstream #3697](https://github.com/XCSoar/XCSoar/issues/3697).
+Updating the pin to a fixed commit and removing this workaround must be reviewed
+together.
+
+With that one-line correction, the encoded OLC classic and triangle API traces
+match `xcsoar 0.7.0` exactly on `simple.igc`, `2018-04-14-fla-6ng-01.igc`, and
+`792xaaa1.igc` from `tests/data/igcs.zip`. The short-flight and `792xaaa1.igc`
+tests assert the corrected distances, durations, and chronological triangle
+trace times; both fail without the correction.
+
+## Remaining Differences from xcsoar 0.7.0
+
+Analysis periods, reduced locations, and barogram times matched on those three
+fixtures. Some other results differ:
+
+- `simple.igc`: no DMSt result because of the official 50-point minimum.
+- `Flight.encode()["altitude"]` differs by 1 m at a few points because the old
+  fixed-point and new double QNH conversions cross integer boundaries
+  differently. On `simple.igc`, only one of 38 altitudes changes (206 m to
+  205 m); the Python 2 and Python 3 expectations in
+  `tests/api/views/flights/read_test.py` account for that difference until the
+  runtime switch.
 
 ## #2638 Guard
 
