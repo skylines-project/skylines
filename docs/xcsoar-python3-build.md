@@ -1,7 +1,7 @@
 # XCSoar Python 3 Module Build
 
-Standalone recipe for the upstream XCSoar Python extension. Part of #2712;
-intended for #2715 to integrate into the main Dockerfile.
+The upstream XCSoar Python extension is built in the main `Dockerfile`.
+Part of #2712 and integrated with the Python 3.12 runtime in #2715.
 
 ## Pinned Commit
 
@@ -17,7 +17,9 @@ December 2026 Python 3 fixes.
 ## Build
 
 ```bash
-docker build -f docker/xcsoar-python3-builder.Dockerfile --target test .
+docker build --target xcsoar-test -t skylines:xcsoar-test .
+docker build --target xcsoar-output -o /tmp/xcsoar-out .
+docker build --target backend -t skylines:py312 .
 ```
 
 Build deps: `g++ binutils-gold pkg-config bzip2 quilt zlib1g-dev libfmt-dev
@@ -30,26 +32,27 @@ Output: `output/UNIX_PYTHON/opt/bin/xcsoar.so` (~1MB stripped)
 
 ## Tests
 
-The `test` stage runs two suites on Python 3.12. The `XCSoar Python 3` CI job
-builds that stage when the wrapper, its tests, the IGC fixtures they use, the
-recipe Dockerfile, or the CI workflow change.
+The `xcsoar-test` stage runs two suites on Python 3.12 with the default and
+development packages exported from `Pipfile.lock`:
 
 - `tests/lib/xcsoar/` (25 tests) runs the unmodified wrapper and models,
-  without a database. The same tests run against `xcsoar==0.7.0` on Python 2.7.
-  `real_flight_test.py` analyses the recorded flights `tests/data/simple.igc`,
-  `tests/data/2018-04-14-fla-6ng-01.igc`, and `792xaaa1.igc` extracted from
-  `tests/data/igcs.zip`, and repeats the `xcsoar` calls made by the API views
-  and `model/airspace.py`. The other tests also use `empty.igc` and
-  `single_fix.igc`.
+  without a database. Before the runtime switch, the same tests ran against
+  `xcsoar==0.7.0` on Python 2.7. `real_flight_test.py` analyses the recorded
+  flights `tests/data/simple.igc`, `tests/data/2018-04-14-fla-6ng-01.igc`, and
+  `792xaaa1.igc` extracted from `tests/data/igcs.zip`, and repeats the
+  `xcsoar` calls made by the API views and `model/airspace.py`. The other tests
+  also use `empty.igc` and `single_fix.igc`.
 - Upstream's `python/test/test_xcsoar.py` runs on
   `2018-04-14-fla-6ng-01.igc`, because it needs a flight with a release.
 
-The Python packages pinned in the `test` stage only serve these tests.
-The real Python 3 dependencies are listed in `requirements-python3.txt`.
-
-The flight upload API tests in `tests/api/views/flights/` are left to #2714.
-They start the full API app, so they need a PostGIS database and replacements
-for dependencies such as Celery 3, which does not install on Python 3.12.
+The `backend-test` target adds the locked development dependencies and the
+full API suite. It needs PostGIS and Redis. CI runs the entire suite once and
+writes JUnit XML. `.github/scripts/check_known_failures.py` allows only the
+nine listed tests in `tests/commands/import_/test_airspace.py`, and only when
+their failure is exactly `ModuleNotFoundError: No module named 'osgeo'`; any
+other failure, error, or inconsistent pytest result fails the required
+`Backend` job. The test container unsets `SKYLINES_CONFIG` so the testing
+config inherits `DEBUG=True` from `config/default.py`.
 
 ## Differences from xcsoar 0.7.0
 
@@ -94,9 +97,8 @@ fixtures. Some other results differ:
 - `Flight.encode()["altitude"]` differs by 1 m at a few points because the old
   fixed-point and new double QNH conversions cross integer boundaries
   differently. On `simple.igc`, only one of 38 altitudes changes (206 m to
-  205 m); the Python 2 and Python 3 expectations in
-  `tests/api/views/flights/read_test.py` account for that difference until the
-  runtime switch.
+  205 m); the Python 3 expectation in `tests/api/views/flights/read_test.py`
+  records that measured value.
 
 ## #2638 Guard
 

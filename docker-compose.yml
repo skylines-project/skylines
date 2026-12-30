@@ -13,7 +13,9 @@ x-app-env: &app-env
   PGPASSWORD: postgres
 
 x-app: &app
-  build: .
+  build:
+    context: .
+    target: ${SKYLINES_BUILD_TARGET:-backend}
   environment:
     <<: *app-env
     C_FORCE_ROOT: "1"

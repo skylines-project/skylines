@@ -305,3 +305,7 @@ Changes to `db` or `redis` configuration are not rolled out by the script and
 need a planned restart in a maintenance window. See
 [DEPLOY.docker.md](DEPLOY.docker.md#using-the-deploy-script-recommended) for
 full usage.
+
+For the v0.4.0 Celery 3 to Celery 5 switch, complete the
+[queue drain runbook](DEPLOY.docker.md#celery-3-to-celery-5-cutover-v040)
+**before** running the script. Otherwise old pickle jobs can be discarded.

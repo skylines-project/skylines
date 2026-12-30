@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Only the current owner and site admins can edit club details; ordinary members can no longer edit them, and a club without a current owner needs a site admin to assign one
+- The backend runs on Python 3.12 with Celery 5; drain the Celery 3 queue before upgrading as described in the deployment runbook
+- Legacy OpenAir/SUA airspace refreshes raise `ImportError` on Python 3.12 until [#2802](https://github.com/skylines-project/skylines/issues/2802) is implemented; failed imports preserve existing rows
 
 ## [0.3.2] - 2026-12-28
 

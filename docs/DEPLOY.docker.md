@@ -357,7 +357,11 @@ docker compose -f docker-compose.prod.yml run --rm \
 
 ### Airspace
 
-Required for airspace warnings and map display:
+Required for airspace warnings and map display. On Python 3.12, these legacy
+OpenAir/SUA commands raise `ImportError` until
+[#2802](https://github.com/skylines-project/skylines/issues/2802) is implemented.
+See [the cutover limitation](#legacy-airspace-imports-after-the-python-312-cutover-v040);
+existing rows are preserved on failure.
 
 ```bash
 # Option 1: Use the bundled airspace list
@@ -593,6 +597,61 @@ nc -u your-server-ip 5597
 Check firewall rules allow UDP traffic.
 
 ## Upgrading
+
+### Legacy airspace imports after the Python 3.12 cutover (v0.4.0)
+
+The Python 3.12 image does not provide the removed GDAL OpenAir/SUA drivers.
+OpenAir and SUA airspace refreshes therefore raise `ImportError` until #2802
+is addressed; #2802 remains paused. The importer parses before deleting
+existing rows, so an `osgeo` import failure leaves the existing airspaces
+intact. Do not treat a failed legacy refresh as a successful update.
+
+### Celery 3 to Celery 5 cutover (v0.4.0)
+
+Celery 3 queues tasks as pickle, while Celery 5 accepts JSON only by default.
+Do not run the deploy script or a manual `up -d` while old jobs may remain.
+Celery 5 may log part of a rejected pickle's contents, including a pilot's
+WeGlide user ID and birthday. Keep rejected-task logs out of tickets and chat.
+
+1. Stop the API and pause any manual commands that enqueue tasks. Keep the old
+   worker running so it can finish the queue:
+
+   ```bash
+   cd /opt/skylines
+   docker compose -f docker-compose.prod.yml stop api
+   ```
+
+2. Repeat these checks until **all three counts are zero**:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml exec -T redis redis-cli LLEN celery
+   docker compose -f docker-compose.prod.yml exec -T redis redis-cli HLEN unacked
+   docker compose -f docker-compose.prod.yml exec -T redis redis-cli ZCARD unacked_index
+   ```
+
+   `LLEN` covers queued jobs; `HLEN` and `ZCARD` cover deliveries still being
+   processed. If any count is non-zero, keep waiting with the old worker
+   running. Do not delete Redis keys or restart Redis—the queue is in memory.
+
+3. Once all counts are zero, stop the old worker and deploy the new digest:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml stop worker
+   ./scripts/deploy.sh sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+   ```
+
+4. Confirm that the new worker answers through the configured Redis broker,
+   not Celery's default AMQP broker:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml exec -T worker python - <<'PY'
+   from skylines import create_celery_app
+   create_celery_app()
+   from skylines.worker.celery import celery
+   assert celery.control.inspect().ping(), "No Celery worker responded"
+   print("Celery worker OK:", celery.conf.broker_url)
+   PY
+   ```
 
 ### Using the deploy script (recommended)
 

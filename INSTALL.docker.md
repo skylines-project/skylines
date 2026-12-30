@@ -82,7 +82,10 @@ docker compose run --rm \
   api python manage.py import welt2000 --commit /data/WELT2000.TXT
 ```
 
-Airspaces (used by MapServer / MapProxy) can be imported similarly:
+Airspaces (used by MapServer / MapProxy) can be imported similarly. On
+Python 3.12, these legacy OpenAir/SUA commands raise `ImportError` until
+[#2802](https://github.com/skylines-project/skylines/issues/2802) is implemented;
+see [the deployment limitation](docs/DEPLOY.docker.md#legacy-airspace-imports-after-the-python-312-cutover-v040).
 
 ```bash
 docker compose run --rm api python manage.py import airspace \
@@ -94,16 +97,24 @@ Production deployment steps, including fuller GIS import examples, are in
 
 ## Running tests
 
-If you want to run the testsuite, launch:
+Build the test image once, then launch the testsuite:
 
 ```bash
-docker compose run api pipenv run pytest -vv
+SKYLINES_BUILD_TARGET=backend-test docker compose build api
+SKYLINES_BUILD_TARGET=backend-test \
+  docker compose run --rm --entrypoint sh api \
+  -c 'unset SKYLINES_CONFIG; exec python -m pytest -vv'
 ```
+
+Unsetting `SKYLINES_CONFIG` lets `config/testing.py` inherit `DEBUG=True` from
+the default config instead of the production Docker config.
 
 You can restrict the unit tests to run by passing a file or a folder:
 
 ```bash
-docker compose run api pipenv run pytest -vv tests/api/views/clubs/
+SKYLINES_BUILD_TARGET=backend-test \
+  docker compose run --rm --entrypoint sh api \
+  -c 'unset SKYLINES_CONFIG; exec python -m pytest -vv tests/api/views/clubs/'
 ```
 
 See the [pytest documentation](https://docs.pytest.org/en/stable/contents.html)
