@@ -50,6 +50,8 @@ delete-account-modal:
 delete-flight: Flug löschen
 delete-flight-confirmation-text: Bist du sicher dass du den Flug löschen möchtest?
 developers: Entwickler
+disband-club: Verein auflösen
+disband-club-confirmation-text: Möchtest du diesen Verein wirklich auflösen? Piloten und Flüge bleiben erhalten.
 distance: Distanz
 distance-abbr: Dist.
 distance-flights: Streckenflüge
@@ -136,6 +138,8 @@ older: Älter
 open-data: Open Data
 open-source: Open Source
 other-pilots: Andere Piloten
+owner: Verantwortlicher
+owner-must-transfer: Übergib den Verein zuerst an ein anderes Mitglied oder löse ihn auf.
 overview: Übersicht
 page-not-found:
   title: Seite nicht gefunden
@@ -165,6 +169,8 @@ recovery-mail-sent: Schau in dein Postfach! Wir haben dir eine email geschickt u
 register: Registrieren
 registering: Registriere...
 register-club: Verein registrieren
+remove-member: Entfernen
+remove-member-confirmation-text: Möchtest du dieses Mitglied aus dem Verein entfernen? Das Konto und die Flüge bleiben erhalten.
 registration: Kennzeichen
 scoring-start-time: Startzeit Wertungsflug
 scoring-end-time: Endzeit Wertungsflug

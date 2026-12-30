@@ -5,7 +5,7 @@
   <div class="panel-body">
     <form {{action "submit" on="submit"}}>
       {{#if error}}
-        <BsAlert @type="danger" @dismissible={{false}}>
+        <BsAlert @type="danger" @dismissible={{false}} data-test-register-club-error>
           {{#if messageKey}}{{t messageKey error=error}}{{else}}{{error}}{{/if}}
         </BsAlert>
       {{else if messageKey}}
@@ -18,9 +18,10 @@
         @label={{t "name"}}
         @autocomplete="organization"
         @disabled={{saveTask.isRunning}}
-        @didValidate={{didValidate}} />
+        @didValidate={{didValidate}}
+        @testSelector="register-club-name" />
 
-      <button class="btn btn-primary btn-block" type="submit" disabled={{or saveTask.isRunning (not validations.isValid)}}>
+      <button class="btn btn-primary btn-block" type="submit" disabled={{or saveTask.isRunning (not validations.isValid)}} data-test-register-club-submit>
         {{t (if saveTask.isRunning "creating" "create")}}
       </button>
     </form>

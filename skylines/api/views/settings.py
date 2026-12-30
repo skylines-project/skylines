@@ -38,6 +38,13 @@ def update():
     except ValidationError as e:
         return jsonify(error="validation-failed", fields=e.messages), 422
 
+    if (
+        "club_id" in data
+        and data["club_id"] != current_user.club_id
+        and current_user.owns_current_club
+    ):
+        return jsonify(error="owner-must-transfer"), 422
+
     if "email_address" in data:
         email = data.get("email_address")
 

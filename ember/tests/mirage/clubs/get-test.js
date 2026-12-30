@@ -23,6 +23,7 @@ module('Mirage | Clubs', function (hooks) {
         owner: null,
         timeCreated: '2020-05-24T21:41:03Z',
         website: 'https://acac.aero/',
+        isWritable: false,
       });
     });
 
@@ -43,6 +44,7 @@ module('Mirage | Clubs', function (hooks) {
         },
         timeCreated: '2020-05-24T21:41:03Z',
         website: 'https://acac.aero/',
+        isWritable: false,
       });
     });
 

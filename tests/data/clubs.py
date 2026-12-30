@@ -17,11 +17,11 @@ def sfn(**kwargs):
     ).apply_kwargs(kwargs)
 
 
-def commit_owner_member(db_session, club, owner, *extra):
-    """Persist a club whose owner is also a member.
+def commit_owner_member(db_session, club, owner, *members):
+    """Persist a club whose owner and extra users are current members.
 
     Club.owner_id and User.club_id form a cycle, so the owner must exist
-    first, then the club with owner_id set, then the membership.
+    first, then the club with owner_id set, then the memberships.
     """
     if owner.id is None:
         db_session.add(owner)
@@ -29,10 +29,11 @@ def commit_owner_member(db_session, club, owner, *extra):
 
     club.owner_id = owner.id
     db_session.add(club)
-    if extra:
-        db_session.add_all(extra)
+    if members:
+        db_session.add_all(members)
     db_session.flush()
 
-    owner.club_id = club.id
+    for member in (owner,) + members:
+        member.club_id = club.id
     db_session.commit()
     return club

@@ -56,6 +56,9 @@ def create_club():
     if Club.exists(name=data.get("name")):
         return jsonify(error="duplicate-club-name"), 422
 
+    if current_user.owns_current_club:
+        return jsonify(error="owner-must-transfer"), 422
+
     # create the new club
     club = Club(**data)
     club.owner_id = current_user.id
@@ -93,6 +96,11 @@ def update(club_id):
     except ValidationError as e:
         return jsonify(error="validation-failed", fields=e.messages), 422
 
+    if "owner_id" in data:
+        owner = User.get(data.get("owner_id"))
+        if owner is None or owner.club_id != club.id:
+            return jsonify(error="owner-must-be-member"), 422
+
     if "name" in data:
         name = data.get("name")
 
@@ -104,6 +112,52 @@ def update(club_id):
     if "website" in data:
         club.website = data.get("website")
 
+    if "owner_id" in data:
+        club.owner_id = owner.id
+
+    db.session.commit()
+
+    return jsonify()
+
+
+@clubs_blueprint.route(
+    "/clubs/<club_id>/members/<user_id>", methods=["DELETE"], strict_slashes=False
+)
+@oauth.required()
+def remove_member(club_id, user_id):
+    current_user = User.get(request.user_id)
+    if not current_user:
+        return jsonify(error="invalid-token"), 401
+
+    club = get_requested_record(Club, club_id)
+    if not club.is_writable(current_user):
+        return jsonify(error="forbidden"), 403
+
+    user = get_requested_record(User, user_id)
+    if user.club_id != club.id:
+        return jsonify(), 404
+
+    if club.owner_id == user.id:
+        return jsonify(error="owner-must-transfer"), 422
+
+    user.club_id = None
+    db.session.commit()
+
+    return jsonify()
+
+
+@clubs_blueprint.route("/clubs/<club_id>", methods=["DELETE"], strict_slashes=False)
+@oauth.required()
+def delete_club(club_id):
+    current_user = User.get(request.user_id)
+    if not current_user:
+        return jsonify(error="invalid-token"), 401
+
+    club = get_requested_record(Club, club_id)
+    if not club.is_writable(current_user):
+        return jsonify(error="forbidden"), 403
+
+    db.session.delete(club)
     db.session.commit()
 
     return jsonify()

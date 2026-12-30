@@ -32,8 +32,12 @@ export default Component.extend(Validations, {
   tagName: '',
 
   ajax: service(),
+  account: service(),
 
   error: null,
+  members: null,
+  owner: null,
+  showDisbandModal: false,
 
   name: oneWay('club.name'),
   website: oneWay('club.website'),
@@ -41,6 +45,19 @@ export default Component.extend(Validations, {
   init() {
     this._super(...arguments);
     this.set('router', getOwner(this).lookup('router:main'));
+    this.resetOwner();
+  },
+
+  didReceiveAttrs() {
+    this._super(...arguments);
+    this.resetOwner();
+  },
+
+  resetOwner() {
+    let ownerId = this.get('club.owner.id');
+    let members = this.get('members') || [];
+    let owner = members.find(member => String(member.id) === String(ownerId));
+    this.set('owner', owner || null);
   },
 
   actions: {
@@ -55,14 +72,37 @@ export default Component.extend(Validations, {
   saveTask: task(function* () {
     let id = this.get('club.id');
     let json = this.getProperties('name', 'website');
+    let owner = this.get('owner');
+    if (owner) {
+      json.ownerId = owner.id;
+    }
 
     try {
       yield this.ajax.request(`/api/clubs/${id}`, { method: 'POST', json });
-      this.set('club.name', json.name);
-      this.set('club.website', json.website);
+      let club = yield this.ajax.request(`/api/clubs/${id}`);
+      this.set('club.name', club.name);
+      this.set('club.website', club.website);
+      this.set('club.owner', club.owner);
+      this.set('club.isWritable', club.isWritable);
       this.router.transitionTo('club', id);
     } catch (error) {
       this.set('error', error);
+    }
+  }).drop(),
+
+  disbandTask: task(function* () {
+    let id = this.get('club.id');
+    let accountClubId = this.get('account.club.id');
+
+    try {
+      yield this.ajax.request(`/api/clubs/${id}`, { method: 'DELETE' });
+      this.set('showDisbandModal', false);
+      if (String(accountClubId) === String(id)) {
+        yield this.account.loadSettings();
+      }
+      this.router.transitionTo('clubs');
+    } catch (error) {
+      this.setProperties({ error, showDisbandModal: false });
     }
   }).drop(),
 });

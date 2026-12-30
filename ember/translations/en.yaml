@@ -50,6 +50,8 @@ delete-account-modal:
 delete-flight: Delete Flight
 delete-flight-confirmation-text: Are you sure you want to delete this flight?
 developers: Developers
+disband-club: Disband club
+disband-club-confirmation-text: Are you sure you want to disband this club? Pilots and flights are kept.
 distance: Distance
 distance-abbr: Dist.
 distance-flights: Distance Flights
@@ -156,6 +158,8 @@ older: Older
 open-data: Open Data
 open-source: Open Source
 other-pilots: Other pilots
+owner: Owner
+owner-must-transfer: Hand over or disband the club first.
 overview: Overview
 page-not-found:
   title: Page not found
@@ -187,6 +191,8 @@ recovery-mail-sent: Check your email! We have sent you a link to recover your pa
 register: Register
 registering: Registering...
 register-club: Register Club
+remove-member: Remove
+remove-member-confirmation-text: Remove this member from the club? The account and flights are kept.
 registration: Registration
 score: Score
 scoring-start-time: Scoring start time

@@ -43,7 +43,8 @@ export default class ChooseClub extends Component {
 
       this.account.set('club', club.id === null ? {} : club);
     } catch (error) {
-      this.setProperties({ messageKey: null, error });
+      let messageKey = error.payload && error.payload.error === 'owner-must-transfer' ? 'owner-must-transfer' : null;
+      this.setProperties({ messageKey, error });
     }
   }).drop())
   saveTask;

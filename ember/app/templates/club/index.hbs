@@ -34,7 +34,7 @@
 
           <p>
             {{#if club.isWritable}}
-              <LinkTo @route="club.edit" @model={{club.id}} class="btn btn-default">{{t "edit"}}</LinkTo>
+              <LinkTo @route="club.edit" @model={{club.id}} class="btn btn-default" data-test-edit-club>{{t "edit"}}</LinkTo>
             {{/if}}
 
             <LinkTo @route="flights.club" @model={{club.id}} class="btn btn-default">{{svg-jar "plane" class="fa-svg"}} {{t "flights"}}</LinkTo>

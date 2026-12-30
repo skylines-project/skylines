@@ -3,6 +3,23 @@ import { Response } from 'ember-cli-mirage';
 import { getSession } from '../utils/session';
 
 export function register(server) {
+  server.get('/api/users', function (schema, request) {
+    let users = schema.users.all().models;
+    if (request.queryParams.club) {
+      users = users.filter(user => user.club && String(user.club.id) === String(request.queryParams.club));
+    }
+
+    return {
+      users: users.map(user => {
+        let json = { id: Number(user.id), name: user.name };
+        if (!request.queryParams.club) {
+          json.club = user.club ? { id: Number(user.club.id), name: user.club.name } : null;
+        }
+        return json;
+      }),
+    };
+  });
+
   server.get('/api/users/:id');
 
   server.post('/api/users/check-email', function (schema, request) {

@@ -8,17 +8,58 @@
       @value={{name}}
       @validation={{validations.attrs.name}}
       @label={{t "name"}} @disabled={{saveTask.isRunning}}
-      @didValidate={{didValidate}} />
+      @didValidate={{didValidate}}
+      @testSelector="club-name" />
 
     <ValidatedInput
       @value={{website}}
       @validation={{validations.attrs.website}}
       @label={{t "website"}} @disabled={{saveTask.isRunning}}
-      @didValidate={{didValidate}} />
+      @didValidate={{didValidate}}
+      @testSelector="club-website" />
 
-    <button class="btn btn-primary btn-block" type="submit" disabled={{or saveTask.isRunning (not validations.isValid)}}>
+    <div class="form-group" data-test-club-owner>
+      <label class="control-label">{{t "owner"}}</label>
+      <PowerSelect
+        @options={{members}}
+        @selected={{owner}}
+        @searchField="name"
+        @onChange={{action (mut owner)}}
+        @disabled={{saveTask.isRunning}}
+      as |member|>
+        {{member.name}}
+      </PowerSelect>
+    </div>
+
+    <button class="btn btn-primary btn-block" type="submit" disabled={{or saveTask.isRunning (not validations.isValid)}} data-test-save-club>
       {{t (if saveTask.isRunning "editing" "edit")}}
     </button>
   </form>
 
+  {{#if club.isWritable}}
+    <BsButton
+      @type="danger"
+      @block={{true}}
+      disabled={{or showDisbandModal disbandTask.isRunning}}
+      @onClick={{action (mut showDisbandModal) true}}
+      data-test-disband-club-button
+    >
+      {{t "disband-club"}}
+    </BsButton>
+
+    <BsModal @open={{showDisbandModal}} @onSubmit={{perform disbandTask}} @onHide={{action (mut showDisbandModal) false}} as |modal|>
+      <modal.header>
+        <h4 class="modal-title">{{t "disband-club"}}</h4>
+      </modal.header>
+
+      <modal.body>
+        <p>{{t "disband-club-confirmation-text"}}</p>
+      </modal.body>
+
+      <modal.footer>
+        <BsButton @onClick={{action modal.submit}} disabled={{disbandTask.isRunning}} @type="danger" data-test-disband-club-confirm>{{t "yes"}}</BsButton>
+        <BsButton @onClick={{action modal.close}} disabled={{disbandTask.isRunning}}>{{t "no"}}</BsButton>
+      </modal.footer>
+    </BsModal>
+  {{/if}}
 </div>
