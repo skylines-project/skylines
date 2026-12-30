@@ -138,7 +138,7 @@ def _encode_flight_path(fp, qnh):
 
     barogram_h = xcsoar.encode(
         [
-            pressure_alt_to_qnh_alt(fix.pressure_altitude, qnh)
+            int(pressure_alt_to_qnh_alt(fix.pressure_altitude, qnh))
             for fix in fp[::shortener]
         ],
         method="signed",

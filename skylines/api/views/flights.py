@@ -385,7 +385,7 @@ def _get_elevations(flight):
 
     # Encode lists
     elevations_t = xcsoar.encode([t for t, h in elevations], method="signed")
-    elevations_h = xcsoar.encode([h for t, h in elevations], method="signed")
+    elevations_h = xcsoar.encode([int(h) for t, h in elevations], method="signed")
 
     return elevations_t, elevations_h
 
