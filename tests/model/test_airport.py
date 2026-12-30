@@ -2,7 +2,10 @@
 
 from datetime import datetime, timedelta
 
-from mock import patch
+try:
+    from unittest.mock import patch
+except ImportError:
+    from mock import patch
 from geoalchemy2.shape import from_shape
 from shapely.geometry import Point
 

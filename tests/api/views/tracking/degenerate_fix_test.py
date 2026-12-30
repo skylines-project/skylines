@@ -4,7 +4,10 @@ API-level tests that verify empty and single-fix tracking tracks are handled
 gracefully without crashing the worker.
 """
 from datetime import datetime
-from mock import patch
+try:
+    from unittest.mock import patch
+except ImportError:
+    from mock import patch
 
 from tests.data import add_fixtures, users, live_fix
 

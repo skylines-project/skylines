@@ -5,7 +5,10 @@ from collections import namedtuple
 from datetime import datetime
 
 import xcsoar
-from mock import MagicMock, patch
+try:
+    from unittest.mock import MagicMock, patch
+except ImportError:
+    from mock import MagicMock, patch
 from sqlalchemy.sql.expression import true
 
 from skylines.lib.xcsoar_ import FlightPathFix

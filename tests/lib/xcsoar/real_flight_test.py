@@ -6,7 +6,10 @@ from datetime import date, datetime, timedelta
 
 import xcsoar
 from flask import Flask
-from mock import patch
+try:
+    from unittest.mock import patch
+except ImportError:
+    from mock import patch
 from pytest import approx
 
 from skylines.lib.xcsoar_ import analyse_flight, flight_path

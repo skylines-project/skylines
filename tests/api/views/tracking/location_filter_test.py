@@ -2,7 +2,10 @@
 
 from datetime import datetime, timedelta
 
-from mock import patch
+try:
+    from unittest.mock import patch
+except ImportError:
+    from mock import patch
 
 from skylines.model import TrackingFix
 from tests.data import add_fixtures, users

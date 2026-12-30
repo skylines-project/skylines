@@ -2,7 +2,10 @@
 from __future__ import absolute_import
 
 import pytest
-from mock import Mock, patch
+try:
+    from unittest.mock import Mock, patch
+except ImportError:
+    from mock import Mock, patch
 from immobilus import immobilus
 
 from skylines.database import db

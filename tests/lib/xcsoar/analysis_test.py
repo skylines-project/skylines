@@ -3,7 +3,10 @@ from __future__ import absolute_import
 
 from datetime import date, datetime
 
-from mock import Mock
+try:
+    from unittest.mock import Mock
+except ImportError:
+    from mock import Mock
 
 from skylines.lib.xcsoar_.analysis import read_time_of_day, save_phases
 from skylines.model.flight_phase import FlightPhase
