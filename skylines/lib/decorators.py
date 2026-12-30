@@ -10,7 +10,7 @@ def jsonp(func):
     def decorated_function(*args, **kwargs):
         callback = request.args.get("callback", False)
         if callback:
-            data = str(func(*args, **kwargs).data)
+            data = func(*args, **kwargs).get_data(as_text=True)
             content = str(callback) + "(" + data + ")"
             mimetype = "application/javascript"
             return current_app.response_class(content, mimetype=mimetype)
