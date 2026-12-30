@@ -95,6 +95,7 @@ class AirspaceCommand(object):
         if url and len(country) == 1 and filetype:
             self.import_airspace(url, country[0], filetype, debug)
         else:
+            failed = []
             with open(airspace_list, "r") as f:
 
                 for line in f:
@@ -117,7 +118,16 @@ class AirspaceCommand(object):
                     if country and country_code.lower() not in country:
                         continue
 
-                    self.import_airspace(url, country_code, file_type, debug)
+                    try:
+                        self.import_airspace(url, country_code, file_type, debug)
+                    except click.ClickException as e:
+                        click.echo("Error: {}".format(e.format_message()), err=True)
+                        failed.append(country_code)
+
+            if failed:
+                raise click.ClickException(
+                    "Airspace import failed for: {0}".format(", ".join(failed))
+                )
 
     def import_blacklist(self, blacklist_file):
         # import airspace blacklist to remove unwanted airspaces (e.g. borderlines)
@@ -150,22 +160,41 @@ class AirspaceCommand(object):
             country_code + "." + file_type,
         )
 
+        downloaded = False
         if url.startswith("http://") or url.startswith("https://"):
             print("\nDownloading " + url)
             filename = self.download_file(filename, url)
+            downloaded = True
         elif url.startswith("file://"):
             filename = url[7:]
 
-        # remove all airspace definitions for the current country
-        self.remove_country(country_code)
+        try:
+            if file_type == "sua":
+                airspaces = self.import_sua(filename, country_code, debug)
+            elif file_type == "openair":
+                airspaces = self.import_openair(filename, country_code, debug)
+            else:
+                airspaces = []
 
-        if file_type == "sua":
-            self.import_sua(filename, country_code, debug)
-        elif file_type == "openair":
-            self.import_openair(filename, country_code, debug)
+            if not airspaces:
+                raise click.ClickException(
+                    "No airspaces to import from {0} for country {1}".format(
+                        filename, country_code
+                    )
+                )
 
-        if filename.startswith(current_app.config["SKYLINES_TEMPORARY_DIR"]):
-            shutil.rmtree(os.path.dirname(filename))
+            self.remove_country(country_code)
+            db.session.add_all(airspaces)
+            db.session.commit()
+            print(
+                "added " + str(len(airspaces)) + " features for country " + country_code
+            )
+        except Exception:
+            db.session.rollback()
+            raise
+        finally:
+            if downloaded:
+                shutil.rmtree(os.path.dirname(filename), ignore_errors=True)
 
     def import_sua(self, filename, country_code, debug):
         from osgeo import ogr
@@ -190,13 +219,18 @@ class AirspaceCommand(object):
         if not airspace_file:
             if debug:
                 print("OGR doesn't think that's a airspace file...")
-            return
+            os.remove(temporary_file)
+            raise click.ClickException(
+                "Could not read airspace file {0} for country {1}".format(
+                    filename, country_code
+                )
+            )
 
         layer = airspace_file.GetLayerByIndex(0)
 
         feature = layer.GetFeature(0)
         i = 0
-        j = 0
+        airspaces = []
         while feature:
             feature = layer.GetFeature(i)
             i += 1
@@ -224,7 +258,7 @@ class AirspaceCommand(object):
                 print(name + " has neither class nor type")
                 continue
 
-            added = self.add_airspace(
+            airspace = self.add_airspace(
                 country_code,
                 airspace_class,
                 name,
@@ -233,20 +267,18 @@ class AirspaceCommand(object):
                 "POLYGON" + str(feature.geometry())[8:],
             )
 
-            if not added:
+            if not airspace:
                 continue
 
             if i % 100 == 0:
                 print("inserting geometry " + str(i))
 
-            j += 1
+            airspaces.append(airspace)
 
         airspace_file.Destroy()
-        db.session.commit()
-
         os.remove(temporary_file)
 
-        print("added " + str(j) + " features for country " + country_code)
+        return airspaces
 
     def import_openair(self, filename, country_code, debug):
         from osgeo import ogr
@@ -258,13 +290,17 @@ class AirspaceCommand(object):
         if not airspace_file:
             if debug:
                 print("OGR doesn't think that's a airspace file...")
-            return
+            raise click.ClickException(
+                "Could not read airspace file {0} for country {1}".format(
+                    filename, country_code
+                )
+            )
 
         layer = airspace_file.GetLayerByIndex(0)
 
         feature = layer.GetFeature(0)
         i = 0
-        j = 0
+        airspaces = []
         while feature:
             feature = layer.GetFeature(i)
             i += 1
@@ -289,7 +325,7 @@ class AirspaceCommand(object):
                 print(name + " has no class")
                 continue
 
-            added = self.add_airspace(
+            airspace = self.add_airspace(
                 country_code,
                 airspace_class,
                 name,
@@ -298,24 +334,22 @@ class AirspaceCommand(object):
                 "POLYGON" + str(feature.geometry())[8:],
             )
 
-            if not added:
+            if not airspace:
                 continue
 
             if i % 100 == 0:
                 print("inserting geometry " + str(i))
 
-            j += 1
+            airspaces.append(airspace)
 
         airspace_file.Destroy()
-        db.session.commit()
 
-        print("added " + str(j) + " features for country " + country_code)
+        return airspaces
 
     def remove_country(self, country_code):
         print("removing all entries for country_code " + country_code)
         query = db.session.query(Airspace).filter(Airspace.country_code == country_code)
         query.delete(synchronize_session=False)
-        db.session.commit()
 
     def download_file(self, path, url):
         # Create data folder if necessary
@@ -384,14 +418,14 @@ class AirspaceCommand(object):
                 + airspace_class
                 + ") is not a polygon (maybe not enough points?)"
             )
-            return False
+            return None
 
         # orient polygon clockwise
         geom = polygon.orient(geom, sign=-1)
 
         if not airspace_class:
             print(name + " has no airspace class")
-            return False
+            return None
 
         base = self.normalise_height(base, name)
         top = self.normalise_height(top, name)
@@ -400,7 +434,7 @@ class AirspaceCommand(object):
         match = flightlevel_re.match(base)
         if match and int(match.group(1)) >= 200:
             print(name + " has it's base above FL 200 and is therefore disregarded")
-            return False
+            return None
 
         airspace = Airspace()
         airspace.country_code = country_code
@@ -412,7 +446,7 @@ class AirspaceCommand(object):
         # Check geometry type, disregard everything except POLYGON
         if geom.geom_type != "Polygon":
             print(name + " is not a polygon (it's a " + geom.geom_type + ")")
-            return False
+            return None
 
         wkb = from_shape(geom, srid=4326)
 
@@ -427,7 +461,7 @@ class AirspaceCommand(object):
         if not valid_query:
             print("Error importing " + name)
             print("Could not validate geometry")
-            return False
+            return None
         else:
             wkb = valid_query[0]
 
@@ -435,7 +469,7 @@ class AirspaceCommand(object):
 
         if geom_type != "ST_Polygon":
             print(name + " got some errors makeing it valid...")
-            return False
+            return None
 
         tolerance = 0.0000001
 
@@ -450,9 +484,7 @@ class AirspaceCommand(object):
             else_=None,
         )
 
-        db.session.add(airspace)
-
-        return True
+        return airspace
 
     def normalise_height(self, height, name):
         height = height.lower().strip()
