@@ -102,9 +102,9 @@ The `v1.0.0` release is reserved for after privacy and security hardening milest
       Ensure the network exists (from `/opt/skylines-qa`):
 
       ```bash
-      docker compose -p skylines-qa -f repo/docker-compose.prod.yml \
+      docker compose -p skylines-qa --env-file .env -f repo/docker-compose.prod.yml \
         -f docker-compose.qa.yml config | grep '^name: skylines-qa$'
-      docker compose -p skylines-qa -f repo/docker-compose.prod.yml \
+      docker compose -p skylines-qa --env-file .env -f repo/docker-compose.prod.yml \
         -f docker-compose.qa.yml up --no-start
       ```
 
@@ -146,9 +146,10 @@ The `v1.0.0` release is reserved for after privacy and security hardening milest
 
    5. **Restore via `scripts/qa-reset.sh`.** That script is the single QA entry
       point: from `/opt/skylines-qa` it runs
-      `docker compose -p skylines-qa -f repo/docker-compose.prod.yml -f docker-compose.qa.yml`
+      `docker compose -p skylines-qa --env-file .env -f repo/docker-compose.prod.yml -f docker-compose.qa.yml`
       (the `-p` is required so Compose does not derive the project name from
-      `repo/`), deletes `pgdata` when `--wipe-db` is set, and restores
+      `repo/`; `--env-file .env` is required so Compose loads `/opt/skylines-qa/.env`
+      rather than `repo/.env`), deletes `pgdata` when `--wipe-db` is set, and restores
       `$DUMP_FILE` (required with `--wipe-db`; no default). Pass the slim dump
       and `--wipe-db`:
 
@@ -232,12 +233,12 @@ The `v1.0.0` release is reserved for after privacy and security hardening milest
       removes the standing QA/staging env. `scripts/qa-reset.sh --wipe-db`
       deletes `pgdata` and restores `$DUMP_FILE`; it is not a post-verdict wipe.
       Stop the stack the same way the script does
-      (`-p skylines-qa -f repo/docker-compose.prod.yml -f docker-compose.qa.yml`,
+      (`-p skylines-qa --env-file .env -f repo/docker-compose.prod.yml -f docker-compose.qa.yml`,
       no `-v`), then delete every prod-data copy:
 
       ```bash
       cd /opt/skylines-qa && \
-        docker compose -p skylines-qa -f repo/docker-compose.prod.yml \
+        docker compose -p skylines-qa --env-file .env -f repo/docker-compose.prod.yml \
           -f docker-compose.qa.yml down
       rm -rf /opt/skylines-qa/pgdata /opt/skylines-qa/slim
       rm -f /root/qa-noelev.dump
