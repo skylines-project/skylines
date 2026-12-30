@@ -1,13 +1,13 @@
 import struct
-from crc16 import crc16xmodem
+from binascii import crc_hqx
 
 
 def calc_crc(data):
     assert len(data) >= 16
 
-    crc = crc16xmodem(data[:4])
-    crc = crc16xmodem(b"\0\0", crc)
-    crc = crc16xmodem(data[6:], crc)
+    crc = crc_hqx(data[:4], 0)
+    crc = crc_hqx(b"\0\0", crc)
+    crc = crc_hqx(data[6:], crc)
     return crc
 
 
