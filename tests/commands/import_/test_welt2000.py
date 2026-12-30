@@ -74,16 +74,10 @@ def test_welt2000_imports_fields_updates_and_invalidates(db_session, app, tmpdir
 
     mueller = airports["MULLR"]
     # https://github.com/skylines-project/skylines/issues/2789
-    assert mueller.name == u"M\xfcLlerberg"
+    assert mueller.name == u"M\xfcllerberg"
     assert mueller.type == "airport"
     assert mueller.altitude == 500.0
     assert mueller.valid_until is None
-
-    # https://github.com/skylines-project/skylines/issues/2789 — leave MULLR out
-    # of the second import; updating/invalidating umlaut names raises
-    # UnicodeEncodeError from print() on ASCII locales.
-    db_session.delete(mueller)
-    db_session.commit()
 
     lines2 = airport_with_extras(
         "MEIER",
@@ -105,7 +99,7 @@ def test_welt2000_imports_fields_updates_and_invalidates(db_session, app, tmpdir
             Welt2000().run(commit=True, welt2000_path=path2)
 
     rows = Airport.query().order_by(Airport.short_name).all()
-    assert [a.short_name for a in rows] == ["MEIER", "OLDAP"]
+    assert [a.short_name for a in rows] == ["MEIER", "MULLR", "OLDAP"]
 
     meier = rows[0]
     assert meier.altitude == 200.0
@@ -114,11 +108,43 @@ def test_welt2000_imports_fields_updates_and_invalidates(db_session, app, tmpdir
     assert meier.frequency == 123.45
     assert meier.valid_until is None
 
-    old = rows[1]
+    mueller = rows[1]
+    assert mueller.name == u"M\xfcllerberg"
+    assert mueller.valid_until.year == 2020
+    assert mueller.valid_until.month == 6
+    assert mueller.valid_until.day == 16
+
+    old = rows[2]
     assert old.name == "Old Airport"
     assert old.valid_until.year == 2020
     assert old.valid_until.month == 6
     assert old.valid_until.day == 16
+
+
+def test_welt2000_updates_unicode_airport(db_session, app, tmpdir):
+    path1 = str(tmpdir.join("welt_update1.txt"))
+    path2 = str(tmpdir.join("welt_update2.txt"))
+    _write(
+        path1,
+        plain_airport("MULLR", u"M\xfcllerberg", "0500", "N483000", "E0090000", "DE"),
+    )
+    _write(
+        path2,
+        plain_airport(
+            "MULLR", u"M\xfcllerberg Nord", "0600", "N483000", "E0090000", "DE"
+        ),
+    )
+
+    with app.app_context():
+        with immobilus("2020-06-15 12:00:00"):
+            Welt2000().run(commit=True, welt2000_path=path1)
+        with immobilus("2020-06-16 12:00:00"):
+            Welt2000().run(commit=True, welt2000_path=path2)
+
+    airport = Airport.query().filter_by(short_name="MULLR").one()
+    assert airport.name == u"M\xfcllerberg Nord"
+    assert airport.altitude == 600.0
+    assert airport.valid_until is None
 
 
 def test_welt2000_without_commit_changes_nothing(db_session, app, tmpdir):
