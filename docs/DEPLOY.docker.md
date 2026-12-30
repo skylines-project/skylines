@@ -357,7 +357,28 @@ docker compose -f docker-compose.prod.yml run --rm \
 
 ### Airspace
 
-Required for airspace warnings and map display:
+Required for airspace warnings and map display. A failed import keeps the
+old airspaces and exits with an error.
+
+On a local setup with `docker-compose.yml` and `docker-compose.override.yml`,
+import one country directly from OpenAIP. The first run needs the image
+built (`docker compose up --build`). With the override, copy the frontend
+assets as in [INSTALL.docker.md](../INSTALL.docker.md) or the map page
+cannot load.
+
+```bash
+docker compose run --rm api python manage.py import airspace --country ch --url https://storage.openaip.net/openaip-system-exports/ch_asp_v2.txt --filetype openair
+```
+
+Count the stored rows per class:
+
+```bash
+docker compose exec db psql -U postgres -d skylines -c "SELECT airspace_class, COUNT(*) FROM airspace WHERE country_code = 'ch' GROUP BY airspace_class ORDER BY airspace_class;"
+```
+
+Airspace is drawn on the flight and live-tracking maps. The Airspace overlay
+is on by default. MapProxy caches tiles for 48 hours, so a tile fetched
+before the import can stay empty until that cache expires.
 
 ```bash
 # Option 1: Use the bundled airspace list
@@ -371,8 +392,7 @@ docker compose -f docker-compose.prod.yml run --rm \
 ```
 
 **Data sources:**
-- OpenAIP: <https://www.openaip.net/> (free registration required)
-- SoaringWeb: <http://soaringweb.org/Airspace/>
+- OpenAIP: <https://www.openaip.net/>
 
 ### Elevation Data (SRTM)
 
