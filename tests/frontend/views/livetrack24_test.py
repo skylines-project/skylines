@@ -56,6 +56,49 @@ def test_track_sessionless_fix_stores_values(client, pilot, method):
 
 
 @pytest.mark.parametrize("method", ["GET", "POST"])
+def test_track_sessionless_fix_without_position(client, pilot, method):
+    tm = 1577836790  # 2019-12-31 23:59:50 UTC
+    response = track(
+        client,
+        method,
+        leolive=1,
+        user=format(pilot.tracking_key, "X"),
+        tm=tm,
+        alt="100",
+    )
+
+    assert response.status_code == 200
+    assert response.get_data(as_text=True) == "OK"
+
+    fix = TrackingFix.query().one()
+    assert fix.pilot_id == pilot.id
+    assert fix.time == datetime(2019, 12, 31, 23, 59, 50)
+    assert fix.altitude == 100
+    assert fix.location_wkt is None
+    assert fix.elevation is None
+    assert TrackingSession.query().count() == 0
+
+
+@pytest.mark.parametrize("method", ["GET", "POST"])
+def test_track_session_fix_without_position(client, pilot, method):
+    key = pilot.tracking_key
+    sid = registered_session_id(key)
+    create = track(client, method, leolive=2, user=format(key, "X"), sid=sid)
+    assert create.status_code == 200
+
+    response = track(client, method, leolive=4, sid=sid, tm=1577836800, alt="850")
+    assert response.status_code == 200
+    assert response.get_data(as_text=True) == "OK"
+
+    fix = TrackingFix.query().one()
+    assert fix.pilot_id == pilot.id
+    assert fix.time == datetime(2020, 1, 1, 0, 0, 0)
+    assert fix.altitude == 850
+    assert fix.location_wkt is None
+    assert fix.elevation is None
+
+
+@pytest.mark.parametrize("method", ["GET", "POST"])
 def test_track_full_session_sequence(client, pilot, method):
     key = pilot.tracking_key
     sid = registered_session_id(key)
