@@ -1,5 +1,8 @@
+# -*- coding: utf-8 -*-
+
 from skylines.model import User, Club, Airport
 from skylines.model.search import combined_search_query, escape_tokens, text_to_tokens
+from tests.data import add_fixtures, airports, clubs, users
 
 MODELS = [User, Club, Airport]
 
@@ -49,3 +52,31 @@ def test_search(test_user, test_admin):
     assert search(u"exa*er").count() == 2
     assert search(u"exp*er").count() == 0
     assert search(u"xyz").count() == 0
+
+
+def test_type_and_id_filters(db_session):
+    # Explicit ids so ids: filters cannot collide across user/club/airport sequences
+    john = users.john(id=101)
+    jane = users.jane(id=102)
+    lva = clubs.lva(id=201)
+    sfn = clubs.sfn(id=202)
+    edka = airports.merzbrueck(id=301)
+    add_fixtures(db_session, john, jane, lva, sfn, edka)
+
+    club_results = search(u"type:club").all()
+    assert sorted(r.id for r in club_results) == sorted([lva.id, sfn.id])
+    assert all(r.model == "Club" for r in club_results)
+
+    mixed = search(u"types:user,club").all()
+    assert {r.model for r in mixed} == {"User", "Club"}
+    assert edka.id not in [r.id for r in mixed if r.model == "Airport"]
+
+    by_ids = search(u"ids:101,201").all()
+    assert {(r.model, r.id) for r in by_ids} == {
+        ("User", 101),
+        ("Club", 201),
+    }
+
+    typed_word = search(u"type:club aachen").all()
+    assert [r.id for r in typed_word] == [lva.id]
+    assert typed_word[0].model == "Club"

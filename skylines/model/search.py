@@ -166,7 +166,7 @@ def __filter_prefixed_tokens(prefix, tokens):
             new_tokens.append(token)
 
     # Strip whitespace from the types
-    contents = map(str.strip, contents)
+    contents = [c.strip() for c in contents]
 
     return contents, new_tokens
 
