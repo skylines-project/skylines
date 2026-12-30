@@ -9,4 +9,4 @@ def pressure_alt_to_qnh_alt(altitude, qnh):
 
     static_pressure = ((1013.25 ** k1) - k2 * altitude) ** inv_k1
 
-    return (qnh ** k1 - static_pressure ** k1) * inv_k2
+    return int(round((qnh ** k1 - static_pressure ** k1) * inv_k2))

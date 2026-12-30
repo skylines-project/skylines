@@ -16,13 +16,27 @@ EMPTY_IGC_PATH = os.path.join(os.path.dirname(igcs.simple_path), "empty.igc")
 # Classic legs and the non-aggregate phase match xcsoar 0.7.0 and the Python 3
 # XCSoar build on simple.igc. OLC triangle / DMSt are not pinned (DMSt is
 # absent on the Python 3 build).
+# Heights come from pressure_alt_to_qnh_alt(), which rounds; truncating
+# would yield 301 at the first leg boundary on Python 2.7.
 CLASSIC_LEGS = (
-    (datetime(2011, 6, 18, 9, 11, 23), datetime(2011, 6, 18, 9, 13, 50), 4240),
-    (datetime(2011, 6, 18, 9, 13, 50), datetime(2011, 6, 18, 9, 14, 10), 789),
-    (datetime(2011, 6, 18, 9, 14, 10), datetime(2011, 6, 18, 9, 14, 25), 582),
-    (datetime(2011, 6, 18, 9, 14, 25), datetime(2011, 6, 18, 9, 14, 45), 760),
-    (datetime(2011, 6, 18, 9, 14, 45), datetime(2011, 6, 18, 9, 15, 20), 1081),
-    (datetime(2011, 6, 18, 9, 15, 20), datetime(2011, 6, 18, 9, 15, 40), 401),
+    (
+        datetime(2011, 6, 18, 9, 11, 23),
+        datetime(2011, 6, 18, 9, 13, 50),
+        4240,
+        143,
+        302,
+    ),
+    (datetime(2011, 6, 18, 9, 13, 50), datetime(2011, 6, 18, 9, 14, 10), 789, 302, 360),
+    (datetime(2011, 6, 18, 9, 14, 10), datetime(2011, 6, 18, 9, 14, 25), 582, 360, 374),
+    (datetime(2011, 6, 18, 9, 14, 25), datetime(2011, 6, 18, 9, 14, 45), 760, 374, 392),
+    (
+        datetime(2011, 6, 18, 9, 14, 45),
+        datetime(2011, 6, 18, 9, 15, 20),
+        1081,
+        392,
+        481,
+    ),
+    (datetime(2011, 6, 18, 9, 15, 20), datetime(2011, 6, 18, 9, 15, 40), 401, 481, 529),
 )
 
 # Aggregate performance rows from save_phases() on hornet (xcsoar 0.7.0).
@@ -74,10 +88,14 @@ def test_analyse_flight_persists_results(db_session, files_folder, john):
         .all()
     )
     assert len(classic_legs) == len(CLASSIC_LEGS)
-    for leg, (start, end, distance) in zip(classic_legs, CLASSIC_LEGS):
+    for leg, (start, end, distance, start_height, end_height) in zip(
+        classic_legs, CLASSIC_LEGS
+    ):
         assert leg.start_time == start
         assert leg.end_time == end
         assert leg.distance == approx(distance, abs=5)
+        assert leg.start_height == start_height
+        assert leg.end_height == end_height
 
     phases = (
         FlightPhase.query()

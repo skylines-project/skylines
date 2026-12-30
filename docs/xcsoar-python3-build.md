@@ -60,7 +60,8 @@ call sites now cast with `int()` so behaviour matches Python 2 truncation:
 - `skylines/lib/xcsoar_/flightpath.py`: `get_elevation()` stores elevations
   as ints before they reach `Flight()` in `analysis.py` and
   `model/airspace.py`.
-- `skylines/api/views/upload.py`: the altitudes passed to `encode()`.
+- `skylines/api/views/upload.py`: the altitudes passed to `encode()`
+  (rounded by `pressure_alt_to_qnh_alt()`, not truncated).
 - `skylines/api/views/flights.py`: the elevations passed to `encode()`.
 - `skylines/api/views/tracking.py`: `groundspeed` and `tas` of each fix.
 
