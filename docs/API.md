@@ -569,7 +569,7 @@ Request fields (JSON):
 | `trackingCallsign` | max 5 characters, stripped |
 | `trackingDelay` | integer, 0–60 (minutes) |
 | `distanceUnit`, `speedUnit`, `liftUnit`, `altitudeUnit` | integers, see the table above |
-| `clubId` | club id, or `null` to leave the club |
+| `clubId` | club id, or `null` to leave; the current owner must hand over or disband first |
 | `password` | new password, at least 6 characters; requires `currentPassword` |
 | `currentPassword` | the current password, required when changing the password |
 
@@ -601,7 +601,9 @@ Side effects:
   invalidation" above) and clears any outstanding recovery key.
 - Changing `clubId` creates a club-join event and assigns the new club to all
   of the user's flights that had no club yet. Leaving the club (`clubId:
-  null`) creates no event.
+  null`) creates no event. A current club owner cannot leave or switch clubs
+  before handing over ownership or disbanding; on that error, no sent fields
+  are applied.
 
 Error codes:
 
@@ -614,6 +616,7 @@ Error codes:
 | 422 | `{"error": "email-exists-already"}` | another user already uses this email address |
 | 422 | `{"error": "current-password-missing"}` | `password` sent without `currentPassword` |
 | 422 | `{"error": "unknown-club"}` | `clubId` does not exist |
+| 422 | `{"error": "owner-must-transfer"}` | current club owner tried to leave or switch clubs |
 
 ### Check password: `POST /api/settings/password/check`
 
