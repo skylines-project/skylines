@@ -62,7 +62,7 @@ def index(page=None, id=None):
                 "distance": row.distance,
                 "duration": row.duration.total_seconds(),
                 "pilots": row.pilots,
-                "average_distance": row.distance / row.flights,
+                "average_distance": row.distance // row.flights,
                 "average_duration": row.duration.total_seconds() / row.flights,
             }
         )
