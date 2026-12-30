@@ -60,6 +60,8 @@ dont-have-an-account: Don't have an account?
 duplicate-file: Duplicate file
 duration: Duration
 edit: Edit
+disband-club: Disband club
+disband-club-confirmation-text: Are you sure you want to disband this club? Pilots and flights are kept.
 edit-club: Edit club
 editing: Editing...
 email-address: Email address
@@ -128,6 +130,8 @@ newer: Newer
 'no': 'No'
 no-airports-found: No airports found.
 no-club: No club
+owner: Owner
+owner-must-transfer: Hand over or disband the club first.
 no-clubs-found: No clubs found.
 no-comments-yet: No comments yet.
 no-flight-in-file: No flight found in file
@@ -173,6 +177,8 @@ recovery-mail-sent: Check your email! We have sent you a link to recover your pa
 register: Register
 registering: Registering...
 register-club: Register Club
+remove-member: Remove
+remove-member-confirmation-text: Remove this member from the club? The account and flights are kept.
 registration: Registration
 score: Score
 scoring-start-time: Scoring start time

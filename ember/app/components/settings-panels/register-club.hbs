@@ -6,7 +6,7 @@
     <form {{action "submit" on="submit"}}>
       {{#if error}}
         <BsAlert @type="danger" @dismissible={{false}}>
-          {{#if messageKey}}{{t messageKey error=error}}{{else}}{{error}}{{/if}}
+          {{#if messageKey}}{{t messageKey}}{{else}}{{error}}{{/if}}
         </BsAlert>
       {{else if messageKey}}
         <BsAlert @type="success" @dismissible={{false}}>{{t messageKey}}</BsAlert>
