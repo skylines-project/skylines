@@ -6,7 +6,10 @@ shape, including non-ASCII response text.
 """
 from __future__ import absolute_import
 
-from mock import Mock, patch
+try:
+    from unittest.mock import Mock, patch
+except ImportError:
+    from mock import Mock, patch
 
 from skylines.model import IGCFile
 from skylines.worker import tasks

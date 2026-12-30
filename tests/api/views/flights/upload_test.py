@@ -1,4 +1,7 @@
-from mock import patch
+try:
+    from unittest.mock import patch
+except ImportError:
+    from mock import patch
 from pytest_voluptuous import S, Partial
 from voluptuous.validators import ExactSequence, Datetime, Match
 from werkzeug.datastructures import MultiDict

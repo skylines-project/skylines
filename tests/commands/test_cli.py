@@ -3,7 +3,10 @@ from __future__ import absolute_import
 
 import pytest
 from click.testing import CliRunner
-from mock import patch
+try:
+    from unittest.mock import patch
+except ImportError:
+    from mock import patch
 
 from skylines.commands import manager
 

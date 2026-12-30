@@ -1,4 +1,7 @@
-from mock import patch
+try:
+    from unittest.mock import patch
+except ImportError:
+    from mock import patch
 from datetime import datetime, timedelta
 
 from tests.data import add_fixtures, users, live_fix

@@ -10,7 +10,10 @@ import click
 import pytest
 from click.testing import CliRunner
 from geoalchemy2.shape import to_shape
-from mock import patch
+try:
+    from unittest.mock import patch
+except ImportError:
+    from mock import patch
 
 from skylines.commands import manager
 from skylines.commands.import_.airspace import AirspaceCommand

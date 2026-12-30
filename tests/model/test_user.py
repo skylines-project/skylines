@@ -3,7 +3,10 @@
 import os
 import pytest
 
-from mock import patch
+try:
+    from unittest.mock import patch
+except ImportError:
+    from mock import patch
 
 from skylines.lib import files
 from skylines.lib.types import is_unicode

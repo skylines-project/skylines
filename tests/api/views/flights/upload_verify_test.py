@@ -2,7 +2,10 @@
 from datetime import datetime
 
 from immobilus import immobilus
-from mock import call, patch
+try:
+    from unittest.mock import call, patch
+except ImportError:
+    from mock import call, patch
 from redis.exceptions import ConnectionError
 
 from skylines.model import Flight
