@@ -8,6 +8,7 @@ import sys
 
 import click
 import pytest
+import requests
 from click.testing import CliRunner
 from geoalchemy2.shape import to_shape
 from mock import patch
@@ -433,4 +434,88 @@ def test_cli_invalid_file_exits_nonzero(db_session, app, airspace_workdir):
         )
 
     assert result.exit_code != 0
+    assert "Could not read airspace file" in result.output
     assert Airspace.query().filter_by(country_code="de", name="Old DE").count() == 1
+
+
+class _FakeResponse(object):
+    def __init__(self, content):
+        self._content = content
+
+    def raise_for_status(self):
+        return None
+
+    def iter_content(self, chunk_size=8192):
+        yield self._content
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        return False
+
+
+def test_list_continues_after_failed_download(db_session, app, airspace_workdir):
+    _seed_country(db_session, "de", "Old DE")
+    _seed_country(db_session, "at", "Old AT")
+
+    listing = str(airspace_workdir.join("list.txt"))
+    _write(
+        listing,
+        u"de openair https://example.test/de.txt\n"
+        u"at openair https://example.test/at.txt\n",
+    )
+
+    def fake_get(url, stream=True, timeout=30):
+        if url.endswith("/de.txt"):
+            raise requests.exceptions.ConnectionError("download failed")
+        return _FakeResponse(VALID_OPENAIR.encode("latin1"))
+
+    with app.app_context():
+        with patch("requests.get", side_effect=fake_get):
+            with pytest.raises(click.ClickException) as excinfo:
+                AirspaceCommand().run(listing, None, [], None, None, False)
+
+    message = excinfo.value.format_message()
+    failed = message.split("failed for:")[-1]
+    assert "de" in failed
+    assert "at" not in failed
+    assert Airspace.query().filter_by(country_code="de", name="Old DE").count() == 1
+    at_rows = Airspace.query().filter_by(country_code="at").all()
+    assert len(at_rows) == 1
+    assert at_rows[0].name == "New Only"
+    temp_dir = app.config["SKYLINES_TEMPORARY_DIR"]
+    assert not os.path.exists(os.path.join(temp_dir, "de"))
+    assert not os.path.exists(os.path.join(temp_dir, "at"))
+
+
+def test_cli_failed_download_keeps_rows_and_exits_nonzero(
+    db_session, app, airspace_workdir
+):
+    _seed_country(db_session, "de", "Old DE")
+    url = "https://example.test/de.txt"
+
+    def fake_get(request_url, stream=True, timeout=30):
+        raise requests.exceptions.ConnectionError("download failed")
+
+    with patch("skylines.commands._create_app", return_value=app):
+        with patch("requests.get", side_effect=fake_get):
+            result = CliRunner().invoke(
+                manager,
+                [
+                    "import",
+                    "airspace",
+                    "--country",
+                    "de",
+                    "--url",
+                    url,
+                    "--filetype",
+                    "openair",
+                ],
+            )
+
+    assert result.exit_code != 0
+    assert url in result.output
+    assert "de" in result.output
+    assert Airspace.query().filter_by(country_code="de", name="Old DE").count() == 1
+    assert not os.path.exists(os.path.join(app.config["SKYLINES_TEMPORARY_DIR"], "de"))

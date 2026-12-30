@@ -5,8 +5,8 @@ import click
 import re
 import shutil
 import os.path
-import subprocess
 
+import requests
 from flask import current_app
 from geoalchemy2.shape import from_shape
 from shapely.geometry import polygon
@@ -160,15 +160,21 @@ class AirspaceCommand(object):
             country_code + "." + file_type,
         )
 
-        downloaded = False
-        if url.startswith("http://") or url.startswith("https://"):
-            print("\nDownloading " + url)
-            filename = self.download_file(filename, url)
-            downloaded = True
-        elif url.startswith("file://"):
-            filename = url[7:]
-
+        downloaded = url.startswith("http://") or url.startswith("https://")
         try:
+            if downloaded:
+                print("\nDownloading " + url)
+                try:
+                    filename = self.download_file(filename, url)
+                except Exception as e:
+                    raise click.ClickException(
+                        "Could not download {0} for country {1}: {2}".format(
+                            url, country_code, e
+                        )
+                    )
+            elif url.startswith("file://"):
+                filename = url[7:]
+
             if file_type == "sua":
                 airspaces = self.import_sua(filename, country_code, debug)
             elif file_type == "openair":
@@ -356,23 +362,13 @@ class AirspaceCommand(object):
         if not os.path.exists(os.path.dirname(path)):
             os.makedirs(os.path.dirname(path))
 
-        # Download the current file
-        # (only if server file is newer than local file)
-        subprocess.check_call(
-            [
-                "wget",
-                "-q",
-                "-N",
-                "--no-check-certificate",
-                "-U",
-                "Mozilla/5.0 (Windows NT 5.1; rv:30.0) Gecko/20100101 Firefox/30.0",
-                "-P",
-                os.path.dirname(path),
-                "-O",
-                path,
-                url,
-            ]
-        )
+        # Download the current file. Certificate checks stay on.
+        with requests.get(url, stream=True, timeout=30) as response:
+            response.raise_for_status()
+            with open(path, "wb") as handle:
+                for chunk in response.iter_content(chunk_size=8192):
+                    if chunk:
+                        handle.write(chunk)
 
         # Check if download succeeded
         if not os.path.exists(path):
