@@ -35,7 +35,7 @@
         </td>
         <td class="col-distance">
             {% if flight.olc_classic_distance -%}
-                {{ (flight.olc_classic_distance / 1000)|round|int }} km
+                {{ (flight.olc_classic_distance + 500) // 1000 }} km
             {%- endif %}
         </td>
         <td class="col-airport">
