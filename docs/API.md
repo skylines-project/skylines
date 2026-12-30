@@ -2,8 +2,8 @@
 
 This document describes the sign-in, user, settings and account endpoints of the
 SkyLines API as they behave today. It was checked against the code in
-`skylines/api/` and the tests in `tests/api/`. Flight upload is covered
-separately and is intentionally not documented here.
+`skylines/api/` and the tests in `tests/api/`. Flight upload is intentionally
+out of scope for this document.
 
 All example users are made-up users from the test suite (`tests/data/users.py`):
 
@@ -30,8 +30,11 @@ All example users are made-up users from the test suite (`tests/data/users.py`):
     `request.get_json()` returns `None` and the endpoint itself responds with
     `400 {"error": "invalid-request"}`.
   - If the body is sent with `Content-Type: application/json` but is malformed
-    or empty, the framework rejects it before the endpoint code runs:
-    `400 {"message": "The browser (or proxy) sent a request that this server could not understand."}`.
+    or empty, `request.get_json()` raises a `400` while the endpoint handles
+    the request, and the response is
+    `400 {"message": "Failed to decode JSON object: <parser detail>"}` (the
+    detail comes from the JSON parser, e.g. "Expecting value: line 1 column 1
+    (char 0)" for an empty body).
 - **Error bodies** are JSON. Most endpoints return `{"error": "<code>"}`;
   validation errors add a `fields` map, and framework-level errors such as
   `404` return `{"message": "<description>"}`.
@@ -341,7 +344,7 @@ Error codes:
 
 | Status | Body | Cause |
 | --- | --- | --- |
-| 400 | `{"error": "invalid-request"}` | body is missing, not JSON, or an empty object |
+| 400 | `{"error": "invalid-request"}` | body is missing, not JSON (wrong or missing content type), or an empty object |
 
 ### Recover password: `POST /api/users/recover`
 
@@ -406,7 +409,7 @@ Error codes for step 2:
 
 | Status | Body | Cause |
 | --- | --- | --- |
-| 400 | `{"error": "invalid-request"}` | body is not JSON; checked before the step is dispatched, shared with step 1 |
+| 400 | `{"error": "invalid-request"}` | body is not JSON (wrong or missing content type); checked before the step is dispatched, shared with step 1 |
 | 422 | `{"error": "validation-failed", "fields": {...}}` | invalid `recoveryKey`/`password` fields |
 | 422 | `{"error": "recovery-key-unknown"}` | no user with this recovery key |
 
@@ -635,7 +638,7 @@ Error codes:
 
 | Status | Body | Cause |
 | --- | --- | --- |
-| 400 | `{"error": "invalid-request"}` | body is missing, not JSON, or an empty object |
+| 400 | `{"error": "invalid-request"}` | body is missing, not JSON (wrong or missing content type), or an empty object |
 | 401 | `{"error": "invalid_token", ...}` | not signed in or invalid token |
 
 ### Create a new tracking key: `POST /api/settings/tracking/key`
