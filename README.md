@@ -34,6 +34,7 @@ Open <http://localhost/> to see the app.
 **Documentation:**
 - [INSTALL.docker.md](INSTALL.docker.md) — Development setup with Docker
 - [docs/DEPLOY.docker.md](docs/DEPLOY.docker.md) — Production deployment guide
+- [docs/API.md](docs/API.md) — Sign-in, user, settings and account API
 
 ## Tech Stack
 
