@@ -68,7 +68,8 @@ COPY --from=builder /build/xcsoar.so /usr/local/lib/python3.12/site-packages/
 # shortcut: test-only versions until #2714 provides a Python 3 Pipfile
 RUN pip install --no-cache-dir \
     flask==2.2.5 werkzeug==2.2.3 flask-sqlalchemy==2.5.1 sqlalchemy==1.4.54 \
-    geoalchemy2==0.13.3 shapely==2.0.7 pytz==2024.2 pytest==8.3.5 mock==4.0.3
+    geoalchemy2==0.13.3 shapely==2.0.7 pytz==2024.2 pytest==8.3.5 mock==4.0.3 \
+    redis==8.2.1 kombu==5.7.0
 
 WORKDIR /skylines
 COPY --from=builder /build/xcsoar/python/test/test_xcsoar.py upstream_test/
