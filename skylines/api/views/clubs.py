@@ -71,6 +71,8 @@ def create_club():
     # create the "user joined club" event
     create_club_join_event(club.id, current_user)
 
+    current_user.assign_club_to_clubless_flights(club.id)
+
     db.session.commit()
 
     return jsonify(id=club.id)

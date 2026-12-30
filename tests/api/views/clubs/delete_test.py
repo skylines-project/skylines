@@ -69,6 +69,27 @@ def test_disbanded_flights_move_to_next_club(db_session, client, club_roles):
     assert Flight.get(flight.id).club_id == other.id
 
 
+def test_disbanded_flights_move_to_registered_club(db_session, client, club_roles):
+    club, actor, owner, member, other = club_roles("owner")
+    flight = flights.one(igc_file=igcs.simple(owner=actor), club=club)
+    db_session.add(flight)
+    db_session.commit()
+
+    res = client.delete("/clubs/{id}".format(id=club.id), headers=auth_for(actor))
+    assert res.status_code == 200
+    db_session.expire_all()
+    assert Flight.get(flight.id).club_id is None
+
+    res = client.put(
+        "/clubs", headers=auth_for(actor), json={"name": "Registered Club"}
+    )
+    assert res.status_code == 200
+    club_id = res.json["id"]
+    assert Club.get(club_id).owner_id == actor.id
+    assert User.get(actor.id).club_id == club_id
+    assert Flight.get(flight.id).club_id == club_id
+
+
 def test_owner_can_switch_after_disband(db_session, client, club_roles):
     club, actor, owner, member, other = club_roles("owner")
 

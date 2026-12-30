@@ -11,7 +11,7 @@ from sqlalchemy.types import (
     DateTime,
     Boolean,
 )
-from sqlalchemy.sql.expression import case
+from sqlalchemy.sql.expression import case, and_, or_
 from sqlalchemy.dialects.postgresql import INET
 from sqlalchemy.ext.hybrid import hybrid_property, hybrid_method
 
@@ -242,6 +242,23 @@ class User(db.Model):
         return self.club is not None and self.club.owner_id == self.id
 
     ##############################
+
+    def assign_club_to_clubless_flights(self, club_id):
+        from skylines.model.flight import Flight
+        from skylines.model.igcfile import IGCFile
+
+        flights = Flight.query().join(IGCFile)
+        flights = flights.filter(
+            and_(
+                Flight.club_id == None,
+                or_(
+                    Flight.pilot_id == self.id,
+                    IGCFile.owner_id == self.id,
+                ),
+            )
+        )
+        for flight in flights:
+            flight.club_id = club_id
 
     def generate_recover_key(self, ip):
         self.recover_key = struct.unpack("I", os.urandom(4))[0] & 0x7FFFFFFF
