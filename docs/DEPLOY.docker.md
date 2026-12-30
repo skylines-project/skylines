@@ -244,6 +244,7 @@ SITE_ADDRESS=:80
 
 Configure your proxy to:
 - Terminate TLS and forward HTTP to port 80
+- Pass the original `Host` header (Apache: `ProxyPreserveHost On`), because the flights widget uses it in its links
 - Forward UDP 5597 for live tracking (if using a network load balancer)
 
 ### Automatic TLS via Caddy
