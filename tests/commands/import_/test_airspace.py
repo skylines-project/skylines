@@ -3,11 +3,19 @@
 
 from __future__ import absolute_import
 
-import pytest
-from geoalchemy2.shape import to_shape
+import os
+import sys
 
-from skylines.model import Airspace
+import click
+import pytest
+from click.testing import CliRunner
+from geoalchemy2.shape import to_shape
+from mock import patch
+
+from skylines.commands import manager
 from skylines.commands.import_.airspace import AirspaceCommand
+from skylines.database import db
+from skylines.model import Airspace
 from tests.data import add_fixtures
 from tests.data import airspace as airspace_fixtures
 
@@ -19,6 +27,18 @@ OPENAIR_POLYGON = (
     u"DP 47:35:00 N 009:05:00 E\n"
 )
 
+VALID_OPENAIR = (
+    u"* c\n"
+    u"AC D\n"
+    u"AN New Only\n"
+    u"AL 500ft MSL\n"
+    u"AH 3000 m MSL\n"
+    u"DP 51:00:00 N 007:00:00 E\n"
+    u"DP 51:00:00 N 007:10:00 E\n"
+    u"DP 50:50:00 N 007:10:00 E\n"
+    u"DP 50:50:00 N 007:00:00 E\n"
+)
+
 
 def _write(path, content):
     with open(path, "wb") as handle:
@@ -27,12 +47,17 @@ def _write(path, content):
 
 @pytest.fixture
 def airspace_workdir(app, tmpdir, monkeypatch):
-    # https://github.com/skylines-project/skylines/issues/2787 — file:// paths
-    # under SKYLINES_TEMPORARY_DIR have their parent folder deleted after import.
     work = tmpdir.mkdir("as_work")
     fixtures = tmpdir.mkdir("as_fixtures")
     monkeypatch.setitem(app.config, "SKYLINES_TEMPORARY_DIR", str(work))
     return fixtures
+
+
+def _seed_country(db_session, country_code, name):
+    add_fixtures(
+        db_session,
+        airspace_fixtures.test_airspace(country_code=country_code, name=name),
+    )
 
 
 @pytest.mark.parametrize(
@@ -173,18 +198,7 @@ def test_openair_reimport_replaces_country(db_session, app, airspace_workdir):
     )
 
     path = str(airspace_workdir.join("de_new.txt"))
-    _write(
-        path,
-        u"* c\n"
-        u"AC D\n"
-        u"AN New Only\n"
-        u"AL 500ft MSL\n"
-        u"AH 3000 m MSL\n"
-        u"DP 51:00:00 N 007:00:00 E\n"
-        u"DP 51:00:00 N 007:10:00 E\n"
-        u"DP 50:50:00 N 007:10:00 E\n"
-        u"DP 50:50:00 N 007:00:00 E\n",
-    )
+    _write(path, VALID_OPENAIR)
 
     with app.app_context():
         AirspaceCommand().run(None, None, ["de"], "file://" + path, "openair", False)
@@ -223,3 +237,200 @@ def test_sua_import_type_mapping_and_nonascii(db_session, app, airspace_workdir)
     assert row.base == "GND"
     assert row.top == "FL 100"
     assert to_shape(row.the_geom).geom_type == "Polygon"
+
+
+def test_missing_gdal_keeps_old_airspaces(
+    db_session, app, airspace_workdir, monkeypatch
+):
+    _seed_country(db_session, "de", "Old DE")
+    path = str(airspace_workdir.join("de.txt"))
+    _write(path, VALID_OPENAIR)
+
+    monkeypatch.setitem(sys.modules, "osgeo", None)
+
+    with app.app_context():
+        with pytest.raises(ImportError):
+            AirspaceCommand().run(
+                None, None, ["de"], "file://" + path, "openair", False
+            )
+
+    assert Airspace.query().filter_by(country_code="de", name="Old DE").count() == 1
+
+
+def test_invalid_openair_keeps_old_airspaces(db_session, app, airspace_workdir):
+    _seed_country(db_session, "de", "Old DE")
+    path = str(airspace_workdir.join("de_bad.txt"))
+    _write(path, u"this is not openair at all\njust random text\n")
+
+    with app.app_context():
+        with pytest.raises(click.ClickException) as excinfo:
+            AirspaceCommand().run(
+                None, None, ["de"], "file://" + path, "openair", False
+            )
+
+    assert "country de" in excinfo.value.format_message()
+    assert path in excinfo.value.format_message()
+    assert Airspace.query().filter_by(country_code="de", name="Old DE").count() == 1
+
+
+def test_invalid_sua_keeps_old_airspaces(db_session, app, airspace_workdir):
+    _seed_country(db_session, "at", "Old AT")
+    path = str(airspace_workdir.join("at_bad.sua"))
+    _write(path, u"NOT A SUA FILE\n")
+
+    with app.app_context():
+        with pytest.raises(click.ClickException) as excinfo:
+            AirspaceCommand().run(None, None, ["at"], "file://" + path, "sua", False)
+
+    assert "country at" in excinfo.value.format_message()
+    assert path in excinfo.value.format_message()
+    assert Airspace.query().filter_by(country_code="at", name="Old AT").count() == 1
+
+
+def test_blacklisted_only_keeps_old_airspaces(db_session, app, airspace_workdir):
+    _seed_country(db_session, "de", "Old DE")
+    path = str(airspace_workdir.join("de_blacklisted.txt"))
+    blacklist = str(airspace_workdir.join("blacklist.txt"))
+    _write(
+        path,
+        u"* c\n"
+        u"AC C\n"
+        u"AN Blacklisted Zone\n"
+        u"AL GND\n"
+        u"AH FL65\n" + OPENAIR_POLYGON,
+    )
+    _write(blacklist, u"de Blacklisted Zone\n")
+
+    with app.app_context():
+        with pytest.raises(click.ClickException) as excinfo:
+            AirspaceCommand().run(
+                None, blacklist, ["de"], "file://" + path, "openair", False
+            )
+
+    assert "country de" in excinfo.value.format_message()
+    assert path in excinfo.value.format_message()
+    assert Airspace.query().filter_by(country_code="de", name="Old DE").count() == 1
+
+
+def test_save_failure_after_delete_rolls_back(db_session, app, airspace_workdir):
+    _seed_country(db_session, "de", "Old DE")
+    path = str(airspace_workdir.join("de_new.txt"))
+    _write(path, VALID_OPENAIR)
+
+    original_commit = db.session.commit
+
+    def commit_failing_when_inserting():
+        # Allow the old delete-only commit path to succeed so a later
+        # insert/commit failure is what we exercise.
+        if db.session.new:
+            raise RuntimeError("save failed")
+        original_commit()
+
+    with app.app_context():
+        with patch.object(db.session, "commit", commit_failing_when_inserting):
+            with pytest.raises(RuntimeError, match="save failed"):
+                AirspaceCommand().run(
+                    None, None, ["de"], "file://" + path, "openair", False
+                )
+
+    assert Airspace.query().filter_by(country_code="de", name="Old DE").count() == 1
+    assert Airspace.query().filter_by(country_code="de", name="New Only").count() == 0
+
+
+def test_list_continues_after_invalid_country(db_session, app, airspace_workdir):
+    _seed_country(db_session, "de", "Old DE")
+    _seed_country(db_session, "at", "Old AT")
+
+    bad = str(airspace_workdir.join("de_bad.txt"))
+    good = str(airspace_workdir.join("at_good.txt"))
+    listing = str(airspace_workdir.join("list.txt"))
+    _write(bad, u"this is not openair at all\n")
+    _write(good, VALID_OPENAIR)
+    _write(
+        listing,
+        u"de openair file://{0}\n" u"at openair file://{1}\n".format(bad, good),
+    )
+
+    with app.app_context():
+        with pytest.raises(click.ClickException) as excinfo:
+            AirspaceCommand().run(listing, None, [], None, None, False)
+
+    message = excinfo.value.format_message()
+    failed = message.split("failed for:")[-1]
+    assert "de" in failed
+    assert "at" not in failed
+    assert Airspace.query().filter_by(country_code="de", name="Old DE").count() == 1
+    at_rows = Airspace.query().filter_by(country_code="at").all()
+    assert len(at_rows) == 1
+    assert at_rows[0].name == "New Only"
+
+
+def test_local_temp_file_kept_downloaded_folder_removed(
+    db_session, app, airspace_workdir
+):
+    temp_dir = app.config["SKYLINES_TEMPORARY_DIR"]
+    local_dir = os.path.join(temp_dir, "local_de")
+    os.makedirs(local_dir)
+    local_path = os.path.join(local_dir, "de.openair")
+    _write(local_path, VALID_OPENAIR)
+
+    with app.app_context():
+        AirspaceCommand().run(
+            None, None, ["de"], "file://" + local_path, "openair", False
+        )
+
+    assert os.path.isfile(local_path)
+    assert os.path.isdir(local_dir)
+    assert Airspace.query().filter_by(country_code="de", name="New Only").count() == 1
+
+    source = str(airspace_workdir.join("at_src.txt"))
+    _write(source, VALID_OPENAIR)
+    download_dir = os.path.join(temp_dir, "at")
+    download_path = os.path.join(download_dir, "at.openair")
+
+    def fake_download(path, url):
+        parent = os.path.dirname(path)
+        if not os.path.exists(parent):
+            os.makedirs(parent)
+        with open(source, "rb") as src, open(path, "wb") as dst:
+            dst.write(src.read())
+        return path
+
+    with app.app_context():
+        with patch.object(AirspaceCommand, "download_file", side_effect=fake_download):
+            AirspaceCommand().run(
+                None,
+                None,
+                ["at"],
+                "https://example.test/at.openair",
+                "openair",
+                False,
+            )
+
+    assert not os.path.exists(download_path)
+    assert not os.path.exists(download_dir)
+    assert Airspace.query().filter_by(country_code="at", name="New Only").count() == 1
+
+
+def test_cli_invalid_file_exits_nonzero(db_session, app, airspace_workdir):
+    _seed_country(db_session, "de", "Old DE")
+    path = str(airspace_workdir.join("de_bad.txt"))
+    _write(path, u"this is not openair at all\n")
+
+    with patch("skylines.commands._create_app", return_value=app):
+        result = CliRunner().invoke(
+            manager,
+            [
+                "import",
+                "airspace",
+                "--country",
+                "de",
+                "--url",
+                "file://" + path,
+                "--filetype",
+                "openair",
+            ],
+        )
+
+    assert result.exit_code != 0
+    assert Airspace.query().filter_by(country_code="de", name="Old DE").count() == 1
