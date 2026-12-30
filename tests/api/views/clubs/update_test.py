@@ -4,9 +4,7 @@ from tests.data import add_fixtures, clubs
 
 
 def test_update(db_session, client, test_user):
-    sfn = clubs.sfn()
-    test_user.club = sfn
-    add_fixtures(db_session, sfn)
+    sfn = clubs.commit_owner_member(db_session, clubs.sfn(), test_user)
 
     res = client.post(
         "/clubs/{id}".format(id=sfn.id),
@@ -52,9 +50,7 @@ def test_update_without_authentication(db_session, client):
 
 
 def test_non_json_data(db_session, client, test_user):
-    sfn = clubs.sfn()
-    test_user.club = sfn
-    add_fixtures(db_session, sfn)
+    sfn = clubs.commit_owner_member(db_session, clubs.sfn(), test_user)
 
     res = client.post(
         "/clubs/{id}".format(id=sfn.id), headers=auth_for(test_user), data="foobar?"
@@ -64,9 +60,7 @@ def test_non_json_data(db_session, client, test_user):
 
 
 def test_invalid_data(db_session, client, test_user):
-    sfn = clubs.sfn()
-    test_user.club = sfn
-    add_fixtures(db_session, sfn)
+    sfn = clubs.commit_owner_member(db_session, clubs.sfn(), test_user)
 
     res = client.post(
         "/clubs/{id}".format(id=sfn.id), headers=auth_for(test_user), json={"name": ""}
@@ -77,9 +71,8 @@ def test_invalid_data(db_session, client, test_user):
 
 def test_existing_club(db_session, client, test_user):
     lva = clubs.lva()
-    sfn = clubs.sfn()
-    test_user.club = sfn
     add_fixtures(db_session, lva)
+    sfn = clubs.commit_owner_member(db_session, clubs.sfn(), test_user)
 
     res = client.post(
         "/clubs/{id}".format(id=sfn.id),
