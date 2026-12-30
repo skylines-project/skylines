@@ -105,7 +105,8 @@ def _parse_fix(pilot):
                 "`cog` (course over ground) has to be a valid angle between 0 and 360 degrees."
             )
 
-    fix.elevation = Elevation.get(fix.location_wkt)
+    if fix.location_wkt is not None:
+        fix.elevation = Elevation.get(fix.location_wkt)
 
     return fix
 
