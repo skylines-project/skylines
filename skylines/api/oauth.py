@@ -1,4 +1,5 @@
 import time
+from datetime import datetime
 from functools import wraps
 
 from itsdangerous import JSONWebSignatureSerializer
@@ -120,7 +121,11 @@ class CustomRequestValidator(OAuth2RequestValidator):
             return AccessToken.from_jwt(access_token)
 
         elif refresh_token:
-            return RefreshToken.query(refresh_token=refresh_token).first()
+            token = RefreshToken.query(refresh_token=refresh_token).first()
+            if token is not None and token.expires_at <= datetime.utcnow():
+                token.delete()
+                return None
+            return token
 
     @staticmethod
     def tokensetter(token, request, *args, **kwargs):
