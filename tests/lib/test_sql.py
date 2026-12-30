@@ -15,9 +15,10 @@ class ExampleTable(db.Model):
 
 @pytest.mark.usefixtures("db_session")
 class TestSqlLib:
-    def setup(self):
-        db.session.add(ExampleTable(name="John Doe", uni=u"Jane and John Doe"))
-        db.session.commit()
+    @pytest.fixture(autouse=True)
+    def setup_method(self, db_session):
+        db_session.add(ExampleTable(name="John Doe", uni=u"Jane and John Doe"))
+        db_session.commit()
 
     def test_weighted_ilike(self):
         """ String.weighted_ilike() works as expected """

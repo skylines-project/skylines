@@ -35,7 +35,7 @@ def test_delete_account_without_authentication(client):
 
 
 def test_delete_account_invalidates_auth_tokens(client, test_user):
-    res = client.get("/settings".format(id=test_user.id), headers=auth_for(test_user))
+    res = client.get("/settings", headers=auth_for(test_user))
     assert res.status_code == 200
 
     res = client.delete(
@@ -46,5 +46,5 @@ def test_delete_account_invalidates_auth_tokens(client, test_user):
     assert res.status_code == 200
     assert res.json == {}
 
-    res = client.get("/settings".format(id=test_user.id), headers=auth_for(test_user))
+    res = client.get("/settings", headers=auth_for(test_user))
     assert res.status_code == 401
