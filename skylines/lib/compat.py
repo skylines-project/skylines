@@ -2,6 +2,17 @@
 
 import sys
 
+from redis.exceptions import ConnectionError
+
+try:
+    from kombu.exceptions import OperationalError
+except ImportError:
+    # Celery 3 publishes Redis errors directly.
+    BROKER_CONNECTION_ERRORS = (ConnectionError,)
+else:
+    # Celery 5 wraps them in Kombu's OperationalError.
+    BROKER_CONNECTION_ERRORS = (ConnectionError, OperationalError)
+
 
 def _xrange(*args, **kwargs):
     if sys.version_info[0] == 2:

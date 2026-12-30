@@ -1,10 +1,18 @@
 import sys
 from datetime import datetime
 
+import pytest
 from pytest_voluptuous import S
 from voluptuous.validators import Unordered
 
+try:
+    from unittest.mock import patch
+except ImportError:
+    from mock import patch
+
+from skylines.lib.compat import BROKER_CONNECTION_ERRORS
 from skylines.model import FlightMeetings, Flight
+from skylines.worker import tasks
 from tests.api import auth_for
 from tests.voluptuous import Approx
 from tests.data import (
@@ -67,6 +75,22 @@ def test_basic_flight(db_session, client):
     res = client.get("/flights/{id}".format(id=flight.id))
     assert res.status_code == 200
     assert res.json == {u"flight": expected_basic_flight_json(flight)}
+
+
+@pytest.mark.parametrize("error_type", BROKER_CONNECTION_ERRORS)
+def test_read_falls_back_to_synchronous_analysis_on_broker_error(
+    db_session, client, error_type
+):
+    flight = flights.one(igc_file=igcs.simple(owner=users.john()), needs_analysis=True)
+    add_fixtures(db_session, flight)
+
+    with patch.object(
+        tasks.analyse_flight, "delay", side_effect=error_type("down")
+    ), patch("skylines.api.views.flights.analyse_flight") as analyse:
+        res = client.get("/flights/{id}".format(id=flight.id))
+
+    assert res.status_code == 200
+    analyse.assert_called_once_with(flight)
 
 
 def test_basic_flight_json(db_session, client):

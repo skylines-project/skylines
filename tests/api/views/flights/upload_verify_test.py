@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 from datetime import datetime
 
+import pytest
 from immobilus import immobilus
 
 try:
     from unittest.mock import call, patch
 except ImportError:
     from mock import call, patch
-from redis.exceptions import ConnectionError
 
+from skylines.lib.compat import BROKER_CONNECTION_ERRORS
 from skylines.model import Flight
 from skylines.worker import tasks
 
@@ -172,7 +173,8 @@ def test_verify_strips_timezone_without_converting(db_session, client):
     assert stored.landing_time == datetime(2016, 12, 30, 18, 15, 40)
 
 
-def test_verify_redis_connection_error_still_commits(db_session, client):
+@pytest.mark.parametrize("error_type", BROKER_CONNECTION_ERRORS)
+def test_verify_broker_connection_error_still_commits(db_session, client, error_type):
     john = users.john()
     flight = _private_flight(john)
     add_fixtures(db_session, john, flight)
@@ -180,7 +182,7 @@ def test_verify_redis_connection_error_still_commits(db_session, client):
     payload = [{u"id": flight.id, u"registration": u"D-REDIS"}]
 
     with patch.object(
-        tasks.analyse_flight, "delay", side_effect=ConnectionError("down")
+        tasks.analyse_flight, "delay", side_effect=error_type("down")
     ), patch.object(tasks.find_meetings, "delay", return_value=None) as meetings_mock:
         res = client.post(VERIFY_URL, headers=auth_for(john), json=payload)
 

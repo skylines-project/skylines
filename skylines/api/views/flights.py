@@ -8,7 +8,7 @@ from sqlalchemy.sql.expression import or_, and_
 from sqlalchemy.orm import joinedload, contains_eager, undefer_group
 from sqlalchemy.orm.util import aliased
 from geoalchemy2.shape import to_shape
-from redis.exceptions import ConnectionError
+from skylines.lib.compat import BROKER_CONNECTION_ERRORS
 
 from skylines.api.json import jsonify
 from skylines.database import db
@@ -291,7 +291,7 @@ def _reanalyse_if_needed(flight):
         current_app.logger.info("Queueing flight %s for reanalysis" % flight.id)
         try:
             tasks.analyse_flight.delay(flight.id)
-        except ConnectionError:
+        except BROKER_CONNECTION_ERRORS:
             current_app.logger.info("Cannot connect to Redis server")
             # analyse synchronously...
             analyse_flight(flight)
@@ -795,7 +795,7 @@ def update(flight_id):
         try:
             tasks.analyse_flight.delay(flight.id)
             tasks.find_meetings.delay(flight.id)
-        except ConnectionError:
+        except BROKER_CONNECTION_ERRORS:
             current_app.logger.info("Cannot connect to Redis server")
 
     flight.time_modified = datetime.utcnow()
