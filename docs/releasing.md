@@ -158,11 +158,11 @@ The `v1.0.0` release is reserved for after privacy and security hardening milest
         ./scripts/qa-reset.sh --wipe-db
       ```
 
-      Reference run: about 354 s for the restore. Expected noise: six
-      `role "mapserver" does not exist` messages on `GRANT` statements. The fresh
-      cluster has no `mapserver` role. The `migrate` step
-      (`manage.py db grant_mapserver`) creates it and grants access, so run
-      migrations before starting mapserver.
+      Reference runs: about 354 s and 509 s for the restore. The restore should
+      finish without errors; the script stops if `pg_restore` reports any. It
+      restores with `--no-privileges`, and the fresh cluster has no `mapserver`
+      role, so the `migrate` step (`manage.py db grant_mapserver`) still has to
+      create it and grant access before mapserver starts.
 
    6. **Re-apply isolation after restore.** `qa-reset.sh --wipe-db` recreates
       `skylines-qa_default` twice (`down`, `up -d db`, then `down`, `up -d`), so
