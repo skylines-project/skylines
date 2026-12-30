@@ -5,8 +5,13 @@ import click
 from skylines.database import db
 from skylines.model import Airport
 from skylines.lib.waypoints.welt2000 import get_database
+from skylines.lib.string import unicode_to_str
 from datetime import datetime
 from sqlalchemy.sql.expression import or_, and_
+
+
+def _print_unicode(value):
+    print(unicode_to_str(value))
 
 
 class Welt2000(object):
@@ -29,7 +34,9 @@ class Welt2000(object):
             i += 1
             if i % 100 == 0:
                 db.session.flush()
-                print(str(i) + ": " + airport_w2k.country_code + " " + airport_w2k.name)
+                _print_unicode(
+                    u"{}: {} {}".format(i, airport_w2k.country_code, airport_w2k.name)
+                )
 
             # try to find this airport in the database
             near_airport = (
@@ -80,7 +87,9 @@ class Welt2000(object):
         )
 
         for airport in invalid_airports:
-            print("{}  {}  {}".format(airport.country_code, airport.name, airport.icao))
+            _print_unicode(
+                u"{}  {}  {}".format(airport.country_code, airport.name, airport.icao)
+            )
             print("  invalidated")
 
             airport.valid_until = self.current_date
@@ -119,14 +128,16 @@ class Welt2000(object):
         distance = airport.distance(airport_w2k)
 
         if changed or distance > 0.1:
-            print("{}  {}  {}".format(airport.country_code, airport.name, airport.icao))
+            _print_unicode(
+                u"{}  {}  {}".format(airport.country_code, airport.name, airport.icao)
+            )
 
             if distance > 0.1:
                 print("  moved by {}m".format(distance))
 
             for item in changed:
-                print(
-                    "  {} from {} to {}".format(
+                _print_unicode(
+                    u"  {} from {} to {}".format(
                         item, row2dict(airport)[item], airport_w2k.__dict__[item]
                     )
                 )

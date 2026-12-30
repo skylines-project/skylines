@@ -5,11 +5,11 @@ from .waypoint import Waypoint
 
 def __parse_line(line, bounds=None):
     # Ignore comments
-    if line.startswith("$"):
+    if line.startswith(b"$"):
         return None
 
     # Parse latitude
-    lat = line[45:52]
+    lat = line[45:52].decode("ascii")
     lat_neg = lat.startswith("S")
     lat = float(lat[1:3]) + float(lat[3:5]) / 60.0 + float(lat[5:7]) / 3600.0
     if lat_neg:
@@ -19,7 +19,7 @@ def __parse_line(line, bounds=None):
         return None
 
     # Parse longitude
-    lon = line[52:60]
+    lon = line[52:60].decode("ascii")
     lon_neg = lon.startswith("W")
     lon = float(lon[1:4]) + float(lon[4:6]) / 60.0 + float(lon[6:8]) / 3600.0
     if lon_neg:
@@ -34,14 +34,14 @@ def __parse_line(line, bounds=None):
     wp.longitude = lon
 
     # Parse elevation
-    elev = line[41:45].strip()
+    elev = line[41:45].strip().decode("ascii")
     if elev != "":
         wp.altitude = float(elev)
     else:
         wp.altitude = 0.0
 
     # Extract short name
-    wp.short_name = line[:6].strip()
+    wp.short_name = line[:6].strip().decode("ascii")
 
     # Parse and strip optional type identifier from short name
     if wp.short_name.endswith("1"):
@@ -53,21 +53,21 @@ def __parse_line(line, bounds=None):
         wp.short_name = wp.short_name[:5]
 
     # Extract waypoint name
-    wp.name = line[7:41].strip()
+    name = line[7:41].strip()
 
     # Check for extra data indicator
-    if "*" in wp.name or "#" in wp.name:
+    if b"*" in name or b"#" in name:
         # Split data from waypoint name
-        data = wp.name[17:]
-        wp.name = wp.name[:16].strip()
+        data = name[17:]
+        name = name[:16].strip()
 
         # Check waypoint name for glider site indicator
-        if wp.name.endswith("GLD"):
-            wp.name = wp.name[:-3].strip()
+        if name.endswith(b"GLD"):
+            name = name[:-3].strip()
             wp.type = "glider_site"
 
         # Extract ICAO code if possible
-        icao = data[:4].strip("!? ")
+        icao = data[:4].strip(b"!? ").decode("ascii")
 
         # Check icao code field for glider site indicator
         if icao == "GLD":
@@ -82,40 +82,42 @@ def __parse_line(line, bounds=None):
             wp.icao = icao
 
         # Extract and parse surface character
-        if data[4:5] == "A":
+        if data[4:5] == b"A":
             wp.surface = "asphalt"
-        elif data[4:5] == "C":
+        elif data[4:5] == b"C":
             wp.surface = "concrete"
-        elif data[4:5] == "L":
+        elif data[4:5] == b"L":
             wp.surface = "loam"
-        elif data[4:5] == "S":
+        elif data[4:5] == b"S":
             wp.surface = "sand"
-        elif data[4:5] == "Y":
+        elif data[4:5] == b"Y":
             wp.surface = "clay"
-        elif data[4:5] == "G":
+        elif data[4:5] == b"G":
             wp.surface = "grass"
-        elif data[4:5] == "V":
+        elif data[4:5] == b"V":
             wp.surface = "gravel"
-        elif data[4:5] == "D":
+        elif data[4:5] == b"D":
             wp.surface = "dirt"
 
         # Extract and parse runway length and direction
-        runway_len = data[5:8].strip()
+        runway_len = data[5:8].strip().decode("ascii")
         if runway_len != "":
             wp.runway_len = int(runway_len) * 10
 
-        runway_dir = data[8:10].strip()
+        runway_dir = data[8:10].strip().decode("ascii")
         if runway_dir != "":
             wp.runway_dir = int(runway_dir) * 10
 
         # Extract and parse radio frequency
-        freq = data[12:17].strip()
+        freq = data[12:17].strip().decode("ascii")
         if len(freq) == 5:
             if freq.endswith("2") or freq.endswith("7"):
                 freq += "5"
             else:
                 freq += "0"
             wp.freq = float(freq) / 1000.0
+
+    wp.name = name.decode("utf-8")
 
     # Strip uninvited characters from waypoint name
     wp.name = wp.name.rstrip("!?1 ")
@@ -170,7 +172,7 @@ def __parse_line(line, bounds=None):
     wp.name = re.sub(r" {2,}", " ", wp.name)
 
     # Extract country code
-    wp.country_code = line[60:62].strip()
+    wp.country_code = line[60:62].strip().decode("ascii")
 
     return wp
 

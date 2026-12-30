@@ -35,7 +35,7 @@ def get_database(bounds=None, path=None):
         delete_file = True
 
     # Parse Welt2000 file
-    with open(path, "r") as f:
+    with open(path, "rb") as f:
         parsed = parse_welt2000_waypoints(f, bounds)
 
     if delete_file:
