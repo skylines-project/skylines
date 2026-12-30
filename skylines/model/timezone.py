@@ -23,6 +23,9 @@ class TimeZone(db.Model):
     def __unicode__(self):
         return self.tzid
 
+    def __str__(self):
+        return unicode_to_str(self.tzid)
+
     def __repr__(self):
         return unicode_to_str("<TimeZone: tzid='%s'>" % (self.tzid))
 
