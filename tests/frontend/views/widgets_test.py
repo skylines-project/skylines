@@ -5,7 +5,15 @@ from datetime import date, datetime
 import pytest
 
 from skylines.model import Flight
-from tests.data import add_fixtures, airports, clubs, flights, igcs, users
+from tests.data import (
+    add_fixtures,
+    aircraft_models,
+    airports,
+    clubs,
+    flights,
+    igcs,
+    users,
+)
 from tests.frontend.views.helpers import html_error
 
 
@@ -362,6 +370,37 @@ def test_flights_js_links_use_request_host(client, db_session):
         distance_km=150,
         airport_html=airport_link(airport, host=host),
         host=host,
+    )
+    assert response.get_data(as_text=True) == wrap_js(
+        "onFlightsLoaded", header + rows + "</table>"
+    )
+
+
+def test_flights_js_shows_model_and_igc_owner(client, db_session):
+    """flight.model and igc_file.owner render as names, not repr text"""
+    owner = users.john(first_name=u"Jürgen", last_name=u"Müller")
+    model = aircraft_models.hornet(name=u"ASW 27 Ä")
+    flight = flights.one(
+        igc_file=igcs.simple(owner=owner),
+        pilot=None,
+        model=model,
+        registration=u"D-Ä123",
+        date_local=date(2020, 8, 1),
+        takeoff_time=datetime(2020, 8, 1, 10, 0, 0),
+        landing_time=datetime(2020, 8, 1, 12, 0, 0),
+        olc_classic_distance=120000,
+    )
+    add_fixtures(db_session, owner, model, flight)
+
+    response = client.get("/widgets/v1.0/flights.js", query_string={"limit": 10})
+    assert response.status_code == 200
+
+    header = EMPTY_TABLE[: -len("</table>")]
+    rows = flight_row(
+        flight,
+        u"[Jürgen Müller]",
+        distance_km=120,
+        aircraft_html=u"ASW 27 Ä",
     )
     assert response.get_data(as_text=True) == wrap_js(
         "onFlightsLoaded", header + rows + "</table>"
