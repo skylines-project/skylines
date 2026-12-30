@@ -31,10 +31,11 @@ All example users are made-up users from the test suite (`tests/data/users.py`):
     `400 {"error": "invalid-request"}`.
   - If the body is sent with `Content-Type: application/json` but is malformed
     or empty, `request.get_json()` raises a `400` while the endpoint handles
-    the request, and the response is
-    `400 {"message": "Failed to decode JSON object: <parser detail>"}` (the
-    detail comes from the JSON parser, e.g. "Expecting value: line 1 column 1
-    (char 0)" for an empty body).
+    the request. With debug off, the response is
+    `400 {"message": "The browser (or proxy) sent a request that this server could not understand."}`.
+    With debug on, it is
+    `400 {"message": "Failed to decode JSON object: <parser detail>"}`, where
+    the detail comes from the JSON parser.
 - **Error bodies** are JSON. Most endpoints return `{"error": "<code>"}`;
   validation errors add a `fields` map, and framework-level errors such as
   `404` return `{"message": "<description>"}`.
