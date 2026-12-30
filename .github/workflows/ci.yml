@@ -43,6 +43,8 @@ jobs:
               - 'migrations/**'
               - 'mapserver/**'
               - 'Pipfile*'
+              - 'requirements-python3.txt'
+              - 'docker/xcsoar-python3-builder.Dockerfile'
               - '*.py'
               - 'AUTHORS.md'
               - 'LICENSE'
@@ -366,6 +368,82 @@ jobs:
           push: false
           cache-from: type=gha,scope=xcsoar-py3-ci
           cache-to: type=gha,mode=max,scope=xcsoar-py3-ci
+
+  # Non-blocking: omitted from CI Gate. Failures show what #2714 still has to port.
+  backend-python3:
+    name: Backend (Python 3.12)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    needs: [changes]
+    if: always() && (github.event_name != 'pull_request' || (needs.changes.result == 'success' && needs.changes.outputs.backend == 'true'))
+
+    services:
+      db:
+        image: postgis/postgis:12-2.5
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: skylines_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      REDIS_URL: redis://127.0.0.1:6379/0
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+      - name: Build XCSoar Python 3 module
+        uses: docker/build-push-action@0adf9959216b96bec444f325f1e493d4aa344497 # v6.14.0
+        with:
+          context: .
+          file: docker/xcsoar-python3-builder.Dockerfile
+          target: output
+          outputs: type=local,dest=/tmp/xcsoar-out
+          cache-from: type=gha,scope=xcsoar-py3-ci
+          cache-to: type=gha,mode=max,scope=xcsoar-py3-ci
+
+      - name: Install dependencies and run tests
+        run: |
+          # Same Python/Debian series as docker/xcsoar-python3-builder.Dockerfile
+          docker run --rm --network host \
+            -e PGHOST -e PGUSER -e PGPASSWORD -e REDIS_URL \
+            -v /tmp/xcsoar-out/xcsoar.so:/usr/local/lib/python3.12/site-packages/xcsoar.so:ro \
+            -v "$PWD:/skylines" \
+            -w /skylines \
+            python:3.12-slim-trixie \
+            bash -c '
+              set -e
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                libfmt10 libpq-dev libgeos-dev libproj-dev libffi-dev \
+                build-essential python3-dev postgresql-client
+              python -m pip install -r requirements-python3.txt
+              python -c "import xcsoar; print(\"xcsoar module OK\")"
+              psql -h "$PGHOST" -U postgres -d skylines_test \
+                -c "CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;"
+              python -m pytest -vv --color=no -ra
+            '
 
   docker-compose-validate:
     name: Docker Compose Validate
