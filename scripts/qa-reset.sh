@@ -23,7 +23,7 @@ QA_DIR="${QA_DIR:-/opt/skylines-qa}"
 DUMP_FILE="${DUMP_FILE:-}"
 WIPE_DB=0
 IMAGE=""
-COMPOSE=(docker compose -p skylines-qa -f repo/docker-compose.prod.yml -f docker-compose.qa.yml)
+COMPOSE=(docker compose -p skylines-qa --env-file .env -f repo/docker-compose.prod.yml -f docker-compose.qa.yml)
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -38,7 +38,9 @@ if [[ "$QA_DIR" != "/opt/skylines-qa" ]]; then
 fi
 cd "$QA_DIR"
 
-if ! "${COMPOSE[@]}" config | grep '^name: skylines-qa$' >/dev/null; then
+# --env-file: with -f, Compose would load .env from repo/, not QA_DIR.
+config_out=$("${COMPOSE[@]}" config) || exit $?
+if ! printf '%s\n' "$config_out" | grep '^name: skylines-qa$' >/dev/null; then
   echo "refusing: compose project name is not skylines-qa" >&2
   exit 2
 fi
