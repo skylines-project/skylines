@@ -6,7 +6,7 @@ from enum import IntEnum
 from collections import namedtuple
 
 from flask import Blueprint, request, current_app
-from redis.exceptions import ConnectionError
+from skylines.lib.compat import BROKER_CONNECTION_ERRORS
 from sqlalchemy.sql.expression import func
 
 from skylines.api.json import jsonify
@@ -429,7 +429,7 @@ def verify():
         try:
             tasks.analyse_flight.delay(flight_id)
             tasks.find_meetings.delay(flight_id)
-        except ConnectionError:
+        except BROKER_CONNECTION_ERRORS:
             current_app.logger.info("Cannot connect to Redis server")
 
     return jsonify()
