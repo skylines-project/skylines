@@ -24,6 +24,14 @@ All example users are made-up users from the test suite (`tests/data/users.py`):
   mentions the missing header.
 - **Request bodies** are JSON (`Content-Type: application/json`) unless noted
   otherwise. The OAuth endpoints expect form-encoded data instead.
+- **Invalid bodies** produce two different `400` responses on the JSON
+  endpoints:
+  - If the body is not JSON at all (wrong or missing content type),
+    `request.get_json()` returns `None` and the endpoint itself responds with
+    `400 {"error": "invalid-request"}`.
+  - If the body is sent with `Content-Type: application/json` but is malformed
+    or empty, the framework rejects it before the endpoint code runs:
+    `400 {"message": "The browser (or proxy) sent a request that this server could not understand."}`.
 - **Error bodies** are JSON. Most endpoints return `{"error": "<code>"}`;
   validation errors add a `fields` map, and framework-level errors such as
   `404` return `{"message": "<description>"}`.
@@ -62,14 +70,18 @@ Example response `200 OK`:
   "access_token": "<JWT, abbreviated>",
   "expires_in": 900,
   "token_type": "Bearer",
-  "refresh_token": "<refresh token, abbreviated>"
+  "refresh_token": "<refresh token, abbreviated>",
+  "scope": ""
 }
 ```
 
-The access token is a signed JWT with the payload
-`{"user": <id>, "exp": <unix timestamp>, "v": <token version>}` and a lifetime
-of **900 seconds (15 minutes)**. The refresh token is stored server-side and
-has no expiry.
+The access token is a signed JWT whose payload contains `user` (the user id),
+`exp` (expiry as a unix timestamp), `v` (the user's token version) and `scope`
+(the granted scopes, space-separated). The token generator adds `scope`
+whenever the OAuth request carries a scopes list, which both grants always do;
+since this client defines no scopes, it is an empty string in practice. The
+token lifetime is **900 seconds (15 minutes)**. The refresh token is stored
+server-side and has no expiry.
 
 Error codes:
 
@@ -78,7 +90,7 @@ Error codes:
 | 400 | `{"error": "unsupported_grant_type"}` | `grant_type` missing or not `password`/`refresh_token` |
 | 400 | `{"error": "invalid_request"}` | `username` or `password` missing |
 | 401 | `{"error": "invalid_grant"}` | wrong email/password combination |
-| 405 | — | any method other than `POST` |
+| 405 | `{"message": "The method is not allowed for the requested URL."}` | any method other than `POST` |
 
 ### Use a token
 
@@ -111,7 +123,8 @@ Example response `200 OK` (same shape as the password grant; the
   "access_token": "<new JWT, abbreviated>",
   "expires_in": 900,
   "token_type": "Bearer",
-  "refresh_token": "<the same refresh token>"
+  "refresh_token": "<the same refresh token>",
+  "scope": ""
 }
 ```
 
@@ -232,7 +245,7 @@ Error codes:
 
 | Status | Body | Cause |
 | --- | --- | --- |
-| 400 | `{"error": "invalid-request"}` | body is not JSON |
+| 400 | `{"error": "invalid-request"}` | body is not JSON (wrong or missing content type) |
 | 422 | `{"error": "validation-failed", "fields": {...}}` | missing or invalid fields; `fields` maps field names to messages |
 
 ### View a user: `GET /api/users/<id>`
@@ -260,10 +273,11 @@ Example response `200 OK`:
 - Private fields such as `email` are never included here; use
   `GET /api/settings` for your own data.
 - The query parameter `extended` adds three fields:
-  - `distanceFlights`: the user's longest rankable flight per distance class,
-    as `{"50km": {...}, "100km": {...}, "300km": {...}, "500km": {...},
-    "700km": {...}, "1000km": {...}, "largest": {...}}`, each entry either
-    `null` or `{"id": ..., "scoreDate": "YYYY-MM-DD", "distance": <meters>}`.
+  - `distanceFlights`: for each distance class (`50km`, `100km`, `300km`,
+    `500km`, `700km`, `1000km`), the **earliest-landed** rankable flight that
+    reaches at least that distance, plus `largest`, the longest rankable
+    flight. Each entry is either `null` or
+    `{"id": ..., "scoreDate": "YYYY-MM-DD", "distance": <meters>}`.
   - `stats`: rankable flights of the last 365 days as
     `{"flights": <count>, "distance": <meters>, "duration": <seconds>}`.
   - `takeoffLocations`: list of `[longitude, latitude]` pairs.
@@ -351,16 +365,16 @@ If the signed-in user is an **admin**, no email is sent and the response
 contains the recovery link instead:
 
 ```json
-{"url": "/users/recover?key=1a2b3c4d"}
+{"url": "https://skylines.aero/users/recover?key=1a2b3c4d"}
 ```
 
-(The server currently builds this as an absolute URL with a hardcoded origin.)
+(The server currently hardcodes this absolute URL, including the origin.)
 
 Error codes for step 1:
 
 | Status | Body | Cause |
 | --- | --- | --- |
-| 400 | `{"error": "invalid-request"}` | body is not JSON |
+| 400 | `{"error": "invalid-request"}` | body is not JSON (wrong or missing content type) |
 | 422 | `{"error": "validation-failed", "fields": {...}}` | invalid email field |
 | 422 | `{"error": "email-unknown"}` | no user with this email address |
 | 503 | `{"error": "mail-service-unavailable"}` | the mail server could not be reached |
@@ -392,6 +406,7 @@ Error codes for step 2:
 
 | Status | Body | Cause |
 | --- | --- | --- |
+| 400 | `{"error": "invalid-request"}` | body is not JSON; checked before the step is dispatched, shared with step 1 |
 | 422 | `{"error": "validation-failed", "fields": {...}}` | invalid `recoveryKey`/`password` fields |
 | 422 | `{"error": "recovery-key-unknown"}` | no user with this recovery key |
 
@@ -447,8 +462,14 @@ Error codes:
 > its own issue because it affects the frontend and other clients.
 
 Authentication: **required**. Makes the signed-in user follow the given user
-and creates a notification for the followed user. Following yourself is
-silently ignored; following someone twice is a no-op.
+and creates a notification for the followed user.
+
+Edge-case behavior, verified against the code: the follow **relation** is not
+duplicated — following yourself or following someone you already follow adds
+no new relation. However, the follower **event and notification are created
+unconditionally**, so a self-follow or a repeat follow still produces a new
+event and notification (a self-follow notifies yourself). This side effect
+looks unintended and may change; no test covers it.
 
 Example response `200 OK`:
 
@@ -582,7 +603,7 @@ Error codes:
 
 | Status | Body | Cause |
 | --- | --- | --- |
-| 400 | `{"error": "invalid-request"}` | body is not JSON |
+| 400 | `{"error": "invalid-request"}` | body is not JSON (wrong or missing content type) |
 | 401 | `{"error": "invalid_token", ...}` | not signed in or invalid token |
 | 403 | `{"error": "wrong-password"}` | `currentPassword` does not match |
 | 422 | `{"error": "validation-failed", "fields": {...}}` | invalid field values |
@@ -669,7 +690,7 @@ Error codes:
 
 | Status | Body | Cause |
 | --- | --- | --- |
-| 400 | `{"error": "invalid-request"}` | body is not JSON |
+| 400 | `{"error": "invalid-request"}` | body is not JSON (wrong or missing content type) |
 | 400 | `{"error": "password-missing"}` | no `password` field sent |
 | 401 | `{"error": "invalid_token", ...}` | not signed in or invalid token |
 | 403 | `{"error": "wrong-password"}` | password does not match |
