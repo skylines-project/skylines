@@ -5,6 +5,17 @@ All notable user-facing changes to SkyLines are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - Unreleased
+
+### Added
+
+- Club owners and site admins can hand over clubs to current members, remove members, and disband clubs without deleting pilot accounts or flights
+- Club owners must hand over or disband a club before leaving it or switching to another club
+
+### Changed
+
+- Only the current owner and site admins can edit club details; ordinary members can no longer edit them, and a club without a current owner needs a site admin to assign one
+
 ## [0.3.2] - 2026-12-28
 
 ### Fixed

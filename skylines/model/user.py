@@ -237,6 +237,10 @@ class User(db.Model):
     def is_manager(self):
         return self.admin
 
+    @property
+    def owns_current_club(self):
+        return self.club is not None and self.club.owner_id == self.id
+
     ##############################
 
     def generate_recover_key(self, ip):

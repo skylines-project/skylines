@@ -7,3 +7,7 @@ export function getSession(schema) {
   let user = schema.users.find(session.userId);
   return { session, user };
 }
+
+export function ownsCurrentClub(user) {
+  return Boolean(user && user.club && user.club.owner && String(user.club.owner.id) === String(user.id));
+}

@@ -5,14 +5,14 @@
   <div class="panel-body">
     <form {{action (perform saveTask) on="submit"}}>
       {{#if error}}
-        <BsAlert @type="danger" @dismissible={{false}}>
+        <BsAlert @type="danger" @dismissible={{false}} data-test-choose-club-error>
           {{#if messageKey}}{{t messageKey error=error}}{{else}}{{error}}{{/if}}
         </BsAlert>
       {{else if messageKey}}
         <BsAlert @type="success" @dismissible={{false}}>{{t messageKey}}</BsAlert>
       {{/if}}
 
-      <div class="form-group">
+      <div class="form-group" data-test-choose-club>
         <label class="control-label">{{t "club"}}</label>
 
         <PowerSelect
@@ -29,7 +29,7 @@
         </PowerSelect>
       </div>
 
-      <button class="btn btn-primary btn-block" type="submit" disabled={{or saveTask.isRunning}}>
+      <button class="btn btn-primary btn-block" type="submit" disabled={{or saveTask.isRunning}} data-test-choose-club-submit>
         {{t (if saveTask.isRunning "changing" "change")}}
       </button>
     </form>

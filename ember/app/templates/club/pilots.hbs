@@ -3,6 +3,10 @@
     <h1>{{t "members-of-CLUB" htmlSafe=true club=club.name clubURL=(href-to "club" club.id)}}</h1>
   </div>
 
+  {{#if error}}
+    <BsAlert @type="danger" @dismissible={{false}}>{{error}}</BsAlert>
+  {{/if}}
+
   <div class="row">
     <div class="col-md-12">
       <table class="table table-striped">
@@ -18,6 +22,11 @@
               <LinkTo @route="user" @model={{user.id}}>{{user.name}}</LinkTo>
 
               <div class="pull-right">
+                {{#if (and club.isWritable (not-eq user.id club.owner.id))}}
+                  <button type="button" class="btn btn-default btn-sm" {{on "click" (fn (mut removeUser) user)}} data-test-remove-member={{user.id}}>
+                    {{t "remove-member"}}
+                  </button>
+                {{/if}}
                 <LinkTo @route="flights.pilot" @model={{user.id}} class="btn btn-default btn-sm">{{svg-jar "plane" class="fa-svg"}} {{t "flights"}}</LinkTo>
                 <LinkTo @route="statistics.pilot" @model={{user.id}} class="btn btn-default btn-sm">{{svg-jar "bar-chart" class="fa-svg"}} {{t "statistics"}}</LinkTo>
               </div>
@@ -28,4 +37,19 @@
       </table>
     </div>
   </div>
+
+  <BsModal @open={{removeUser}} @onSubmit={{perform removeTask}} @onHide={{action (mut removeUser) null}} as |modal|>
+    <modal.header>
+      <h4 class="modal-title">{{t "remove-member"}}</h4>
+    </modal.header>
+
+    <modal.body>
+      <p>{{t "remove-member-confirmation-text"}}</p>
+    </modal.body>
+
+    <modal.footer>
+      <BsButton @onClick={{action modal.submit}} disabled={{removeTask.isRunning}} @type="danger" data-test-remove-member-confirm>{{t "yes"}}</BsButton>
+      <BsButton @onClick={{action modal.close}} disabled={{removeTask.isRunning}}>{{t "no"}}</BsButton>
+    </modal.footer>
+  </BsModal>
 </BasePage>

@@ -1,6 +1,6 @@
 import { Response } from 'ember-cli-mirage';
 
-import { getSession } from '../utils/session';
+import { getSession, ownsCurrentClub } from '../utils/session';
 
 export function register(server) {
   server.get('/api/settings', function (schema) {
@@ -19,6 +19,22 @@ export function register(server) {
     }
 
     let data = JSON.parse(request.requestBody);
+
+    if ('clubId' in data) {
+      let currentClubId = user.club ? String(user.club.id) : null;
+      let newClubId = data.clubId === null ? null : String(data.clubId);
+      if (newClubId !== currentClubId && ownsCurrentClub(user)) {
+        return new Response(422, {}, { error: 'owner-must-transfer' });
+      }
+
+      let club = newClubId === null ? null : schema.clubs.find(newClubId);
+      if (newClubId !== null && !club) {
+        return new Response(422, {}, { error: 'unknown-club' });
+      }
+      if (newClubId !== currentClubId) {
+        user.update({ club });
+      }
+    }
 
     if ('email' in data) {
       let { email } = data;
@@ -46,7 +62,6 @@ export function register(server) {
     }
 
     // TODO password update
-    // TODO club update
 
     return new Response(200, {}, {});
   });
