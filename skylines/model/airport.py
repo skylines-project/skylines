@@ -40,6 +40,9 @@ class Airport(db.Model):
     def __unicode__(self):
         return self.name
 
+    def __str__(self):
+        return unicode_to_str(self.name)
+
     def __repr__(self):
         return unicode_to_str("<Airport: id=%s name='%s'>" % (self.id, self.name))
 
