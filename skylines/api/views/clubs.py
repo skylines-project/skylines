@@ -1,4 +1,4 @@
-from flask import Blueprint, request
+from flask import Blueprint, request, abort
 from sqlalchemy import func
 
 from skylines.api.json import jsonify
@@ -135,7 +135,7 @@ def remove_member(club_id, user_id):
 
     user = get_requested_record(User, user_id)
     if user.club_id != club.id:
-        return jsonify(), 404
+        abort(404)
 
     if club.owner_id == user.id:
         return jsonify(error="owner-must-transfer"), 422

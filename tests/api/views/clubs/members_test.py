@@ -53,6 +53,10 @@ def test_remove_non_member_is_404(db_session, client, club_roles):
         headers=auth_for(actor),
     )
     assert res.status_code == 404
+    assert res.json == {
+        "message": "The requested URL was not found on the server. "
+        "If you entered the URL manually please check your spelling and try again."
+    }
     assert User.get(outsider.id).club_id is None
 
     res = client.delete(
