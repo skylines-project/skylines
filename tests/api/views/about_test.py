@@ -35,8 +35,9 @@ def test_changelog(client):
     assert "## [0.3.0]" in content
     assert "## [0.3.1]" in content
     assert "## [0.3.2]" in content
+    assert "## [0.4.0]" in content
 
     latest = res.json["latest"]
-    assert latest["title"].startswith(u"0.3.2")
+    assert latest["title"].startswith(u"0.4.0")
     assert isinstance(latest["items"], list)
     assert 1 <= len(latest["items"]) <= 3
