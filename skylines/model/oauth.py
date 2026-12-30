@@ -62,6 +62,14 @@ class RefreshToken(db.Model):
     )
     user = db.relationship("User", foreign_keys=[user_id])
     refresh_token = db.Column(db.String(255), unique=True)
+    # Database defaults keep new and old writers consistent during rolling deploys.
+    created_at = db.Column(db.DateTime, nullable=False, server_default=db.text("NOW()"))
+    expires_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        server_default=db.text("NOW() + INTERVAL '30 days'"),
+        index=True,
+    )
     scopes = []
 
     def delete(self):
