@@ -9,9 +9,9 @@ SkyLines is an open-source web platform for soaring/gliding pilots to share flig
 
 ## Tech Stack
 
-- **Backend:** Python 2.7, Flask 1.1.2, Gunicorn
+- **Backend:** Python 3.12, Flask 1.1.2, Gunicorn
 - **Database:** PostgreSQL 10 + PostGIS 2.5, SQLAlchemy + GeoAlchemy2, Alembic migrations
-- **Task queue:** Celery 3.x + Redis
+- **Task queue:** Celery 5.x + Redis
 - **Live tracking:** gevent UDP server (XCSoar binary protocol)
 - **Frontend:** Ember.js 3.24 (Glimmer components), Bootstrap 3, OpenLayers 5, Cesium
 - **Auth:** OAuth 2 via flask-oauthlib (JWT-style access tokens)
@@ -50,7 +50,7 @@ tests/                     # pytest backend test suite
 mapproxy/                  # MapProxy config (mapproxy.yaml)
 mapserver/                 # MapServer map files (airspace, airports, MWP)
 docker/                    # Docker support files (Caddyfile, DB init SQL)
-Dockerfile                 # Multi-stage: node:14-buster (frontend) + debian:buster-slim (backend)
+Dockerfile                 # Multi-stage: node:20-bookworm (frontend) + python:3.12-slim-trixie (backend)
 docker-compose.yml         # Full stack: db, redis, api, worker, tracking, mapproxy, caddy, migrate
 docker-compose.override.yml # Dev overrides: volume mounts, debug ports, dev server
 manage.py                  # CLI entry point (Flask CLI / click)
@@ -75,7 +75,7 @@ Production requires four processes: web app (Gunicorn), Celery worker, tracking 
 
 The entire stack runs in containers via `docker compose up`:
 
-- **Dockerfile** — multi-stage build: `node:14-buster` builds the Ember frontend, `debian:buster-slim` provides Python 2.7 + MapServer for the backend
+- **Dockerfile** — multi-stage build: `node:20-bookworm` builds the Ember frontend, `python:3.12-slim-trixie` provides the Python 3.12 backend
 - **docker-compose.yml** — 7 services: `db` (PostGIS 10), `redis`, `api` (Flask + Gunicorn), `worker` (Celery), `tracking` (gevent UDP), `mapproxy` (tile server), `caddy` (reverse proxy on :80), plus a `migrate` init container
 - **docker-compose.override.yml** — dev overrides: source volume mounts, Flask dev server, exposed DB/Redis ports
 - **config/docker.py** — env-var-driven config (`DATABASE_URL`, `REDIS_URL`, paths) for container deployment

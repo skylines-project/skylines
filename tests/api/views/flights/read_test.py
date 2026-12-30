@@ -1,4 +1,3 @@
-import sys
 from datetime import datetime
 
 import pytest
@@ -115,11 +114,7 @@ def test_basic_flight_json(db_session, client):
                 u"registration": u"LY-KDR",
             },
             # XCSoar 0.7.0 and upstream differ by 1 m at one point
-            u"barogram_h": (
-                u"cH??D?EKOk@o@U}@k@OGUIEg@c@S[KIKKKI[]_@a@WSGYQk@"
-                if sys.version_info[0] == 2
-                else u"cH??D?EKOk@m@W}@k@OGUIEg@c@S[KIKKKI[]_@a@WSGYQk@"
-            ),
+            u"barogram_h": u"cH??D?EKOk@m@W}@k@OGUIEg@c@S[KIKKKI[]_@a@WSGYQk@",
             u"barogram_t": u"ik_A{B{@gASISSg@]S]]IIIIMIIISIIISIIIIIIIIIIII",
             u"contests": Unordered(
                 [

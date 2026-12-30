@@ -5,7 +5,10 @@ alwaysApply: true
 
 # Lessons Learned
 
-## Debian Buster (Python 2.7 host)
+## Historical Debian Buster (Python 2.7 host)
+
+The current runtime is Python 3.12 on Debian trixie; keep these notes only for
+older images and the Black 20.8b1 lint container.
 
 - Buster is archived. Always rewrite `/etc/apt/sources.list` to use `archive.debian.org` before `apt-get update`.
 - `python-pip` ships an old pip; `pipenv==2020.11.15` is the last version supporting Python 2.7.
@@ -20,9 +23,9 @@ alwaysApply: true
 
 ## GitHub Actions CI
 
-- Python 2.7 and 3.6 are no longer available via `actions/setup-python`. Use the `container:` directive with a Buster-based image instead.
+- The backend runs in the main Dockerfile's Python 3.12 image; only the Black 20.8b1 lint job still uses a Python 3.6 Buster container.
 - For backend tests, use `services:` to run PostGIS and Redis sidecars. Set `POSTGRES_DB` to the test database name so PostGIS auto-enables its extensions on it.
-- Set `REDIS_URL=redis://redis:6379/0` in the backend job env so Celery can queue tasks. Without this, `_reanalyse_if_needed` falls back to synchronous `analyse_flight` which reads IGC files that don't exist in tests → IOError.
+- For the Docker-based backend job, publish the db/redis ports and set `PGHOST=127.0.0.1` and `REDIS_URL=redis://127.0.0.1:6379/0`. Unset `SKYLINES_CONFIG` in the test container so `config/testing.py` inherits `DEBUG=True` from the default config. Without `REDIS_URL`, `_reanalyse_if_needed` can fall back to synchronous `analyse_flight` and read nonexistent IGC files.
 - `black==20.8b1` requires Python 3.6. Run it in a `python:3.6-buster` container. Both the Python and Buster images need the `archive.debian.org` apt fix for `ca-certificates`.
 - All new Python files (e.g. `config/docker.py`) must be formatted with `black` before pushing, or the lint job will fail.
 - Frontend jobs need Python <= 3.10 for `node-gyp` — the `iltorb` native module uses `open(path, 'rU')` which was removed in Python 3.11. Use `actions/setup-python@v5` with `python-version: '3.10'` before `volta-cli/action`.

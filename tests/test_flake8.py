@@ -4,7 +4,7 @@ from subprocess import CalledProcessError, check_output as run
 
 FLAKE8_COMMAND = "flake8"
 
-FLAKE8_INPUTS = ["skylines", "tests"]
+FLAKE8_INPUTS = ["skylines", "tests", ".github/scripts"]
 
 
 def pytest_generate_tests(metafunc):

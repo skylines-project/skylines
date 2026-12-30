@@ -54,7 +54,7 @@ See `.cursor/rules/` for detailed conventions:
 - `git-conventions.mdc` - Commit message format and branch hygiene
 - `lean-maintainable.mdc` - Code bar and Ponytail principles
 - `project-overview.mdc` - Tech stack and codebase map
-- `backend-python.mdc` - Python 2.7 / Flask patterns
+- `backend-python.mdc` - Python 3.12 / Flask patterns
 - `frontend-ember.mdc` - Ember.js / Glimmer conventions
 - `database.mdc` - PostgreSQL / PostGIS / SQLAlchemy
 - `api.mdc` - REST API design

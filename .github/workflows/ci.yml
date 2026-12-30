@@ -43,8 +43,7 @@ jobs:
               - 'migrations/**'
               - 'mapserver/**'
               - 'Pipfile*'
-              - 'requirements-python3.txt'
-              - 'docker/xcsoar-python3-builder.Dockerfile'
+              - '.github/scripts/**'
               - '*.py'
               - 'AUTHORS.md'
               - 'LICENSE'
@@ -71,7 +70,9 @@ jobs:
               - 'tests/lib/xcsoar/**'
               - 'tests/data/*.igc'
               - 'tests/data/igcs.zip'
-              - 'docker/xcsoar-python3-builder.Dockerfile'
+              - 'Dockerfile'
+              - '.dockerignore'
+              - 'Pipfile*'
               - '.github/workflows/ci.yml'
 
   frontend:
@@ -120,9 +121,6 @@ jobs:
     needs: [changes]
     if: always() && (github.event_name != 'pull_request' || (needs.changes.result == 'success' && needs.changes.outputs.backend == 'true'))
 
-    container:
-      image: debian:buster-slim
-
     services:
       db:
         image: postgis/postgis:12-2.5
@@ -130,6 +128,8 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: skylines_test
+        ports:
+          - 5432:5432
         options: >-
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s
@@ -137,6 +137,8 @@ jobs:
           --health-retries 10
       redis:
         image: redis:8-alpine
+        ports:
+          - 6379:6379
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 5s
@@ -144,118 +146,58 @@ jobs:
           --health-retries 10
 
     env:
-      PGHOST: db
+      PGHOST: 127.0.0.1
       PGUSER: postgres
       PGPASSWORD: postgres
-      REDIS_URL: redis://redis:6379/0
-      PIP_CACHE_DIR: /tmp/pip-cache
+      REDIS_URL: redis://127.0.0.1:6379/0
 
     steps:
-      - name: Install system dependencies
-        run: |
-          echo "deb http://archive.debian.org/debian buster main" > /etc/apt/sources.list
-          echo "deb http://archive.debian.org/debian-security buster/updates main" >> /etc/apt/sources.list
-          apt-get update
-          apt-get install -y --no-install-recommends \
-            git ca-certificates \
-            python2.7 python-pip python-setuptools python-wheel python-dev \
-            build-essential libpq-dev libgeos-dev libproj-dev libffi-dev libssl-dev \
-            libboost-python-dev zlib1g-dev cmake \
-            postgresql-client python-gdal
-
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Cache pip
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+      - name: Build backend test image
+        uses: docker/build-push-action@0adf9959216b96bec444f325f1e493d4aa344497 # v6.14.0
         with:
-          path: /tmp/pip-cache
-          key: ${{ runner.os }}-pip-${{ hashFiles('Pipfile.lock') }}
-
-      - name: Verify Pipfile.lock is in sync
-        run: |
-          pip install toml==0.10.2
-          # Verify the lockfile hash matches Pipfile using pipenv's algorithm:
-          # JSON(sorted keys, compact separators) of
-          # {_meta: {sources, requires}, default: packages, develop: dev-packages}
-          python2 << 'EOF'
-          from __future__ import print_function
-          import json, sys, hashlib, toml
-
-          with open('Pipfile') as f:
-              config = toml.load(f)
-
-          data = {
-              '_meta': {
-                  'sources': config.get('source', []),
-                  'requires': config.get('requires', {})
-              },
-              'default': config.get('packages', {}),
-              'develop': config.get('dev-packages', {}),
-          }
-          content = json.dumps(data, sort_keys=True, separators=(',', ':'))
-          expected_hash = hashlib.sha256(content.encode('utf8')).hexdigest()
-
-          with open('Pipfile.lock') as f:
-              lock = json.load(f)
-          lock_hash = lock.get('_meta', {}).get('hash', {}).get('sha256', '')
-
-          if expected_hash != lock_hash:
-              print('::error::Pipfile.lock is out of sync with Pipfile')
-              print('Expected (from Pipfile): ' + expected_hash)
-              print('Found (in Pipfile.lock): ' + lock_hash)
-              print("Run 'pipenv lock' locally and commit the updated Pipfile.lock")
-              sys.exit(1)
-          print('Pipfile.lock hash verified: ' + lock_hash[:8])
-          EOF
-
-      - name: Install Python dependencies
-        run: |
-          # Export pinned requirements with hashes from Pipfile.lock for
-          # strict reproducible install. This avoids `pipenv lock -r` which
-          # silently re-locks when the hash drifts.
-          python2 << 'EOF'
-          from __future__ import print_function
-          import json
-          with open('Pipfile.lock') as f:
-              lock = json.load(f)
-          # Deduplicate packages across default and develop sections
-          packages = {}
-          for section in ('default', 'develop'):
-              for name, info in lock.get(section, {}).items():
-                  if name.lower() == 'xcsoar':
-                      continue
-                  packages[name.lower()] = (name, info)
-          lines = []
-          for name, info in packages.values():
-              version = info.get('version', '')
-              extras = info.get('extras', [])
-              markers = info.get('markers', '')
-              hashes = info.get('hashes', [])
-              # Build requirement line: name[extras]==version
-              req = name
-              if extras:
-                  req += '[' + ','.join(extras) + ']'
-              req += version
-              if markers:
-                  req += ' ; ' + markers
-              # Hashes in Pipfile.lock are already prefixed with 'sha256:'
-              for h in hashes:
-                  req += ' --hash=' + h
-              lines.append(req)
-          with open('/tmp/requirements.txt', 'w') as f:
-              f.write('\n'.join(sorted(lines, key=lambda x: x.lower())))
-          print('Exported %d packages from Pipfile.lock' % len(lines))
-          EOF
-          # alembic and mako only have sdist (.tar.gz) hashes recorded in Pipfile.lock
-          pip install --require-hashes --no-deps --no-binary=alembic,mako -r /tmp/requirements.txt
-          pip install xcsoar==0.7.0
+          context: .
+          target: backend-test
+          push: false
+          load: true
+          tags: skylines:backend-test
+          cache-from: type=gha,scope=xcsoar-py3-ci
+          cache-to: type=gha,mode=max,scope=xcsoar-py3-ci
 
       - name: Setup test database extensions
         run: |
-          psql -h db -U postgres -d skylines_test -c "CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;"
+          docker run --rm --network host \
+            -e PGPASSWORD=postgres \
+            postgis/postgis:12-2.5 \
+            psql -h 127.0.0.1 -U postgres -d skylines_test \
+            -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;"
 
-      - name: Run tests
-        run: py.test -vv --color=yes --cov=skylines --cov-report term-missing:skip-covered
+      - name: Run tests and check known failures
+        run: |
+          rm -rf /tmp/skylines-backend-junit
+          mkdir -p /tmp/skylines-backend-junit
+          chmod 0777 /tmp/skylines-backend-junit
+          docker run --rm --network host \
+            -e SECRET_KEY=ci-test \
+            -e PGHOST \
+            -e PGUSER \
+            -e PGPASSWORD \
+            -e REDIS_URL \
+            -v /tmp/skylines-backend-junit:/results \
+            skylines:backend-test \
+            sh -c '
+              unset SKYLINES_CONFIG
+              python -m pytest -vv --color=no -ra \
+                --cov=skylines --cov-report term-missing:skip-covered \
+                --junitxml=/results/results.xml
+              pytest_rc=$?
+              python .github/scripts/check_known_failures.py \
+                /results/results.xml --pytest-exit-code "$pytest_rc"
+            '
 
   backend-lint:
     name: Backend (Lint)
@@ -276,7 +218,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - run: pip install black==20.8b1
-      - run: black config migrations skylines tests ./*.py --check
+      - run: black config migrations skylines tests .github/scripts ./*.py --check
 
   pre-commit:
     name: Pre-commit
@@ -343,7 +285,8 @@ jobs:
           docker run --rm -e SECRET_KEY=ci-test --entrypoint sh skylines:ci -c "
             set -e
             python --version
-            python2 --version
+            python -c 'import sys; assert sys.version_info[:2] == (3, 12); import xcsoar'
+            echo Python 3.12 and xcsoar OK
             gunicorn --version
             celery --version
             python manage.py --help >/dev/null
@@ -361,91 +304,14 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
 
-      - name: Build and test XCSoar Python 3 module recipe
+      - name: Build and test XCSoar Python 3 module
         uses: docker/build-push-action@0adf9959216b96bec444f325f1e493d4aa344497 # v6.14.0
         with:
           context: .
-          file: docker/xcsoar-python3-builder.Dockerfile
-          target: test
+          target: xcsoar-test
           push: false
           cache-from: type=gha,scope=xcsoar-py3-ci
           cache-to: type=gha,mode=max,scope=xcsoar-py3-ci
-
-  # Non-blocking: omitted from CI Gate. Failures show what #2714 still has to port.
-  backend-python3:
-    name: Backend (Python 3.12)
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    needs: [changes]
-    if: always() && (github.event_name != 'pull_request' || (needs.changes.result == 'success' && needs.changes.outputs.backend == 'true'))
-
-    services:
-      db:
-        image: postgis/postgis:12-2.5
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: skylines_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-      redis:
-        image: redis:8-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-
-    env:
-      PGHOST: 127.0.0.1
-      PGUSER: postgres
-      PGPASSWORD: postgres
-      REDIS_URL: redis://127.0.0.1:6379/0
-
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
-
-      - name: Build XCSoar Python 3 module
-        uses: docker/build-push-action@0adf9959216b96bec444f325f1e493d4aa344497 # v6.14.0
-        with:
-          context: .
-          file: docker/xcsoar-python3-builder.Dockerfile
-          target: output
-          outputs: type=local,dest=/tmp/xcsoar-out
-          cache-from: type=gha,scope=xcsoar-py3-ci
-          cache-to: type=gha,mode=max,scope=xcsoar-py3-ci
-
-      - name: Install dependencies and run tests
-        run: |
-          # Same Python/Debian series as docker/xcsoar-python3-builder.Dockerfile
-          docker run --rm --network host \
-            -e PGHOST -e PGUSER -e PGPASSWORD -e REDIS_URL \
-            -v /tmp/xcsoar-out/xcsoar.so:/usr/local/lib/python3.12/site-packages/xcsoar.so:ro \
-            -v "$PWD:/skylines" \
-            -w /skylines \
-            python:3.12-slim-trixie \
-            bash -c '
-              set -e
-              apt-get update
-              apt-get install -y --no-install-recommends \
-                libfmt10 libpq-dev libgeos-dev libproj-dev libffi-dev \
-                build-essential python3-dev postgresql-client
-              python -m pip install -r requirements-python3.txt
-              python -c "import xcsoar; print(\"xcsoar module OK\")"
-              psql -h "$PGHOST" -U postgres -d skylines_test \
-                -c "CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;"
-              python -m pytest -vv --color=no -ra
-            '
 
   docker-compose-validate:
     name: Docker Compose Validate
