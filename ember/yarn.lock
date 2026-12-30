@@ -11887,10 +11887,10 @@ ol@5.3.3:
     pixelworks "1.1.0"
     rbush "2.0.2"
 
-olcs@2.12.0:
-  version "2.12.0"
-  resolved "https://registry.yarnpkg.com/olcs/-/olcs-2.12.0.tgz#481031d9a47b8473aa7a36194f3c166cded79862"
-  integrity sha512-1aED3kk33OeGQh3uvTEAHdRBWXrGLb8kFT+UdmHEkHYttPLsvHpVvz/GSndj32e2MtNcCM/IjGus4fVxpNOczA==
+olcs@2.10.0:
+  version "2.10.0"
+  resolved "https://registry.yarnpkg.com/olcs/-/olcs-2.10.0.tgz#f67969c6f77692ad3dccc747c2c2306db8ff9065"
+  integrity sha512-K5kiDb/ni4xXmR8LFCYEFhU5AJ9FtnU9BBHcGQ1gdhD2xgHCRZD3o3tNx52ClqK/KhhfhXZVdrUtvZ8SrIQ6GA==
 
 on-finished@^2.4.1, on-finished@~2.4.1:
   version "2.4.1"
