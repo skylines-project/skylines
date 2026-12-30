@@ -436,6 +436,57 @@ def test_future_timestamp_beyond_window_uses_server_time(server, test_user):
     assert fix.time == now_dt
 
 
+# --- TRAFFIC_REQUEST club-less tests ---
+
+
+def test_traffic_request_club_only_without_club_sends_no_reply(server, db_session):
+    """CLUB-only request from a pilot without a club sends no reply"""
+    requester = create_pilot(
+        db_session, user_id=10, tracking_key=0x1111, first_name=u"Req"
+    )
+    other = create_pilot(db_session, user_id=20, tracking_key=0x2222, first_name=u"Oth")
+    _add_fix(db_session, other, datetime.utcnow() - timedelta(minutes=5))
+
+    message = create_traffic_request_message(
+        requester.tracking_key, _server.TRAFFIC_FLAG_CLUB
+    )
+    replies = capture_replies(server)
+    server.handle(message, HOST_PORT)
+
+    assert replies == []
+
+
+def test_traffic_request_followees_and_club_without_club_only_followees(
+    server, db_session
+):
+    """FOLLOWEES|CLUB from a club-less pilot returns only followed fixes"""
+    requester = create_pilot(
+        db_session, user_id=10, tracking_key=0x1111, first_name=u"Req"
+    )
+    followee = create_pilot(
+        db_session, user_id=20, tracking_key=0x2222, first_name=u"Fol"
+    )
+    stranger = create_pilot(
+        db_session, user_id=30, tracking_key=0x3333, first_name=u"Str"
+    )
+    Follower.follow(requester, followee)
+    db_session.commit()
+
+    now = datetime.utcnow()
+    _add_fix(db_session, followee, now - timedelta(minutes=5))
+    _add_fix(db_session, stranger, now - timedelta(minutes=3))
+
+    flags = _server.TRAFFIC_FLAG_FOLLOWEES | _server.TRAFFIC_FLAG_CLUB
+    message = create_traffic_request_message(requester.tracking_key, flags)
+    replies = capture_replies(server)
+    server.handle(message, HOST_PORT)
+
+    assert len(replies) == 1
+    records = _traffic_records(replies[0])
+    assert len(records) == 1
+    assert records[0][0] == followee.id
+
+
 # --- USER_NAME_REQUEST tests ---
 
 

@@ -175,7 +175,7 @@ class TrackingServer(DatagramServer):
 
             or_filters.append(TrackingFix.pilot_id.in_(subq))
 
-        if flags & TRAFFIC_FLAG_CLUB:
+        if flags & TRAFFIC_FLAG_CLUB and pilot.club_id is not None:
             subq = (
                 db.session.query(User.id)
                 .filter(User.club_id == pilot.club_id)
