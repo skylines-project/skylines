@@ -56,6 +56,9 @@ def create_club():
     if Club.exists(name=data.get("name")):
         return jsonify(error="duplicate-club-name"), 422
 
+    if _must_transfer_club(current_user):
+        return jsonify(error="owner-must-transfer"), 422
+
     # create the new club
     club = Club(**data)
     club.owner_id = current_user.id
@@ -93,6 +96,11 @@ def update(club_id):
     except ValidationError as e:
         return jsonify(error="validation-failed", fields=e.messages), 422
 
+    if "owner_id" in data:
+        owner = User.get(data.get("owner_id"))
+        if owner is None or owner.club_id != club.id:
+            return jsonify(error="owner-must-be-member"), 422
+
     if "name" in data:
         name = data.get("name")
 
@@ -104,6 +112,17 @@ def update(club_id):
     if "website" in data:
         club.website = data.get("website")
 
+    if "owner_id" in data:
+        club.owner_id = owner.id
+
     db.session.commit()
 
     return jsonify()
+
+
+def _must_transfer_club(user):
+    if user.club_id is None:
+        return False
+
+    club = Club.get(user.club_id)
+    return club is not None and club.owner_id == user.id

@@ -73,6 +73,10 @@ class ClubSchema(Schema):
     owner = fields.Nested(
         "skylines.schemas.schemas.UserSchema", only=("id", "name"), dump_only=True
     )
+    ownerId = fields.Integer(attribute="owner_id", allow_none=False)
+
+    class Meta(Schema.Meta):
+        load_only = ("ownerId",)
 
 
 class UserSchema(Schema):
