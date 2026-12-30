@@ -132,7 +132,8 @@ Open <http://localhost/> in a browser to see the app.
 
 `SECRET_KEY` signs the JWS (JSON Web Signature) OAuth2 access tokens. These
 tokens are stateless and verified by signature — they are **not** stored in
-the database.
+the database. Access tokens last 15 minutes and are renewed with the refresh
+token.
 
 A password change or password reset revokes that user's sessions: it bumps
 `users.token_version` (so older access tokens are rejected) and deletes their

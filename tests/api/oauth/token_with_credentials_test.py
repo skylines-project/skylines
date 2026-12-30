@@ -1,3 +1,5 @@
+import time
+
 from werkzeug.datastructures import Headers
 
 ORIGIN = "https://skylines.aero"
@@ -43,7 +45,8 @@ def test_password_401_with_wrong_credentials(client):
     assert response.json.get("error") == "invalid_grant"
 
 
-def test_password_200_with_correct_credentials(client):
+def test_password_200_with_correct_credentials(client, app):
+    before = int(time.time())
     response = client.post(
         "/oauth/token",
         data={
@@ -52,8 +55,12 @@ def test_password_200_with_correct_credentials(client):
             "password": "secret123",
         },
     )
+    after = int(time.time())
     assert response.status_code == 200
     assert response.json.get("access_token")
-    assert response.json.get("expires_in")
+    assert response.json.get("expires_in") == 900
     assert response.json.get("token_type") == "Bearer"
     assert response.json.get("refresh_token")
+
+    payload = app.jws.loads(response.json["access_token"])
+    assert before + 900 <= payload["exp"] <= after + 900

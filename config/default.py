@@ -9,6 +9,9 @@ base = os.path.abspath(os.path.join(here, ".."))
 DEBUG = True
 SECRET_KEY = "skylines"
 
+# Logged-out browsers keep a valid access token until it expires (stateless JWS).
+OAUTH2_PROVIDER_TOKEN_EXPIRES_IN = 900
+
 SMTP_SERVER = "localhost"
 EMAIL_FROM = "SkyLines <no-reply@skylines.aero>"
 
