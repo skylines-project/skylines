@@ -34,7 +34,7 @@ The `test` stage runs two suites on Python 3.12. The `XCSoar Python 3` CI job
 builds that stage when the wrapper, its tests, the IGC fixtures they use, the
 recipe Dockerfile, or the CI workflow change.
 
-- `tests/lib/xcsoar/` (22 tests) runs the unmodified wrapper and models,
+- `tests/lib/xcsoar/` (23 tests) runs the unmodified wrapper and models,
   without a database. The same tests run against `xcsoar==0.7.0` on Python 2.7.
   `real_flight_test.py` analyses the recorded flights `tests/data/simple.igc`
   and `tests/data/2018-04-14-fla-6ng-01.igc` and repeats the `xcsoar` calls
@@ -54,11 +54,11 @@ for dependencies such as Celery 3, which does not install on Python 3.12.
 
 The upstream module rejects floats wherever it expects integers
 (`PyLong_AsLong`), while Python 2 truncated them. Passing a float to
-`Flight()` or to `encode(method="signed")` raises `SystemError`. Before
-switching, cast these values with `int()`, or have upstream accept floats:
+`Flight()` or to `encode(method="signed")` raises `SystemError`. These
+call sites now cast with `int()` so behaviour matches Python 2 truncation:
 
-- `skylines/lib/xcsoar_/flightpath.py`: `get_elevation()` stores float
-  elevations, which then reach `Flight()` in `analysis.py` and
+- `skylines/lib/xcsoar_/flightpath.py`: `get_elevation()` stores elevations
+  as ints before they reach `Flight()` in `analysis.py` and
   `model/airspace.py`.
 - `skylines/api/views/upload.py`: the altitudes passed to `encode()`.
 - `skylines/api/views/flights.py`: the elevations passed to `encode()`.

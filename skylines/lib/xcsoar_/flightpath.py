@@ -154,11 +154,12 @@ def get_elevation(fixes):
             elev = prev.elevation + (current.elevation - prev.elevation) / (
                 (current.location_id - prev.location_id) * shortener
             ) * (j - (prev.location_id - 1) * shortener)
-            fixes_copy[j][11] = elev
+            # The Python 3 xcsoar module only accepts integers
+            fixes_copy[j][11] = int(elev)
 
         prev = current
 
     if len(q) and q[-1].elevation:
-        fixes_copy[-1][11] = q[-1].elevation
+        fixes_copy[-1][11] = int(q[-1].elevation)
 
     return fixes_copy
