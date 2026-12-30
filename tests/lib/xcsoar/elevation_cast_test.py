@@ -5,6 +5,7 @@ from collections import namedtuple
 from datetime import datetime
 
 import xcsoar
+
 try:
     from unittest.mock import MagicMock, patch
 except ImportError:

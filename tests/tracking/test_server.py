@@ -2,6 +2,7 @@
 from __future__ import absolute_import
 
 import pytest
+
 try:
     from unittest.mock import Mock, patch
 except ImportError:

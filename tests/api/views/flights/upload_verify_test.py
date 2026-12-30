@@ -2,6 +2,7 @@
 from datetime import datetime
 
 from immobilus import immobilus
+
 try:
     from unittest.mock import call, patch
 except ImportError:

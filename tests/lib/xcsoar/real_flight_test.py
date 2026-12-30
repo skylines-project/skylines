@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta
 
 import xcsoar
 from flask import Flask
+
 try:
     from unittest.mock import patch
 except ImportError:
