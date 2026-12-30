@@ -215,6 +215,26 @@ def test_upload_multiple(db_session, client):
     )
 
 
+def test_upload_duplicate_file(db_session, client):
+    john = users.john()
+    db_session.add(john)
+    db_session.commit()
+
+    data = dict(pilotId=john.id, files=(igcs.simple_path,))
+
+    first = client.post("/flights/upload", headers=auth_for(john), data=data)
+    assert first.status_code == 200
+    assert first.json["results"][0]["status"] == 0
+    first_flight_id = first.json["results"][0]["flight"]["id"]
+
+    second = client.post("/flights/upload", headers=auth_for(john), data=data)
+    assert second.status_code == 200
+    assert second.json["results"][0]["status"] == 1
+    assert second.json["results"][0]["flight"]["id"] == first_flight_id
+    assert second.json["results"][0]["trace"] is None
+    assert second.json["results"][0]["airspaces"] is None
+
+
 def test_invalid_pilot_id(db_session, client):
     john = users.john()
     db_session.add(john)
