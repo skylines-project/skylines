@@ -51,7 +51,7 @@ def _parse_fix(pilot):
 
     try:
         fix.time = datetime.utcfromtimestamp(int(request.values["tm"]))
-    except ValueError:
+    except (ValueError, OverflowError):
         raise BadRequest("`tm` (time) has to be a POSIX timestamp.")
 
     fix.time_visible = fix.time + timedelta(minutes=pilot.tracking_delay)
