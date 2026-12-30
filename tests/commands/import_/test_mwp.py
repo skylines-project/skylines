@@ -5,7 +5,9 @@ from __future__ import absolute_import
 
 import os
 
+import click
 import pytest
+import shapefile
 from geoalchemy2.shape import to_shape
 
 from skylines.model import MountainWaveProject
@@ -37,74 +39,62 @@ def test_parse_wind_direction(raw, expected):
     assert MWP().parse_wind_direction(raw) == expected
 
 
-def _write_shapefiles(center_path, extend_path, name="Föhnwelle"):
-    from osgeo import ogr
-
-    drv = ogr.GetDriverByName("ESRI Shapefile")
-    for path in (center_path, extend_path):
-        if os.path.exists(path):
-            drv.DeleteDataSource(path)
-
-    ds = drv.CreateDataSource(center_path)
-    layer = ds.CreateLayer("center", geom_type=ogr.wkbPoint)
-    for field_name, field_type in [
-        ("name", ogr.OFTString),
-        ("country", ogr.OFTString),
-        ("verticalve", ogr.OFTReal),
-        ("synoptical", ogr.OFTString),
-        ("mainwinddi", ogr.OFTString),
-        ("additional", ogr.OFTString),
-        ("source", ogr.OFTString),
-        ("remark1", ogr.OFTString),
-        ("remark2", ogr.OFTString),
-        ("orientatio", ogr.OFTReal),
-        ("rotorheigh", ogr.OFTString),
-    ]:
-        field = ogr.FieldDefn(field_name, field_type)
-        if field_type == ogr.OFTString:
-            field.SetWidth(80)
-        layer.CreateField(field)
-
-    feat = ogr.Feature(layer.GetLayerDefn())
-    feat.SetField("name", name)
-    feat.SetField("country", "DE")
-    feat.SetField("verticalve", 3.5)
-    feat.SetField("synoptical", "SW Foehn")
-    feat.SetField("mainwinddi", "SW")
-    feat.SetField("additional", "extra")
-    feat.SetField("source", "test")
-    feat.SetField("remark1", "r1")
-    feat.SetField("remark2", "r2")
-    feat.SetField("orientatio", 45.0)
-    feat.SetField("rotorheigh", "2000m")
-    point = ogr.Geometry(ogr.wkbPoint)
-    point.AddPoint(10.0, 47.0)
-    feat.SetGeometry(point)
-    layer.CreateFeature(feat)
-    ds = None
-
-    ds = drv.CreateDataSource(extend_path)
-    layer = ds.CreateLayer("extend", geom_type=ogr.wkbLineString)
-    layer.CreateField(ogr.FieldDefn("shape_leng", ogr.OFTReal))
-    feat = ogr.Feature(layer.GetLayerDefn())
-    feat.SetField("shape_leng", 20000.0)
-    line = ogr.Geometry(ogr.wkbLineString)
-    line.AddPoint(9.9, 46.9)
-    line.AddPoint(10.1, 47.1)
-    feat.SetGeometry(line)
-    layer.CreateFeature(feat)
-    ds = None
+def _remove_shapefile(path):
+    base, _ext = os.path.splitext(path)
+    for suffix in (".shp", ".shx", ".dbf", ".cpg", ".CPG"):
+        component = base + suffix
+        if os.path.exists(component):
+            os.remove(component)
 
 
-def test_mwp_import_stores_fields_and_reimport_replaces(db_session, app, tmpdir):
-    center = str(tmpdir.join("center.shp"))
-    extend = str(tmpdir.join("extend.shp"))
-    _write_shapefiles(center, extend, name="Föhnwelle")
+def _write_shapefiles(center_path, extend_path, name=u"Föhnwelle", encoding="latin-1"):
+    _remove_shapefile(center_path)
+    _remove_shapefile(extend_path)
 
-    with app.app_context():
-        MWP().run(center, extend)
+    with shapefile.Writer(
+        center_path, encoding=encoding, shapeType=shapefile.POINT
+    ) as center:
+        for field_name, field_type in [
+            ("name", "C"),
+            ("country", "C"),
+            ("verticalve", "N"),
+            ("synoptical", "C"),
+            ("mainwinddi", "C"),
+            ("additional", "C"),
+            ("source", "C"),
+            ("remark1", "C"),
+            ("remark2", "C"),
+            ("orientatio", "N"),
+            ("rotorheigh", "C"),
+        ]:
+            if field_type == "C":
+                center.field(field_name, field_type, size=80)
+            else:
+                center.field(field_name, field_type, size=24, decimal=15)
+        center.point(10.0, 47.0)
+        center.record(
+            name,
+            "DE",
+            3.5,
+            "SW Foehn",
+            "SW",
+            "extra",
+            "test",
+            "r1",
+            "r2",
+            45.0,
+            "2000m",
+        )
 
-    wave = MountainWaveProject.query().one()
+    with shapefile.Writer(
+        extend_path, encoding=encoding, shapeType=shapefile.POLYLINE
+    ) as extend:
+        extend.field("shape_leng", "N", size=24, decimal=15)
+        extend.line([[[9.9, 46.9], [10.1, 47.1]]])
+        extend.record(20000.0)
+
+
+def _assert_imported_wave(wave):
     assert wave.name == u"Föhnwelle"
     # https://github.com/skylines-project/skylines/issues/2788
     assert wave.country_code is None
@@ -123,6 +113,17 @@ def test_mwp_import_stores_fields_and_reimport_replaces(db_session, app, tmpdir)
     assert to_shape(wave.axis).wkt == "LINESTRING (9.9 46.9, 10.1 47.1)"
     assert len(list(to_shape(wave.ellipse).coords)) == 50
 
+
+def test_mwp_import_stores_fields_and_reimport_replaces(db_session, app, tmpdir):
+    center = str(tmpdir.join("center.shp"))
+    extend = str(tmpdir.join("extend.shp"))
+    _write_shapefiles(center, extend, name=u"Föhnwelle")
+
+    with app.app_context():
+        MWP().run(center, extend)
+
+    _assert_imported_wave(MountainWaveProject.query().one())
+
     _write_shapefiles(center, extend, name="Replacement")
     with app.app_context():
         MWP().run(center, extend)
@@ -130,3 +131,34 @@ def test_mwp_import_stores_fields_and_reimport_replaces(db_session, app, tmpdir)
     waves = MountainWaveProject.query().all()
     assert len(waves) == 1
     assert waves[0].name == u"Replacement"
+
+
+def test_mwp_import_reads_utf8_shapefile_with_cpg(db_session, app, tmpdir):
+    center = str(tmpdir.join("center.shp"))
+    extend = str(tmpdir.join("extend.shp"))
+    _write_shapefiles(center, extend, name=u"Föhnwelle", encoding="utf-8")
+    for path in (center, extend):
+        with open(os.path.splitext(path)[0] + ".cpg", "wb") as cpg_file:
+            cpg_file.write(b"UTF-8")
+
+    with app.app_context():
+        MWP().run(center, extend)
+
+    _assert_imported_wave(MountainWaveProject.query().one())
+
+
+def test_mwp_unreadable_file_keeps_old_rows(db_session, app, tmpdir):
+    center = str(tmpdir.join("center.shp"))
+    extend = str(tmpdir.join("extend.shp"))
+    _write_shapefiles(center, extend, name=u"Föhnwelle")
+
+    with app.app_context():
+        MWP().run(center, extend)
+
+    missing = str(tmpdir.join("missing.shp"))
+    with app.app_context():
+        with pytest.raises(click.ClickException):
+            MWP().run(missing, extend)
+
+    wave = MountainWaveProject.query().one()
+    assert wave.name == u"Föhnwelle"

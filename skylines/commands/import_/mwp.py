@@ -3,6 +3,10 @@ from __future__ import print_function
 import click
 
 import math
+import os
+import sys
+
+import shapefile
 from skylines.database import db
 from skylines.model import MountainWaveProject
 from skylines.lib.string import isnumeric
@@ -11,64 +15,117 @@ from geoalchemy2.shape import from_shape
 from shapely.geometry import LineString
 
 
+def _shapefile_encoding(path):
+    """Return the DBF text encoding GDAL would use for this shapefile.
+
+    GDAL reads a .cpg file when present, otherwise the language driver byte
+    in the DBF header. ArcGIS and GDAL write 0x57 by default, which GDAL
+    treats as Latin-1. pyshp ignores both and assumes UTF-8.
+    """
+    base, ext = os.path.splitext(path)
+    if ext.lower() not in (".shp", ".shx", ".dbf", ".cpg"):
+        base = path
+
+    for cpg_path in (base + ".cpg", base + ".CPG"):
+        if os.path.isfile(cpg_path):
+            with open(cpg_path, "rb") as cpg_file:
+                label = cpg_file.read().strip()
+            if label:
+                if sys.version_info[0] >= 3:
+                    label = label.decode("ascii", "replace")
+                return label
+
+    return "latin-1"
+
+
+def _as_text(value):
+    if value is None:
+        return u""
+    if sys.version_info[0] == 2 and isinstance(value, str):
+        value = value.decode("utf-8")
+    return value.strip()
+
+
+def _as_float(value):
+    # GDAL GetFieldAsDouble returns 0.0 for empty numeric fields.
+    if value is None or value == "":
+        return 0.0
+    return float(value)
+
+
+def _field_map(record):
+    fields = {}
+    for key, value in record.as_dict().items():
+        fields[key.lower()] = value
+    return fields
+
+
+def _read_features(path):
+    encoding = _shapefile_encoding(path)
+    try:
+        reader = shapefile.Reader(path, encoding=encoding)
+    except Exception as exc:
+        raise click.ClickException(
+            u"Could not read shapefile '{}': {}".format(path, exc)
+        )
+
+    try:
+        features = []
+        for index in range(len(reader)):
+            record = reader.record(index)
+            if record is None:
+                # Deleted DBF rows are skipped, matching the GDAL shapefile driver.
+                continue
+            features.append((record, reader.shape(index)))
+        return features
+    except click.ClickException:
+        raise
+    except Exception as exc:
+        raise click.ClickException(
+            u"Could not read shapefile '{}': {}".format(path, exc)
+        )
+    finally:
+        reader.close()
+
+
 class MWP(object):
     """ Import data from the Mountain Wave Project """
 
     def run(self, center_shapefile, extend_shapefile):
-        from osgeo import ogr
-
-        mwp_center_file = ogr.Open(center_shapefile)
-        if not mwp_center_file:
-            return
-
-        mwp_ext_file = ogr.Open(extend_shapefile)
-        if not mwp_ext_file:
-            return
-
-        mwp_center_layer = mwp_center_file.GetLayerByIndex(0)
-        mwp_ext_layer = mwp_ext_file.GetLayerByIndex(0)
-
-        center_feature = mwp_center_layer.GetFeature(0)
-        ext_feature = mwp_ext_layer.GetFeature(0)
+        center_features = _read_features(center_shapefile)
+        extend_features = _read_features(extend_shapefile)
 
         # it seems we have some data in the files. clear mwp table first
         db.session.query(MountainWaveProject).delete()
 
-        i = 0
         j = 0
-        while center_feature:
-            center_feature = mwp_center_layer.GetFeature(i)
-            ext_feature = mwp_ext_layer.GetFeature(i)
+        for i, (center_record, location_shape) in enumerate(center_features):
+            fields = _field_map(center_record)
 
-            i += 1
+            name = _as_text(fields.get("name"))
+            country = _as_text(fields.get("country"))
+            vertical_value = _as_float(fields.get("verticalve"))
+            synoptical = _as_text(fields.get("synoptical"))
 
-            if not center_feature:
-                continue
-
-            name = center_feature.GetFieldAsString("name").strip()
-            country = center_feature.GetFieldAsString("country").strip()
-            vertical_value = center_feature.GetFieldAsDouble("verticalve")
-            synoptical = center_feature.GetFieldAsString("synoptical").strip()
-
-            if center_feature.GetFieldAsString("mainwinddi").strip() != "None":
-                main_wind_direction = center_feature.GetFieldAsString(
-                    "mainwinddi"
-                ).strip()
+            if _as_text(fields.get("mainwinddi")) != "None":
+                main_wind_direction = _as_text(fields.get("mainwinddi"))
             else:
                 main_wind_direction = None
 
-            additional = center_feature.GetFieldAsString("additional").strip()
-            source = center_feature.GetFieldAsString("source").strip()
-            remark1 = center_feature.GetFieldAsString("remark1").strip()
-            remark2 = center_feature.GetFieldAsString("remark2").strip()
-            orientation = center_feature.GetFieldAsDouble("orientatio")
-            rotor_height = center_feature.GetFieldAsString("rotorheigh").strip()
+            additional = _as_text(fields.get("additional"))
+            source = _as_text(fields.get("source"))
+            remark1 = _as_text(fields.get("remark1"))
+            remark2 = _as_text(fields.get("remark2"))
+            orientation = _as_float(fields.get("orientatio"))
+            rotor_height = _as_text(fields.get("rotorheigh"))
             weather_dir = self.parse_wind_direction(main_wind_direction)
-            location = center_feature.geometry()
+            location_x, location_y = location_shape.points[0]
 
-            if ext_feature:
-                axis_length = ext_feature.GetFieldAsDouble("shape_leng")
-                axis = ext_feature.geometry().ExportToWkt()
+            if i < len(extend_features):
+                extend_record, axis_shape = extend_features[i]
+                axis_fields = _field_map(extend_record)
+                axis_length = _as_float(axis_fields.get("shape_leng"))
+                axis = LineString(axis_shape.points).wkt
             else:
                 axis_length = None
                 axis = None
@@ -88,24 +145,24 @@ class MWP(object):
             wave.weather_dir = weather_dir
             wave.axis = WKTElement(axis, srid=4326)
             wave.axis_length = axis_length
-            wave.location = WKTElement(location.ExportToWkt(), srid=4326)
+            wave.location = WKTElement(
+                "POINT ({} {})".format(location_x, location_y), srid=4326
+            )
             wave.ellipse = self.ellipse(
                 axis_length / 2,
                 axis_length / 8,
                 -orientation,
-                location.GetX(),
-                location.GetY(),
+                location_x,
+                location_y,
             )
 
             db.session.add(wave)
 
-            if i % 100 == 0:
-                print("inserting geometry " + str(i))
+            if (i + 1) % 100 == 0:
+                print("inserting geometry " + str(i + 1))
 
             j += 1
 
-        mwp_center_file.Destroy()
-        mwp_ext_file.Destroy()
         db.session.commit()
 
         print("added " + str(j) + " waves")
