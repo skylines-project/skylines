@@ -27,6 +27,15 @@ agl_re = re.compile(r"^(\d+)\s*(f|ft|m)?\s*(agl|gnd|asfc|sfc)")
 unl_re = re.compile(r"^unl")
 notam_re = re.compile(r"^notam")
 
+
+def _format_metric(value):
+    """Format a float like Python 2's str(), including integral values."""
+    text = "{0:.12g}".format(value)
+    if "." not in text and "e" not in text:
+        text += ".0"
+    return text
+
+
 airspace_tnp_class = [
     ("A", "CLASSA"),
     ("B", "CLASSB"),
@@ -501,21 +510,27 @@ class AirspaceCommand(object):
         # is it AGL?
         match = agl_re.match(height)
         if match and match.group(2) == "m":
-            return "{0} AGL".format((int(match.group(1)) * FEET_PER_METER))
+            return "{0} AGL".format(
+                _format_metric(int(match.group(1)) * FEET_PER_METER)
+            )
         elif match:
             return "{0} AGL".format(int(match.group(1)))
 
         # is it MSL?
         match = msl_re.match(height)
         if match and match.group(2) == "m":
-            return "{0} MSL".format(int(match.group(1)) * FEET_PER_METER)
+            return "{0} MSL".format(
+                _format_metric(int(match.group(1)) * FEET_PER_METER)
+            )
         elif match:
             return "{0} MSL".format(int(match.group(1)))
 
         # is it MSL without the msl moniker?
         match = msld_re.match(height)
         if match and match.group(2) == "m":
-            return "{0} MSL".format(int(match.group(1)) * FEET_PER_METER)
+            return "{0} MSL".format(
+                _format_metric(int(match.group(1)) * FEET_PER_METER)
+            )
         elif match:
             return "{0} MSL".format(int(match.group(1)))
 
