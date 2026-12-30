@@ -1,0 +1,6 @@
+name,code,country,lat,lon,elev,style,rwdir,rwlen,rwwidth,freq,desc
+"HOSPITAL NOSTRA SENYORA DE MERITXELL","LFTX",AD,4230.683N,00132.017E,1034.0m,0,,,,,
+"TERRA GUINDALDES","LFTG",AD,4232.783N,00131.150E,1253.0m,0,,,,,
+"DCCAN","DCCAN",AD,4306.700N,00706.000E,-2442.0M,19,,,,,"Reporting Point, Non-Compulsory"
+"DACAN","DACAN",AD,4303.500N,00707.700E,-2473.0M,19,,,,,"Reporting Point, Non-Compulsory"
+"SB","SB",AD,4332.115N,00708.707E,0.0M,19,,,,,"Reporting Point, Compulsory"

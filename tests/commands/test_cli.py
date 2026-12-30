@@ -25,6 +25,7 @@ def test_root_help():
         ("celery", "runworker"),
         ("db", "grant_mapserver"),
         ("flights", "analyze"),
+        ("import", "cup"),
         ("import", "welt2000"),
         ("migrate", "upgrade"),
         ("notifications", "mark-all-unread"),
