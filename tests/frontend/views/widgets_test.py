@@ -5,7 +5,7 @@ from datetime import date, datetime
 import pytest
 
 from skylines.model import Flight
-from tests.data import add_fixtures, clubs, flights, igcs, users
+from tests.data import add_fixtures, airports, clubs, flights, igcs, users
 from tests.frontend.views.helpers import html_error
 
 
@@ -36,16 +36,23 @@ def html_escape(value):
     )
 
 
-def flight_row(flight, pilot_html, distance_km=None, aircraft_html=u""):
+def flight_row(
+    flight,
+    pilot_html,
+    distance_km=None,
+    aircraft_html=u"",
+    airport_html=u"",
+    host=u"localhost",
+):
     distance = u"{0} km".format(distance_km) if distance_km is not None else u""
     return (
         u"<tr>"
         u'<td class="col-date" title="{takeoff}-{landing}">{date}</td>'
         u'<td class="col-pilot">{pilot}</td>'
         u'<td class="col-distance">{distance}</td>'
-        u'<td class="col-airport"></td>'
+        u'<td class="col-airport">{airport}</td>'
         u'<td class="col-aircraft" title="{title}">{aircraft}</td>'
-        u'<td class="col-link"><a href="/flights/{flight_id}/">Details</a></td>'
+        u'<td class="col-link"><a href="//{host}/flights/{flight_id}/">Details</a></td>'
         u"</tr>"
     ).format(
         takeoff=flight.takeoff_time.strftime("%H:%M"),
@@ -53,14 +60,22 @@ def flight_row(flight, pilot_html, distance_km=None, aircraft_html=u""):
         date=flight.date_local.strftime("%d.%m.%Y"),
         pilot=pilot_html,
         distance=distance,
+        airport=airport_html,
         title=html_escape(flight.registration),
         aircraft=aircraft_html,
+        host=host,
         flight_id=flight.id,
     )
 
 
-def pilot_link(user):
-    return u'<a href="/users/{0}/">{1}</a>'.format(user.id, user.name)
+def pilot_link(user, host=u"localhost"):
+    return u'<a href="//{0}/users/{1}/">{2}</a>'.format(host, user.id, user.name)
+
+
+def airport_link(airport, host=u"localhost"):
+    return u'<a href="//{0}/flights/airport/{1}">{2}</a>'.format(
+        host, airport.id, html_escape(airport.name)
+    )
 
 
 @pytest.fixture
@@ -312,4 +327,42 @@ def test_flights_js_unknown_user_or_club(client, widget_flights, params):
         "Not Found",
         "The requested URL was not found on the server. If you entered the "
         "URL manually please check your spelling and try again.",
+    )
+
+
+def test_flights_js_links_use_request_host(client, db_session):
+    host = u"widget.example.org"
+    john = users.john()
+    jane = users.jane()
+    airport = airports.meiersberg()
+    flight = flights.one(
+        igc_file=igcs.simple(owner=john),
+        pilot=john,
+        co_pilot=jane,
+        takeoff_airport=airport,
+        registration=u"D-HOST",
+        date_local=date(2020, 7, 1),
+        takeoff_time=datetime(2020, 7, 1, 10, 0, 0),
+        landing_time=datetime(2020, 7, 1, 12, 0, 0),
+        olc_classic_distance=150000,
+    )
+    add_fixtures(db_session, john, jane, airport, flight)
+
+    response = client.get(
+        "/widgets/v1.0/flights.js",
+        query_string={"limit": 10},
+        base_url="http://widget.example.org",
+    )
+    assert response.status_code == 200
+
+    header = EMPTY_TABLE[: -len("</table>")]
+    rows = flight_row(
+        flight,
+        pilot_link(john, host=host) + "<br/>" + pilot_link(jane, host=host),
+        distance_km=150,
+        airport_html=airport_link(airport, host=host),
+        host=host,
+    )
+    assert response.get_data(as_text=True) == wrap_js(
+        "onFlightsLoaded", header + rows + "</table>"
     )
