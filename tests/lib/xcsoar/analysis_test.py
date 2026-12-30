@@ -5,7 +5,70 @@ from datetime import date, datetime
 
 from mock import Mock
 
-from skylines.lib.xcsoar_.analysis import read_time_of_day
+from skylines.lib.xcsoar_.analysis import read_time_of_day, save_phases
+from skylines.model.flight_phase import FlightPhase
+
+
+def _circling_perf(fraction):
+    return {
+        "fraction": fraction,
+        "alt_diff": 100,
+        "duration": 60,
+        "vario": 1.5,
+        "count": 2,
+    }
+
+
+def _cruise_perf(fraction):
+    return {
+        "fraction": fraction,
+        "alt_diff": -50,
+        "duration": 120,
+        "distance": 10000,
+        "speed": 40.0,
+        "vario": -0.5,
+        "glide_rate": 20.0,
+        "count": 3,
+    }
+
+
+def test_save_phases_rounds_fraction_half_up():
+    """Exact halves round away from zero so circling/cruise stay as today"""
+
+    class FakeFlight(object):
+        def __init__(self):
+            self._phases = []
+
+        def delete_phases(self):
+            self._phases = []
+
+    flight = FakeFlight()
+    root = {
+        "phases": [],
+        "performance": {
+            "circling_total": _circling_perf(0.125),
+            "circling_left": _circling_perf(0.4),
+            "circling_right": _circling_perf(0.3),
+            "circling_mixed": _circling_perf(0.175),
+            "cruise_total": _cruise_perf(0.125),
+        },
+    }
+
+    save_phases(root, flight)
+
+    circling = {
+        p.circling_direction: p
+        for p in flight._phases
+        if p.phase_type == FlightPhase.PT_CIRCLING
+    }
+    cruise = [p for p in flight._phases if p.phase_type == FlightPhase.PT_CRUISE]
+
+    assert circling[FlightPhase.CD_TOTAL].fraction == 13
+    assert circling[FlightPhase.CD_LEFT].fraction == 40
+    assert circling[FlightPhase.CD_RIGHT].fraction == 30
+    assert circling[FlightPhase.CD_MIXED].fraction == 18
+    assert len(cruise) == 1
+    assert cruise[0].fraction == 13
 
 
 def test_read_time_of_day_uses_igc_date_utc():
