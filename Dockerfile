@@ -163,6 +163,7 @@ COPY skylines/ /home/skylines/code/skylines/
 COPY config/ /home/skylines/code/config/
 COPY migrations/ /home/skylines/code/migrations/
 COPY backend/ /home/skylines/code/backend/
+COPY airspace/ /home/skylines/code/airspace/
 COPY manage.py wsgi_skylines.py /home/skylines/code/
 COPY pytest.ini AUTHORS.md LICENSE CHANGELOG.md /home/skylines/code/
 
