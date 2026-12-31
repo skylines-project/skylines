@@ -272,6 +272,21 @@ def test_utf8_name_and_nonascii_blacklist(db_session, app, airspace_workdir, cap
     assert to_shape(row.the_geom).contains(INSIDE_POINT)
 
 
+def test_gb_import_removes_old_uk_airspaces(db_session, app, airspace_workdir):
+    _seed_country(db_session, "uk", "Old UK")
+    _seed_country(db_session, "gb", "Old GB")
+    _seed_country(db_session, "de", "Keep DE")
+    path = str(airspace_workdir.join("gb.txt"))
+    _write(path, VALID_OPENAIR)
+    _import_file(app, path, country="gb")
+
+    assert Airspace.query().filter_by(country_code="uk").count() == 0
+    gb_rows = Airspace.query().filter_by(country_code="gb").all()
+    assert len(gb_rows) == 1
+    assert gb_rows[0].name == "New Only"
+    assert Airspace.query().filter_by(country_code="de", name="Keep DE").count() == 1
+
+
 def test_openair_reimport_replaces_country(db_session, app, airspace_workdir):
     add_fixtures(
         db_session, airspace_fixtures.test_airspace(country_code="de", name="Old DE")

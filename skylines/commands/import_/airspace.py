@@ -195,6 +195,9 @@ class AirspaceCommand(object):
                 )
 
             self.remove_country(country_code)
+            if country_code == "gb":
+                # OpenAIP uses gb; drop the old uk rows so Britain is not drawn twice
+                self.remove_country("uk")
             db.session.add_all(airspaces)
             db.session.commit()
             print(
