@@ -10,6 +10,9 @@ export default class AccountService extends Service {
 
   @tracked _sessionData = null;
 
+  // Classic computed getters keep `computed('account.user'/'account.club')`
+  // chains in classic components alive; plain native getters would break them.
+  @computed('_sessionData')
   get sessionData() {
     return this._sessionData;
   }
@@ -22,6 +25,7 @@ export default class AccountService extends Service {
     }
   }
 
+  @computed('sessionData.club')
   get club() {
     return this.sessionData?.club;
   }

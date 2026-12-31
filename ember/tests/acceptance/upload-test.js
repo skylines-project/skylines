@@ -4,6 +4,7 @@ import { module, test } from 'qunit';
 import { defer } from 'rsvp';
 
 import { t } from 'ember-intl/test-support';
+import { authenticateSession } from 'ember-simple-auth/test-support';
 
 import * as MockFlight from 'skylines/mirage/vcr/flights/87296';
 import { IGC } from 'skylines/mirage/vcr/flights/94bf14k1';
@@ -236,5 +237,30 @@ module('Acceptance | flight upload', function (hooks) {
   test('unauthenticated visit redirects to the login page', async function (assert) {
     await visit('/flights/upload');
     assert.equal(currentURL(), '/login');
+  });
+
+  test('pilot is selectable and selected by default when account settings load late', async function (assert) {
+    let user = this.server.create('user', {
+      firstName: 'John',
+      lastName: 'Doe',
+    });
+
+    // Authenticate without loading account settings, simulating a slow OAuth
+    // token restore where `/api/settings` arrives after the page has rendered.
+    this.server.create('mirage-session', { user });
+    await authenticateSession();
+
+    await visit('/flights/upload');
+    assert.equal(currentURL(), '/flights/upload');
+
+    await this.owner.lookup('service:account').loadSettings();
+    await settled();
+
+    assert.dom('input[name=pilotId]').hasValue(String(user.id));
+    assert.dom('[data-test-pilot] .ember-power-select-selected-item').hasText('John Doe');
+
+    await click('[data-test-pilot] .ember-power-select-trigger');
+    assert.dom('.ember-power-select-option').exists({ count: 2 });
+    assert.dom('.ember-power-select-option:nth-child(2)').hasText('John Doe');
   });
 });
