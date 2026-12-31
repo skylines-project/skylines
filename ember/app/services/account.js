@@ -30,6 +30,13 @@ export default class AccountService extends Service {
     return this.sessionData?.club;
   }
 
+  // Write through to the tracked field: `set('club', …)` on the getter-only
+  // computed property would clobber it (ember-source clobberSet) and detach
+  // club from _sessionData.
+  setClub(club) {
+    this._sessionData = { ...this._sessionData, club };
+  }
+
   clear() {
     this._sessionData = null;
   }

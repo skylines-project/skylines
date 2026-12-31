@@ -49,7 +49,7 @@ export default Component.extend(Validations, {
         error: null,
       });
 
-      this.account.set('club', { id, name: json.name });
+      this.account.setClub({ id, name: json.name });
     } catch (error) {
       let messageKey = error.payload && error.payload.error === 'owner-must-transfer' ? 'owner-must-transfer' : null;
       this.setProperties({ messageKey, error });
