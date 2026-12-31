@@ -32,9 +32,14 @@ export default class AccountService extends Service {
 
   // Write through to the tracked field: `set('club', …)` on the getter-only
   // computed property would clobber it (ember-source clobberSet) and detach
-  // club from _sessionData.
+  // club from _sessionData. When settings have not loaded yet, skip the local
+  // write: spreading null would fabricate a phantom sessionData object, making
+  // the user CP truthy and blocking the authenticator's settings-reload guard.
+  // The eventual loadSettings() picks up the server-side change.
   setClub(club) {
-    this._sessionData = { ...this._sessionData, club };
+    if (this._sessionData) {
+      this._sessionData = { ...this._sessionData, club };
+    }
   }
 
   clear() {
