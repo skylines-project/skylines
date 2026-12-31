@@ -415,7 +415,7 @@ def test_flights_js_rounds_distance_half_up(
 def test_flights_js_uses_igc_registration_when_flight_has_none(client, db_session):
     john = users.john()
     flight = flights.one(
-        igc_file=igcs.simple(owner=john, registration=u"D-4449"),
+        igc_file=igcs.simple(owner=john, registration="D-4449"),
         pilot=john,
         registration=None,
         date_local=date(2020, 10, 1),
@@ -428,8 +428,8 @@ def test_flights_js_uses_igc_registration_when_flight_has_none(client, db_sessio
     response = client.get("/widgets/v1.0/flights.js", query_string={"limit": 10})
     assert response.status_code == 200
     body = response.get_data(as_text=True)
-    assert u'title="D-4449"' in body
-    assert u'title="None"' not in body
+    assert 'title="D-4449"' in body
+    assert 'title="None"' not in body
 
 
 def test_flights_js_empty_tooltip_when_no_registration(client, db_session):
@@ -448,8 +448,8 @@ def test_flights_js_empty_tooltip_when_no_registration(client, db_session):
     response = client.get("/widgets/v1.0/flights.js", query_string={"limit": 10})
     assert response.status_code == 200
     body = response.get_data(as_text=True)
-    assert u'title=""' in body
-    assert u'title="None"' not in body
+    assert 'title=""' in body
+    assert 'title="None"' not in body
 
 
 def test_flights_js_shows_model_and_igc_owner(client, db_session):
