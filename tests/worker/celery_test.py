@@ -1,5 +1,4 @@
 """Celery task registration, serialization, and ContextTask behaviour."""
-from __future__ import absolute_import
 
 from celery import Celery
 from flask import Flask, current_app

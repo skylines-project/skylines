@@ -1,5 +1,3 @@
-from __future__ import print_function
-
 from subprocess import CalledProcessError, check_output as run
 
 FLAKE8_COMMAND = "flake8"

@@ -4,7 +4,6 @@ The weglide.upload() unit tests in tests/weglide/upload_test.py already cover
 failure modes; this file only records the Celery task entry point and request
 shape, including non-ASCII response text.
 """
-from __future__ import absolute_import
 
 try:
     from unittest.mock import Mock, patch

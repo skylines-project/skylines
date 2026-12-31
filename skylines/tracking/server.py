@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function
-
 import logging
 import sys
 import struct
@@ -10,7 +8,6 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.sql.expression import or_
 
 from skylines.database import db
-from skylines.lib.string import unicode_to_str
 from skylines.model import User, TrackingFix, Follower, Elevation
 from skylines.tracking.crc import check_crc, set_crc
 from skylines.tracking.datetime import ms_to_time
@@ -67,7 +64,7 @@ class TrackingServer(DatagramServer):
             _print_log("%s PING unknown pilot (key: %x)" % (host, key))
             flags |= FLAG_ACK_BAD_KEY
         else:
-            _print_log("%s PING %s -> PONG" % (host, unicode_to_str(pilot.name)))
+            _print_log("%s PING %s -> PONG" % (host, pilot.name))
 
         data = struct.pack("!IHHQHHI", MAGIC, 0, TYPE_ACK, 0, id, 0, flags)
         data = set_crc(data)
@@ -139,7 +136,7 @@ class TrackingServer(DatagramServer):
         _print_log(
             "{} FIX {} {} {}".format(
                 host,
-                unicode_to_str(pilot.name),
+                pilot.name,
                 fix.time and fix.time.time(),
                 fix.location,
             )
@@ -248,10 +245,7 @@ class TrackingServer(DatagramServer):
         response = set_crc(response)
         self.socket.sendto(response, (host, port))
 
-        _print_log(
-            "%s TRAFFIC_REQUEST %s -> %d locations"
-            % (host, unicode_to_str(pilot.name), count)
-        )
+        _print_log("%s TRAFFIC_REQUEST %s -> %d locations" % (host, pilot.name, count))
 
     def username_request_received(self, host, port, key, payload):
         """The client asks for the display name of a user account."""
@@ -288,10 +282,7 @@ class TrackingServer(DatagramServer):
             response = set_crc(response)
             self.socket.sendto(response, (host, port))
 
-            _print_log(
-                "%s USER_NAME_REQUEST %s -> NOT_FOUND"
-                % (host, unicode_to_str(pilot.name))
-            )
+            _print_log("%s USER_NAME_REQUEST %s -> NOT_FOUND" % (host, pilot.name))
 
             return
 
@@ -322,8 +313,8 @@ class TrackingServer(DatagramServer):
             "%s USER_NAME_REQUEST %s -> %s"
             % (
                 host,
-                unicode_to_str(pilot.name),
-                unicode_to_str(user.name),
+                pilot.name,
+                user.name,
             )
         )
 

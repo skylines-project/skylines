@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 """Smoke tests for MapServer configuration files."""
 
-from __future__ import unicode_literals
-
 import os
 import re
 

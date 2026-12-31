@@ -3,7 +3,6 @@ from datetime import datetime
 from sqlalchemy.types import Integer, DateTime
 
 from skylines.database import db
-from skylines.lib.string import unicode_to_str
 
 
 class Event(db.Model):
@@ -67,7 +66,7 @@ class Event(db.Model):
     ##############################
 
     def __repr__(self):
-        return unicode_to_str("<Event: id={} type={}>".format(self.id, self.type))
+        return "<Event: id={} type={}>".format(self.id, self.type)
 
     ##############################
 

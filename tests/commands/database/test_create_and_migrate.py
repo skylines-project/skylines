@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tests for ``db create`` and ``migrate upgrade`` on isolated scratch DBs."""
 
-from __future__ import absolute_import
 
 import os
 

@@ -1,5 +1,3 @@
-from __future__ import print_function
-
 # revision identifiers, used by Alembic.
 revision = "46434b0a4c10"
 down_revision = None

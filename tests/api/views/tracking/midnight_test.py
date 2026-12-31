@@ -3,7 +3,6 @@
 Verifies that the tracking API correctly handles fixes spanning midnight UTC
 without introducing day-jump corruption in track/barogram ordering.
 """
-from __future__ import absolute_import
 
 from datetime import datetime, timedelta
 

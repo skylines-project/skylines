@@ -1,17 +1,14 @@
-from __future__ import print_function
-
 import click
 
 from skylines.database import db
 from skylines.model import Airport
 from skylines.lib.waypoints.welt2000 import get_database
-from skylines.lib.string import unicode_to_str
 from datetime import datetime
 from sqlalchemy.sql.expression import or_, and_
 
 
 def _print_unicode(value):
-    print(unicode_to_str(value))
+    print(value)
 
 
 class Welt2000(object):

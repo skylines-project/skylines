@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 """Setup the SkyLines application"""
 
-from __future__ import print_function
-
 from tests.data.users import test_admin, test_user
 
 from skylines.database import db

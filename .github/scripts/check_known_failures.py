@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Allow only the nine authorized legacy-airspace osgeo failures."""
 
-from __future__ import print_function
-
 import argparse
 import sys
 import xml.etree.ElementTree as ET

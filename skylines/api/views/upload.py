@@ -6,7 +6,7 @@ from enum import IntEnum
 from collections import namedtuple
 
 from flask import Blueprint, request, current_app
-from skylines.lib.compat import BROKER_CONNECTION_ERRORS
+from skylines.worker.celery import BROKER_CONNECTION_ERRORS
 from sqlalchemy.sql.expression import func
 
 from skylines.api.json import jsonify

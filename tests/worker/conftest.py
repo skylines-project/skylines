@@ -5,7 +5,6 @@ worker process always has the right Flask app; in this suite create_api_app()
 may have bound ContextTask to a different app with its own SKYLINES_FILES_PATH,
 and apply() would then miss files the test copied for the current app.
 """
-from __future__ import absolute_import
 
 from shutil import copyfile
 

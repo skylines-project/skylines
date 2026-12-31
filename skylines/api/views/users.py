@@ -13,7 +13,6 @@ from skylines.api.json import jsonify
 from skylines.database import db
 from skylines.api.oauth import oauth
 from skylines.lib.dbutil import get_requested_record
-from skylines.lib.string import unicode_to_str
 from skylines.model import User, Flight, Follower, Location, Notification, Event
 from skylines.model.notification import (
     create_new_user_event,
@@ -136,15 +135,15 @@ The SkyLines Team
     msg = MIMEText(text.encode("utf-8"), "plain", "utf-8")
     msg["Subject"] = "SkyLines password recovery"
     msg["From"] = current_app.config["EMAIL_FROM"]
-    msg["To"] = unicode_to_str(user.email_address)
+    msg["To"] = user.email_address
     msg["Date"] = formatdate(localtime=1)
 
     try:
         smtp = smtplib.SMTP(current_app.config["SMTP_SERVER"])
         smtp.ehlo()
         smtp.sendmail(
-            unicode_to_str(current_app.config["EMAIL_FROM"]),
-            unicode_to_str(user.email_address),
+            current_app.config["EMAIL_FROM"],
+            user.email_address,
             msg.as_string(),
         )
         smtp.quit()

@@ -1,5 +1,4 @@
 """Tests for upload.py UTC handling"""
-from __future__ import absolute_import
 
 
 def test_future_flight_check_uses_utcnow():

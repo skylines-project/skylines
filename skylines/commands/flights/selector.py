@@ -1,5 +1,3 @@
-from __future__ import print_function
-
 import click
 from sqlalchemy import func
 from datetime import datetime

@@ -4,8 +4,6 @@ Verifies that rolling retention correctly preserves recent fixes while
 deleting expired ones, especially around midnight UTC.
 """
 
-from __future__ import absolute_import
-
 from datetime import datetime, timedelta
 
 try:

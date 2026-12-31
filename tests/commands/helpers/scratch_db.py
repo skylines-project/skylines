@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Scratch PostgreSQL databases for schema-bootstrap command tests."""
 
-from __future__ import absolute_import
 
 import os
 import subprocess

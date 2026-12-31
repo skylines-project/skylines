@@ -3,7 +3,6 @@ from sqlalchemy.types import Integer, String
 from geoalchemy2.types import Geometry
 
 from skylines.database import db
-from skylines.lib.string import unicode_to_str
 
 
 # Instructions
@@ -24,10 +23,10 @@ class TimeZone(db.Model):
         return self.tzid
 
     def __str__(self):
-        return unicode_to_str(self.tzid)
+        return self.tzid
 
     def __repr__(self):
-        return unicode_to_str("<TimeZone: tzid='%s'>" % (self.tzid))
+        return "<TimeZone: tzid='%s'>" % (self.tzid)
 
     @classmethod
     def by_location(cls, location):

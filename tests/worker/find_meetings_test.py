@@ -1,5 +1,4 @@
 """Record find_meetings Celery task behaviour."""
-from __future__ import absolute_import
 
 from datetime import date, datetime, timedelta
 
