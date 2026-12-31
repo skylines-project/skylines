@@ -1,6 +1,7 @@
 # Pre-commit hooks for SkyLines
-# Python formatting stays in backend-lint CI job (black==20.8b1 on Python 3.6)
-# because black 20.8b1 requires typed-ast which cannot build on Python 3.12.
+# Python formatting is enforced by the backend-lint CI job
+# (black==26.12.0 on Python 3.12 via actions/setup-python), not by a
+# pre-commit hook, so CI remains the single formatting gate.
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
