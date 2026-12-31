@@ -97,3 +97,54 @@ def test_recover_step2_unknown_key(db_session, client):
     stored = User.get(john.id)
     assert stored.password == password_before
     assert stored.validate_password(john.original_password)
+
+
+def test_recover_step2_expired_key(db_session, client, app):
+    """Expired recovery keys are rejected with recovery-key-expired."""
+    from datetime import datetime, timedelta
+
+    john = users.john()
+    john.generate_recover_key("127.0.0.1")
+    # Backdate the key beyond the TTL
+    john.recover_time = datetime.utcnow() - timedelta(hours=48)
+    add_fixtures(db_session, john)
+    recovery_key = "%x" % john.recover_key
+    password_before = User.get(john.id).password
+
+    app.config["RECOVERY_KEY_TTL_HOURS"] = 24
+
+    res = client.post(
+        "/users/recover",
+        json={"recoveryKey": recovery_key, "password": "new-password"},
+    )
+    assert res.status_code == 422
+    assert res.json == {"error": "recovery-key-expired"}
+
+    stored = User.get(john.id)
+    assert stored.password == password_before
+    assert stored.validate_password(john.original_password)
+    # Key should be cleared after expiry rejection
+    assert stored.recover_key is None
+    assert stored.recover_time is None
+
+
+def test_recover_step2_valid_key_within_ttl(db_session, client, app):
+    """Recovery keys within TTL are accepted."""
+    john = users.john()
+    john.generate_recover_key("127.0.0.1")
+    add_fixtures(db_session, john)
+    recovery_key = "%x" % john.recover_key
+
+    app.config["RECOVERY_KEY_TTL_HOURS"] = 24
+
+    res = client.post(
+        "/users/recover",
+        json={"recoveryKey": recovery_key, "password": "new-password"},
+    )
+    assert res.status_code == 200
+
+    stored = User.get(john.id)
+    assert stored.validate_password("new-password")
+    assert stored.recover_key is None
+    assert stored.recover_time is None
+    assert stored.recover_ip is None

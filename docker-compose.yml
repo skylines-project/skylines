@@ -102,12 +102,12 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  tracking-cleanup:
+  cleanup:
     <<: *app
     command:
       - sh
       - -c
-      - "trap 'exit 0' TERM INT; while true; do python manage.py tracking delete-old || true; sleep 3600 & wait $$!; done"
+      - "trap 'exit 0' TERM INT; while true; do python manage.py tracking delete-old || true; python manage.py cleanup all || true; sleep 3600 & wait $$!; done"
     depends_on:
       db:
         condition: service_healthy

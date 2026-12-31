@@ -10,6 +10,7 @@ from .server import runserver_command
 
 from .aircraft import manager as aircraft_manager
 from .celery import manager as celery_manager
+from .cleanup import manager as cleanup_manager
 from .database import manager as database_manager
 from .flights import manager as flights_manager
 from .import_ import manager as import_manager
@@ -52,6 +53,7 @@ manager.add_command(migrate_group, "migrate")
 
 manager.add_command(aircraft_manager, "aircraft")
 manager.add_command(celery_manager, "celery")
+manager.add_command(cleanup_manager, "cleanup")
 manager.add_command(database_manager, "db")
 manager.add_command(flights_manager, "flights")
 manager.add_command(import_manager, "import")
