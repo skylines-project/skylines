@@ -1,13 +1,14 @@
 import { computed } from '@ember/object';
 import { gt } from '@ember/object/computed';
 import Service, { inject as service } from '@ember/service';
+import { tracked } from '@glimmer/tracking';
 
 import { task, rawTimeout } from 'ember-concurrency';
 
 export default class NotificationCounterService extends Service {
   @service ajax;
 
-  counter = 0;
+  @tracked counter = 0;
   @gt('counter', 0) hasUnread;
 
   @computed('counter')
