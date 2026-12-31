@@ -596,6 +596,94 @@ nc -u your-server-ip 5597
 
 Check firewall rules allow UDP traffic.
 
+### Error diagnosis runbook (502 / 503 / 500 / "Sorry" page)
+
+When a user reports an error page, use this runbook to diagnose the cause.
+
+#### Step 1: Identify the error type
+
+| Symptom | Source | Meaning |
+|---|---|---|
+| `502 Bad Gateway` | Caddy (reverse proxy) | Caddy cannot reach the `api` container |
+| `503 Service Unavailable` | Caddy (reverse proxy) | Caddy health check to `api` failed |
+| `500 Internal Server Error` | Flask app | Unhandled exception in Python code |
+| `404 Not Found` | Flask app | Route not matched or record not found |
+| "Sorry" page (styled) | Ember frontend | Frontend route error (e.g. invalid flight ID) |
+
+#### Step 2: Check Caddy logs (for 502 / 503)
+
+```bash
+# Caddy logs are JSON-formatted to stdout
+docker compose -f docker-compose.prod.yml logs caddy --since 30m
+
+# Filter for upstream errors
+docker compose -f docker-compose.prod.yml logs caddy --since 30m | grep -i "upstream\|dial\|refused\|timeout"
+```
+
+**Common causes:**
+- `api` container is down or restarting: `docker compose -f docker-compose.prod.yml ps api`
+- `api` health check failing: `docker compose -f docker-compose.prod.yml logs api --since 10m`
+- Deploy in progress: check `docker compose -f docker-compose.prod.yml ps` for container states
+
+#### Step 3: Check Flask/Gunicorn logs (for 500)
+
+```bash
+# Flask app logs (Python tracebacks appear here)
+docker compose -f docker-compose.prod.yml logs api --since 30m
+
+# Filter for errors and tracebacks
+docker compose -f docker-compose.prod.yml logs api --since 30m | grep -i "error\|traceback\|exception"
+
+# Follow logs in real time while reproducing the error
+docker compose -f docker-compose.prod.yml logs -f api
+```
+
+**What to look for:**
+- Python tracebacks with file paths and line numbers
+- `current_app.logger.exception()` output (e.g. from `analyse_flight()`)
+- Database connection errors (`SQLAlchemyError`, `psycopg2` errors)
+- Redis connection errors (`Cannot connect to Redis server`)
+
+#### Step 4: Check worker logs (for analysis/upload failures)
+
+Flight analysis runs in Celery workers. If uploads or analysis fail:
+
+```bash
+docker compose -f docker-compose.prod.yml logs worker --since 30m
+```
+
+#### Step 5: Check database logs (for data-related errors)
+
+```bash
+docker compose -f docker-compose.prod.yml logs db --since 30m | grep -i "error\|fatal\|panic"
+```
+
+#### Step 6: Reproduce and correlate
+
+```bash
+# Follow all logs while reproducing the user's action
+docker compose -f docker-compose.prod.yml logs -f -t
+
+# Or follow just the API with timestamps
+docker compose -f docker-compose.prod.yml logs -f -t api
+```
+
+Match the timestamp of the user's report with log entries. The `-t` flag adds
+timestamps to each log line for correlation.
+
+#### Quick reference: all logs at once
+
+```bash
+# Last 100 lines from all services
+docker compose -f docker-compose.prod.yml logs --tail=100
+
+# Everything since a specific time
+docker compose -f docker-compose.prod.yml logs --since 2026-01-15T10:00:00
+
+# Export logs to a file for offline analysis
+docker compose -f docker-compose.prod.yml logs --since 1h > /tmp/skylines-logs.txt
+```
+
 ## Upgrading
 
 ### Legacy airspace imports after the Python 3.12 cutover (v0.4.0)
