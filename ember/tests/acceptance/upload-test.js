@@ -248,4 +248,47 @@ module('Acceptance | flight upload', function (hooks) {
     assert.equal(currentURL(), '/flights/upload');
     assert.dom('[data-test-publish-error]').exists();
   });
+
+  test('nav upload button returns from a duplicate result to the form', async function (assert) {
+    let user = this.server.create('user', {
+      firstName: 'John',
+      lastName: 'Doe',
+    });
+
+    await authenticateAs(user);
+
+    // the backend reports the file as a duplicate of an existing flight
+    this.server.post('/api/flights/upload/', () => ({
+      club_members: [],
+      aircraft_models: [],
+      results: [
+        {
+          status: 1,
+          flight: { id: 87296 },
+          name: '94bf14k1.igc',
+          trace: null,
+          airspaces: [],
+        },
+      ],
+    }));
+
+    await visit('/flights/upload');
+
+    let file = new File([IGC], '94bf14k1.igc', { type: 'text/plain' });
+    await triggerEvent('[data-test-files]', 'change', { files: [file] });
+    await click('[data-test-submit-button]');
+    await waitFor('.label-warning');
+
+    assert.dom('.label-warning').includesText(t('duplicate-file'));
+    assert.dom('[data-test-files]').doesNotExist();
+    assert.dom('[data-test-publish-button]').doesNotExist();
+
+    // clicking the nav-bar Upload button while already on the upload route
+    // must clear the result and bring back the form
+    await click('a[href="/flights/upload"]');
+    await settled();
+
+    assert.equal(currentURL(), '/flights/upload');
+    assert.dom('[data-test-files]').exists();
+  });
 });

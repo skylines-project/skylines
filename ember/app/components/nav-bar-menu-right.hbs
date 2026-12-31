@@ -1,10 +1,10 @@
 <@navbar.nav class="navbar-right" as |nav|>
   <nav.item>
-    {{#nav.link-to "flight-upload"}}
+    <nav.link-to @route="flight-upload" {{on "click" this.resetUploadResult}}>
       <span class="hidden-xs" title={{t "upload-flight"}}>{{svg-jar "upload" class="fa-svg large"}}</span>
       {{svg-jar "upload" class="fa-svg fixed-width visible-xs-inline-block"}}
       <span class="visible-xs-inline-block">{{t "upload-flight"}}</span>
-    {{/nav.link-to}}
+    </nav.link-to>
   </nav.item>
 
   {{#if session.isAuthenticated}}
