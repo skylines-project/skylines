@@ -12,10 +12,10 @@ def test_current_password_missing(db_session, client):
     res = client.post(
         "/settings",
         headers=auth_for(john),
-        json={u"password": u"brand-new-password"},
+        json={"password": "brand-new-password"},
     )
     assert res.status_code == 422
-    assert res.json == {u"error": u"current-password-missing"}
+    assert res.json == {"error": "current-password-missing"}
 
     stored = User.get(john.id)
     assert stored.password == password_before
@@ -31,12 +31,12 @@ def test_wrong_password(db_session, client):
         "/settings",
         headers=auth_for(john),
         json={
-            u"password": u"brand-new-password",
-            u"currentPassword": u"not-johns-password",
+            "password": "brand-new-password",
+            "currentPassword": "not-johns-password",
         },
     )
     assert res.status_code == 403
-    assert res.json == {u"error": u"wrong-password"}
+    assert res.json == {"error": "wrong-password"}
 
     stored = User.get(john.id)
     assert stored.password == password_before

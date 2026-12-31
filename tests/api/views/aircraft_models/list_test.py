@@ -25,7 +25,7 @@ def test_list(db_session, client):
             {"id": nimeta.id, "index": 112, "name": "Nimeta", "type": "glider"},
             {"id": dimona.id, "index": None, "name": "Dimona", "type": "motorglider"},
             {"id": epsilon.id, "index": None, "name": "EPSILON", "type": "paraglider"},
-            {"id": delta.id, "index": None, "name": u"Δ", "type": "hangglider"},
+            {"id": delta.id, "index": None, "name": "Δ", "type": "hangglider"},
             {"id": falcon9.id, "index": None, "name": "Falcon 9", "type": "ul"},
         ]
     }

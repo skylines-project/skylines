@@ -62,14 +62,14 @@ def test_search_doe(db_session, client):
 
 
 def test_search_with_umlauts(db_session, client):
-    john = users.john(last_name=u"Müller")
+    john = users.john(last_name="Müller")
 
     add_fixtures(db_session, john)
 
-    res = client.get(u"/search?text=M%C3%BCll")
+    res = client.get("/search?text=M%C3%BCll")
     assert res.status_code == 200
     assert res.json == {
-        "results": [{"id": john.id, "type": "user", "name": u"John Müller"}]
+        "results": [{"id": john.id, "type": "user", "name": "John Müller"}]
     }
 
 
@@ -85,9 +85,9 @@ def test_search_type_and_id_filters(db_session, client):
     jane = users.jane(id=102)
     jurgen = users.john(
         id=103,
-        first_name=u"Jürgen",
-        last_name=u"Müller",
-        email_address=u"juergen@example.com",
+        first_name="Jürgen",
+        last_name="Müller",
+        email_address="juergen@example.com",
     )
     lva = clubs.lva(id=201)
     sfn = clubs.sfn(id=202)
@@ -142,8 +142,8 @@ def test_search_type_and_id_filters(db_session, client):
         ]
     }
 
-    res = client.get("/search", query_string={"text": u"type:user Müller"})
+    res = client.get("/search", query_string={"text": "type:user Müller"})
     assert res.status_code == 200
     assert res.json == {
-        "results": [{"id": 103, "type": "user", "name": u"Jürgen Müller"}]
+        "results": [{"id": 103, "type": "user", "name": "Jürgen Müller"}]
     }

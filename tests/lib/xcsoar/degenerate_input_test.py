@@ -7,13 +7,13 @@ Validated against xcsoar==0.7.0:
 - 0 fixes: SIGSEGV (exit 139)
 - 1 fix: OK (exit 0)
 """
+
 import os
 import xcsoar
 from datetime import datetime
 
 from skylines.lib.xcsoar_.flightpath import run_flight_path
 from skylines.lib.xcsoar_ import FlightPathFix
-
 
 TESTS_DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data")
 

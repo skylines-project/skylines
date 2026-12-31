@@ -10,7 +10,7 @@ def pytest_generate_tests(metafunc):
 
 
 def test_flake8(folder):
-    """ Run skylines package through flake8 """
+    """Run skylines package through flake8"""
     try:
         run([FLAKE8_COMMAND, folder])
     except CalledProcessError as e:

@@ -2,7 +2,6 @@
 
 from skylines.lib.waypoints.cup import parse_cup
 
-
 HEADER_2018 = "name,code,country,lat,lon,elev,style,rwdir,rwlen,freq,desc\n"
 HEADER_2022 = "name,code,country,lat,lon,elev,style,rwdir,rwlen,rwwidth,freq,desc\n"
 

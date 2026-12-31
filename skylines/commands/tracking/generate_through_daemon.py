@@ -18,7 +18,7 @@ from time import sleep
 
 
 class GenerateThroughDaemon(object):
-    """ Generate fake live tracks for debugging on daemon """
+    """Generate fake live tracks for debugging on daemon"""
 
     def run(self, user_id, **kwargs):
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

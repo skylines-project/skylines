@@ -25,7 +25,7 @@ def parse_latest_release(content, max_items=3):
             version = heading.group(1).strip()
             date = (heading.group(2) or "").strip()
             if date:
-                title = u"{0} — {1}".format(version, date)
+                title = "{0} — {1}".format(version, date)
             else:
                 title = version
             in_section = True
@@ -43,4 +43,4 @@ def parse_latest_release(content, max_items=3):
     if not title:
         return None
 
-    return {u"title": title, u"items": items}
+    return {"title": title, "items": items}

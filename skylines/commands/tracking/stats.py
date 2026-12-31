@@ -8,7 +8,7 @@ from skylines.model import TrackingFix, User
 
 
 class Stats(object):
-    """ Analyse live tracks and output statistics """
+    """Analyse live tracks and output statistics"""
 
     def run(self, user, json):
         stats = self.gather_statistics(user)

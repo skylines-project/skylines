@@ -6,7 +6,7 @@ from skylines.tracking.server import TrackingServer
 
 
 class Server(object):
-    """ Runs the live tracking UDP server """
+    """Runs the live tracking UDP server"""
 
     def run(self):
         print("Receiving datagrams on :5597")

@@ -7,6 +7,6 @@ manager = click.Group(help="Perform operations related to the Celery task queue"
 
 @manager.command()
 def runworker():
-    """ Runs the Celery background worker process """
+    """Runs the Celery background worker process"""
     create_celery_app()
     celery.worker_main(["worker", "--loglevel=INFO"])

@@ -3,7 +3,6 @@ from webargs import fields
 
 from skylines.model import Location
 
-
 pagination_args = {
     "page": fields.Integer(missing=1, location="query", validate=lambda val: val > 0),
     "per_page": fields.Integer(

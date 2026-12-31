@@ -4,7 +4,7 @@ from skylines.model import User
 
 
 class FillMissingKeys(object):
-    """ Generate tracking keys for user accounts that don't have one. """
+    """Generate tracking keys for user accounts that don't have one."""
 
     def run(self):
         keyless_users = User.query(tracking_key=None)

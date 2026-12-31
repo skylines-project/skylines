@@ -24,7 +24,7 @@ def compile(expr, compiler, **kw):
 
 
 def weighted_ilike(self, value, weight=1):
-    """ Calls the ILIKE operator and returns either 0 or the given weight. """
+    """Calls the ILIKE operator and returns either 0 or the given weight."""
 
     # Make sure weight is numeric and we can safely
     # pass it to the literal_column()

@@ -116,7 +116,7 @@ class CustomRequestValidator(OAuth2RequestValidator):
 
     @staticmethod
     def tokengetter(access_token=None, refresh_token=None):
-        """ Retrieve a token record using submitted access token or refresh token. """
+        """Retrieve a token record using submitted access token or refresh token."""
         if access_token:
             return AccessToken.from_jwt(access_token)
 

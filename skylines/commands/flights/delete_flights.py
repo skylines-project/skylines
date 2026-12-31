@@ -8,7 +8,7 @@ from .selector import selector_options, select
 
 
 class DeleteFlights(object):
-    """ Delete flights by given criteria """
+    """Delete flights by given criteria"""
 
     def run(self, confirm, **kwargs):
 

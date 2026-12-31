@@ -27,59 +27,59 @@ def test_upload(db_session, client):
     assert res.status_code == 200
     assert res.json == S(
         {
-            u"club_members": list,
-            u"aircraft_models": list,
-            u"results": ExactSequence(
+            "club_members": list,
+            "aircraft_models": list,
+            "results": ExactSequence(
                 [
                     {
-                        u"status": 0,
-                        u"flight": {
-                            u"pilotName": None,
-                            u"takeoffAirport": None,
-                            u"registration": u"LY-KDR",
-                            u"speed": 30.63035019455253,
-                            u"id": int,
-                            u"privacyLevel": 2,
-                            u"takeoffTime": u"2011-06-18T09:11:23+00:00",
-                            u"score": 9.073321994774085,
-                            u"scoreEndTime": u"2011-06-18T09:15:40+00:00",
-                            u"copilot": None,
-                            u"timeCreated": Datetime("%Y-%m-%dT%H:%M:%S.%f+00:00"),
-                            u"scoreStartTime": u"2011-06-18T09:11:23+00:00",
-                            u"club": None,
-                            u"scoreDate": u"2011-06-18T09:11:23",
-                            u"landingTime": u"2011-06-18T09:15:40+00:00",
-                            u"rawScore": 9.073321994774085,
-                            u"copilotName": None,
-                            u"pilot": {
-                                u"id": john.id,
-                                u"name": john.name,
+                        "status": 0,
+                        "flight": {
+                            "pilotName": None,
+                            "takeoffAirport": None,
+                            "registration": "LY-KDR",
+                            "speed": 30.63035019455253,
+                            "id": int,
+                            "privacyLevel": 2,
+                            "takeoffTime": "2011-06-18T09:11:23+00:00",
+                            "score": 9.073321994774085,
+                            "scoreEndTime": "2011-06-18T09:15:40+00:00",
+                            "copilot": None,
+                            "timeCreated": Datetime("%Y-%m-%dT%H:%M:%S.%f+00:00"),
+                            "scoreStartTime": "2011-06-18T09:11:23+00:00",
+                            "club": None,
+                            "scoreDate": "2011-06-18T09:11:23",
+                            "landingTime": "2011-06-18T09:15:40+00:00",
+                            "rawScore": 9.073321994774085,
+                            "copilotName": None,
+                            "pilot": {
+                                "id": john.id,
+                                "name": john.name,
                             },
-                            u"distance": 7872,
-                            u"igcFile": {
-                                u"date": u"2011-06-18",
-                                u"model": u"ASK13",
-                                u"registration": u"LY-KDR",
-                                u"competitionId": None,
-                                u"filename": Match(r"simple(_\d+)?.igc"),
-                                u"weglideStatus": None,
-                                u"weglideData": None,
+                            "distance": 7872,
+                            "igcFile": {
+                                "date": "2011-06-18",
+                                "model": "ASK13",
+                                "registration": "LY-KDR",
+                                "competitionId": None,
+                                "filename": Match(r"simple(_\d+)?.igc"),
+                                "weglideStatus": None,
+                                "weglideData": None,
                             },
-                            u"landingAirport": None,
-                            u"triangleDistance": 4003,
-                            u"model": None,
-                            u"competitionId": None,
+                            "landingAirport": None,
+                            "triangleDistance": 4003,
+                            "model": None,
+                            "competitionId": None,
                         },
-                        u"name": Match(r".*simple.igc"),
-                        u"trace": {
-                            u"barogram_h": u"yGAK@?????????????????????????????????????D@??A@EGCGIEKOGOQMIKQUWKOMOISIGe@c@USEKIMECKI[]_@a@YQIWQk@",
-                            u"igc_end_time": u"2011-06-18T09:15:40+00:00",
-                            u"enl": u"??????????????????????????????????????????????????????????????????????????????????????????????",
-                            u"elevations_h": u"n}@?????????????????????????????????????????????????????????????????????????????????????????????",
-                            u"igc_start_time": u"2011-06-18T09:07:49+00:00",
-                            u"barogram_t": u"ie_AIIIIIIIIIIIIIIKIIIIKIKIIIIIIIIIIIIIIIKIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIMIIIIIIIIIIIIIIIIIIIIII",
+                        "name": Match(r".*simple.igc"),
+                        "trace": {
+                            "barogram_h": "yGAK@?????????????????????????????????????D@??A@EGCGIEKOGOQMIKQUWKOMOISIGe@c@USEKIMECKI[]_@a@YQIWQk@",
+                            "igc_end_time": "2011-06-18T09:15:40+00:00",
+                            "enl": "??????????????????????????????????????????????????????????????????????????????????????????????",
+                            "elevations_h": "n}@?????????????????????????????????????????????????????????????????????????????????????????????",
+                            "igc_start_time": "2011-06-18T09:07:49+00:00",
+                            "barogram_t": "ie_AIIIIIIIIIIIIIIKIIIIKIKIIIIIIIIIIIIIIIKIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIMIIIIIIIIIIIIIIIIIIIIII",
                         },
-                        u"airspaces": ExactSequence([]),
+                        "airspaces": ExactSequence([]),
                     }
                 ]
             ),
@@ -102,57 +102,57 @@ def test_upload_zips(db_session, client):
     assert res.status_code == 200
     assert res.json == S(
         {
-            u"club_members": list,
-            u"aircraft_models": list,
-            u"results": ExactSequence(
+            "club_members": list,
+            "aircraft_models": list,
+            "results": ExactSequence(
                 [
                     {
-                        u"status": 0,
-                        u"flight": Partial(
+                        "status": 0,
+                        "flight": Partial(
                             {
-                                u"club": None,
-                                u"copilot": None,
-                                u"copilotName": None,
-                                u"distance": 171246,
-                                u"igcFile": dict,
-                                u"pilot": None,
-                                u"pilotName": "Johnny Dee",
+                                "club": None,
+                                "copilot": None,
+                                "copilotName": None,
+                                "distance": 171246,
+                                "igcFile": dict,
+                                "pilot": None,
+                                "pilotName": "Johnny Dee",
                             }
                         ),
-                        u"name": u"foo/2018-04-14-fla-6ng-01.igc",
-                        u"trace": dict,
-                        u"airspaces": [],
+                        "name": "foo/2018-04-14-fla-6ng-01.igc",
+                        "trace": dict,
+                        "airspaces": [],
                     },
                     {
-                        u"status": 2,
-                        u"flight": None,
-                        u"name": u"__MACOSX/foo/._2018-04-14-fla-6ng-01.igc",
-                        u"trace": None,
-                        u"airspaces": None,
+                        "status": 2,
+                        "flight": None,
+                        "name": "__MACOSX/foo/._2018-04-14-fla-6ng-01.igc",
+                        "trace": None,
+                        "airspaces": None,
                     },
                     {
-                        u"status": 0,
-                        u"flight": Partial(
+                        "status": 0,
+                        "flight": Partial(
                             {
-                                u"club": None,
-                                u"copilot": None,
-                                u"copilotName": None,
-                                u"distance": 195040,
-                                u"igcFile": dict,
-                                u"pilot": None,
-                                u"pilotName": "Johnny Dee",
+                                "club": None,
+                                "copilot": None,
+                                "copilotName": None,
+                                "distance": 195040,
+                                "igcFile": dict,
+                                "pilot": None,
+                                "pilotName": "Johnny Dee",
                             }
                         ),
-                        u"name": u"792xaaa1.igc",
-                        u"trace": dict,
-                        u"airspaces": [],
+                        "name": "792xaaa1.igc",
+                        "trace": dict,
+                        "airspaces": [],
                     },
                     {
-                        u"status": 2,
-                        u"flight": None,
-                        u"name": u"__MACOSX/._792xaaa1.igc",
-                        u"trace": None,
-                        u"airspaces": None,
+                        "status": 2,
+                        "flight": None,
+                        "name": "__MACOSX/._792xaaa1.igc",
+                        "trace": None,
+                        "airspaces": None,
                     },
                 ]
             ),
@@ -174,43 +174,43 @@ def test_upload_multiple(db_session, client):
     assert res.status_code == 200
     assert res.json == S(
         {
-            u"club_members": [],
-            u"aircraft_models": [],
-            u"results": ExactSequence(
+            "club_members": [],
+            "aircraft_models": [],
+            "results": ExactSequence(
                 [
                     {
-                        u"status": 0,
-                        u"flight": Partial(
+                        "status": 0,
+                        "flight": Partial(
                             {
-                                u"club": None,
-                                u"copilot": None,
-                                u"copilotName": None,
-                                u"distance": 7872,
-                                u"igcFile": dict,
-                                u"pilot": None,
-                                u"pilotName": "JD",
+                                "club": None,
+                                "copilot": None,
+                                "copilotName": None,
+                                "distance": 7872,
+                                "igcFile": dict,
+                                "pilot": None,
+                                "pilotName": "JD",
                             }
                         ),
-                        u"name": Match(r".*simple\.igc"),
-                        u"trace": dict,
-                        u"airspaces": [],
+                        "name": Match(r".*simple\.igc"),
+                        "trace": dict,
+                        "airspaces": [],
                     },
                     {
-                        u"status": 0,
-                        u"flight": Partial(
+                        "status": 0,
+                        "flight": Partial(
                             {
-                                u"club": None,
-                                u"copilot": None,
-                                u"copilotName": None,
-                                u"distance": 171246,
-                                u"igcFile": dict,
-                                u"pilot": None,
-                                u"pilotName": "JD",
+                                "club": None,
+                                "copilot": None,
+                                "copilotName": None,
+                                "distance": 171246,
+                                "igcFile": dict,
+                                "pilot": None,
+                                "pilotName": "JD",
                             }
                         ),
-                        u"name": Match(r".*2018-04-14-fla-6ng-01\.igc"),
-                        u"trace": dict,
-                        u"airspaces": [],
+                        "name": Match(r".*2018-04-14-fla-6ng-01\.igc"),
+                        "trace": dict,
+                        "airspaces": [],
                     },
                 ]
             ),
@@ -248,8 +248,8 @@ def test_invalid_pilot_id(db_session, client):
     res = client.post("/flights/upload", headers=auth_for(john), data=data)
     assert res.status_code == 422
     assert res.json == {
-        u"error": u"validation-failed",
-        u"fields": {u"pilotId": [u"Not a valid integer."]},
+        "error": "validation-failed",
+        "fields": {"pilotId": ["Not a valid integer."]},
     }
 
 
@@ -262,7 +262,7 @@ def test_unknown_pilot_id(db_session, client):
 
     res = client.post("/flights/upload", headers=auth_for(john), data=data)
     assert res.status_code == 422
-    assert res.json == {u"error": u"unknown-pilot"}
+    assert res.json == {"error": "unknown-pilot"}
 
 
 def test_missing_pilot_fields(db_session, client):
@@ -275,8 +275,8 @@ def test_missing_pilot_fields(db_session, client):
     res = client.post("/flights/upload", headers=auth_for(john), data=data)
     assert res.status_code == 422
     assert res.json == {
-        u"error": u"validation-failed",
-        u"fields": {u"_schema": [u"Either pilotName or pilotId must be set"]},
+        "error": "validation-failed",
+        "fields": {"_schema": ["Either pilotName or pilotId must be set"]},
     }
 
 
@@ -303,34 +303,34 @@ def test_upload_with_weglide(db_session, client):
     assert res.status_code == 200
     assert res.json == S(
         {
-            u"club_members": list,
-            u"aircraft_models": list,
-            u"results": ExactSequence(
+            "club_members": list,
+            "aircraft_models": list,
+            "results": ExactSequence(
                 [
                     {
-                        u"status": 0,
-                        u"flight": Partial(
+                        "status": 0,
+                        "flight": Partial(
                             {
-                                u"club": None,
-                                u"copilot": None,
-                                u"copilotName": None,
-                                u"distance": 7872,
-                                u"igcFile": Partial(
+                                "club": None,
+                                "copilot": None,
+                                "copilotName": None,
+                                "distance": 7872,
+                                "igcFile": Partial(
                                     {
-                                        u"weglideStatus": 1,
-                                        u"weglideData": None,
+                                        "weglideStatus": 1,
+                                        "weglideData": None,
                                     }
                                 ),
-                                u"pilotName": None,
-                                u"pilot": {
-                                    u"id": john.id,
-                                    u"name": john.name,
+                                "pilotName": None,
+                                "pilot": {
+                                    "id": john.id,
+                                    "name": john.name,
                                 },
                             }
                         ),
-                        u"name": Match(r".*simple.igc"),
-                        u"trace": dict,
-                        u"airspaces": [],
+                        "name": Match(r".*simple.igc"),
+                        "trace": dict,
+                        "airspaces": [],
                     }
                 ]
             ),

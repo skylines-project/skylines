@@ -22,23 +22,23 @@ def test_list_all(db_session, client):
     assert res.status_code == 200
     assert res.json == S(
         {
-            u"events": ExactSequence(
+            "events": ExactSequence(
                 [
                     {
-                        u"actor": {u"id": int, u"name": u"Max Mustermann"},
-                        u"id": int,
-                        u"time": Datetime("%Y-%m-%dT%H:%M:%S.%f+00:00"),
-                        u"type": u"follower",
-                        u"unread": True,
-                        u"user": {u"id": int, u"name": u"John Doe"},
+                        "actor": {"id": int, "name": "Max Mustermann"},
+                        "id": int,
+                        "time": Datetime("%Y-%m-%dT%H:%M:%S.%f+00:00"),
+                        "type": "follower",
+                        "unread": True,
+                        "user": {"id": int, "name": "John Doe"},
                     },
                     {
-                        u"actor": {u"id": int, u"name": u"Jane Doe"},
-                        u"id": int,
-                        u"time": Datetime("%Y-%m-%dT%H:%M:%S.%f+00:00"),
-                        u"type": u"follower",
-                        u"unread": True,
-                        u"user": {u"id": int, u"name": u"John Doe"},
+                        "actor": {"id": int, "name": "Jane Doe"},
+                        "id": int,
+                        "time": Datetime("%Y-%m-%dT%H:%M:%S.%f+00:00"),
+                        "type": "follower",
+                        "unread": True,
+                        "user": {"id": int, "name": "John Doe"},
                     },
                 ]
             )

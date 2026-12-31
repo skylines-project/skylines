@@ -25,12 +25,12 @@ def test_sfn(db_session, client):
     res = client.get("/clubs/{id}".format(id=sfn.id))
     assert res.status_code == 200
     assert res.json == {
-        u"id": sfn.id,
-        u"name": u"Sportflug Niederberg",
-        u"timeCreated": "2017-01-01T12:34:56+00:00",
-        u"website": None,
-        u"isWritable": False,
-        u"owner": None,
+        "id": sfn.id,
+        "name": "Sportflug Niederberg",
+        "timeCreated": "2017-01-01T12:34:56+00:00",
+        "website": None,
+        "isWritable": False,
+        "owner": None,
     }
 
 

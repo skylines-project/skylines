@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tests for ``import mwp`` mountain-wave rows and re-import."""
 
-
 import os
 
 import click
@@ -46,7 +45,7 @@ def _remove_shapefile(path):
             os.remove(component)
 
 
-def _write_shapefiles(center_path, extend_path, name=u"Föhnwelle", encoding="latin-1"):
+def _write_shapefiles(center_path, extend_path, name="Föhnwelle", encoding="latin-1"):
     _remove_shapefile(center_path)
     _remove_shapefile(extend_path)
 
@@ -94,7 +93,7 @@ def _write_shapefiles(center_path, extend_path, name=u"Föhnwelle", encoding="la
 
 
 def _assert_imported_wave(wave):
-    assert wave.name == u"Föhnwelle"
+    assert wave.name == "Föhnwelle"
     # https://github.com/skylines-project/skylines/issues/2788
     assert wave.country_code is None
     assert wave.vertical is None
@@ -116,7 +115,7 @@ def _assert_imported_wave(wave):
 def test_mwp_import_stores_fields_and_reimport_replaces(db_session, app, tmpdir):
     center = str(tmpdir.join("center.shp"))
     extend = str(tmpdir.join("extend.shp"))
-    _write_shapefiles(center, extend, name=u"Föhnwelle")
+    _write_shapefiles(center, extend, name="Föhnwelle")
 
     with app.app_context():
         MWP().run(center, extend)
@@ -129,13 +128,13 @@ def test_mwp_import_stores_fields_and_reimport_replaces(db_session, app, tmpdir)
 
     waves = MountainWaveProject.query().all()
     assert len(waves) == 1
-    assert waves[0].name == u"Replacement"
+    assert waves[0].name == "Replacement"
 
 
 def test_mwp_import_reads_utf8_shapefile_with_cpg(db_session, app, tmpdir):
     center = str(tmpdir.join("center.shp"))
     extend = str(tmpdir.join("extend.shp"))
-    _write_shapefiles(center, extend, name=u"Föhnwelle", encoding="utf-8")
+    _write_shapefiles(center, extend, name="Föhnwelle", encoding="utf-8")
     for path in (center, extend):
         with open(os.path.splitext(path)[0] + ".cpg", "wb") as cpg_file:
             cpg_file.write(b"UTF-8")
@@ -149,7 +148,7 @@ def test_mwp_import_reads_utf8_shapefile_with_cpg(db_session, app, tmpdir):
 def test_mwp_unreadable_file_keeps_old_rows(db_session, app, tmpdir):
     center = str(tmpdir.join("center.shp"))
     extend = str(tmpdir.join("extend.shp"))
-    _write_shapefiles(center, extend, name=u"Föhnwelle")
+    _write_shapefiles(center, extend, name="Föhnwelle")
 
     with app.app_context():
         MWP().run(center, extend)
@@ -160,4 +159,4 @@ def test_mwp_unreadable_file_keeps_old_rows(db_session, app, tmpdir):
             MWP().run(missing, extend)
 
     wave = MountainWaveProject.query().one()
-    assert wave.name == u"Föhnwelle"
+    assert wave.name == "Föhnwelle"

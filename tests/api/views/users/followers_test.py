@@ -17,19 +17,19 @@ def test_followers_and_following_lists(db_session, client):
 
     res = client.get("/users/{id}/followers".format(id=john.id))
     assert res.status_code == 200
-    assert [f[u"name"] for f in res.json[u"followers"]] == [
-        u"Jane Doe",
-        u"Max Mustermann",
+    assert [f["name"] for f in res.json["followers"]] == [
+        "Jane Doe",
+        "Max Mustermann",
     ]
-    assert all(u"currentUserFollows" not in f for f in res.json[u"followers"])
+    assert all("currentUserFollows" not in f for f in res.json["followers"])
 
     res = client.get("/users/{id}/following".format(id=john.id))
     assert res.status_code == 200
-    assert res.json[u"following"] == [
+    assert res.json["following"] == [
         {
-            u"id": jane.id,
-            u"name": u"Jane Doe",
-            u"club": None,
+            "id": jane.id,
+            "name": "Jane Doe",
+            "club": None,
         }
     ]
 
@@ -47,9 +47,9 @@ def test_followers_include_current_user_follows(db_session, client):
 
     res = client.get("/users/{id}/followers".format(id=john.id), headers=auth_for(jane))
     assert res.status_code == 200
-    by_id = {f[u"id"]: f for f in res.json[u"followers"]}
-    assert by_id[jane.id][u"currentUserFollows"] is False
-    assert by_id[max_user.id][u"currentUserFollows"] is True
+    by_id = {f["id"]: f for f in res.json["followers"]}
+    assert by_id[jane.id]["currentUserFollows"] is False
+    assert by_id[max_user.id]["currentUserFollows"] is True
 
 
 def test_follow_creates_notification(db_session, client):

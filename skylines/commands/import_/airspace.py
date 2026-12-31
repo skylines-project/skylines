@@ -87,7 +87,7 @@ airspace_openair_class = [
 
 
 class AirspaceCommand(object):
-    """ Download and import airspace files for the mapserver """
+    """Download and import airspace files for the mapserver"""
 
     def run(self, airspace_list, airspace_blacklist, country, url, filetype, debug):
         # the lines in airspace_list contain the following:

@@ -27,7 +27,7 @@ def sanitise_filename(name):
 
     # replace all non-ASCII or dangerous characters
     if is_bytes(name):
-        name = re.sub(br"[^-_.a-zA-Z0-9]", "_", name)
+        name = re.sub(rb"[^-_.a-zA-Z0-9]", "_", name)
 
         # convert to unicode string
         name = name.decode("ascii")
@@ -42,7 +42,7 @@ def sanitise_filename(name):
 
     # empty file names are illegal, replace
     if name == "":
-        name = u"empty"
+        name = "empty"
     return name
 
 

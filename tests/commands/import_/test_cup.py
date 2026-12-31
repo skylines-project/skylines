@@ -12,7 +12,6 @@ from skylines.model import Airport
 from skylines.model.geo import Location
 from tests.commands.import_.cup_lines import HEADER_2018, _row, _write
 
-
 NOW = datetime(2020, 6, 15, 12, 0, 0)
 
 

@@ -4,7 +4,7 @@ from skylines.model import Notification
 
 
 class MarkAllUnread(object):
-    """ Mark all notifications as unread """
+    """Mark all notifications as unread"""
 
     def run(self):
         Notification.query().update(dict(time_read=None))

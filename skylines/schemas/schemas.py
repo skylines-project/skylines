@@ -322,17 +322,17 @@ class TrackingFixSchema(Schema):
 
 
 PHASETYPE_IDS = {
-    FlightPhase.PT_POWERED: u"powered",
-    FlightPhase.PT_CIRCLING: u"circling",
-    FlightPhase.PT_CRUISE: u"cruise",
+    FlightPhase.PT_POWERED: "powered",
+    FlightPhase.PT_CIRCLING: "circling",
+    FlightPhase.PT_CRUISE: "cruise",
 }
 
 
 CIRCDIR_IDS = {
-    FlightPhase.CD_LEFT: u"left",
-    FlightPhase.CD_MIXED: u"mixed",
-    FlightPhase.CD_RIGHT: u"right",
-    FlightPhase.CD_TOTAL: u"total",
+    FlightPhase.CD_LEFT: "left",
+    FlightPhase.CD_MIXED: "mixed",
+    FlightPhase.CD_RIGHT: "right",
+    FlightPhase.CD_TOTAL: "total",
 }
 
 
@@ -371,6 +371,6 @@ class WaveSchema(Schema):
     def _wind_direction(wave):
         wind_direction = wave.main_wind_direction or ""
         if isnumeric(wind_direction):
-            wind_direction += u"\u00B0"
+            wind_direction += "\u00b0"
 
         return wind_direction

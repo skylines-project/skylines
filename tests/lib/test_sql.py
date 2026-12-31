@@ -17,11 +17,11 @@ class ExampleTable(db.Model):
 class TestSqlLib:
     @pytest.fixture(autouse=True)
     def setup_method(self, db_session):
-        db_session.add(ExampleTable(name="John Doe", uni=u"Jane and John Doe"))
+        db_session.add(ExampleTable(name="John Doe", uni="Jane and John Doe"))
         db_session.commit()
 
     def test_weighted_ilike(self):
-        """ String.weighted_ilike() works as expected """
+        """String.weighted_ilike() works as expected"""
 
         assert (
             db.session.query(ExampleTable.name.weighted_ilike("%John%", 1)).scalar()
@@ -50,7 +50,7 @@ class TestSqlLib:
         )
 
     def test_weighted_ilike_exception(self):
-        """ String.weighted_ilike() fails as expected """
+        """String.weighted_ilike() fails as expected"""
 
         with pytest.raises(AssertionError):
             ExampleTable.name.weighted_ilike("%John%", "5")

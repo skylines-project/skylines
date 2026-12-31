@@ -10,4 +10,4 @@ def encode(name, password):
     if is_unicode(password):
         password = password.encode("utf-8")
 
-    return u"Basic " + b64encode(name + b":" + password).decode("ascii")
+    return "Basic " + b64encode(name + b":" + password).decode("ascii")

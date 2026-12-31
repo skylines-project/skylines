@@ -3,6 +3,7 @@
 API-level tests that verify empty and single-fix tracking tracks are handled
 gracefully without crashing the worker.
 """
+
 from datetime import datetime
 
 try:
@@ -58,5 +59,5 @@ def test_multiple_pilots_with_empty_tracks_excluded(db_session, client):
 
     assert res.status_code == 200
     json = res.json
-    assert json[u"flights"] == []
-    assert len(json[u"pilots"]) == 2
+    assert json["flights"] == []
+    assert len(json["pilots"]) == 2

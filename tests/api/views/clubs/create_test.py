@@ -21,7 +21,7 @@ def test_create(db_session, client, test_user):
         json={"website": "https://example.com"},
     )
     assert res.status_code == 200
-    assert Club.get(club.id).website == u"https://example.com"
+    assert Club.get(club.id).website == "https://example.com"
 
 
 def test_without_authentication(db_session, client):

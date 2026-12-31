@@ -66,11 +66,11 @@ def test_track_full_session_sequence(client, pilot, method):
         leolive=2,
         user=format(key, "X"),
         sid=sid,
-        client=u"XCSoar-Gerät",
-        v=u"7.0-ä",
-        phone=u"Nexus-Müll",
-        gps=u"u-blox-ß",
-        vname=u"Discus-2b-Über",
+        client="XCSoar-Gerät",
+        v="7.0-ä",
+        phone="Nexus-Müll",
+        gps="u-blox-ß",
+        vname="Discus-2b-Über",
         vtype=1,
     )
     assert create.status_code == 200
@@ -80,11 +80,11 @@ def test_track_full_session_sequence(client, pilot, method):
     assert session.pilot_id == pilot.id
     assert session.lt24_id == sid
     assert session.ip_created == "127.0.0.1"
-    assert session.client == u"XCSoar-Gerät"
-    assert session.client_version == u"7.0-ä"
-    assert session.device == u"Nexus-Müll"
-    assert session.gps_device == u"u-blox-ß"
-    assert session.aircraft_model == u"Discus-2b-Über"
+    assert session.client == "XCSoar-Gerät"
+    assert session.client_version == "7.0-ä"
+    assert session.device == "Nexus-Müll"
+    assert session.gps_device == "u-blox-ß"
+    assert session.aircraft_model == "Discus-2b-Über"
     assert session.aircraft_type == 1
     assert session.time_finished is None
     assert session.finish_status is None
@@ -135,22 +135,22 @@ def test_track_truncates_long_client_strings(client, pilot):
         leolive=2,
         user=format(key, "X"),
         sid=sid,
-        client=u"C" * 40 + u"ä",
-        v=u"V" * 20,
-        phone=u"P" * 40 + u"ü",
-        gps=u"G" * 40,
-        vname=u"Segelflugzeug-Müller-" + (u"X" * 60),
+        client="C" * 40 + "ä",
+        v="V" * 20,
+        phone="P" * 40 + "ü",
+        gps="G" * 40,
+        vname="Segelflugzeug-Müller-" + ("X" * 60),
         vtype=3,
     )
     assert response.status_code == 200
     assert response.get_data(as_text=True) == "OK"
 
     session = TrackingSession.query().one()
-    assert session.client == u"C" * 32
-    assert session.client_version == u"V" * 8
-    assert session.device == u"P" * 32
-    assert session.gps_device == u"G" * 32
-    assert session.aircraft_model == (u"Segelflugzeug-Müller-" + (u"X" * 60))[:64]
+    assert session.client == "C" * 32
+    assert session.client_version == "V" * 8
+    assert session.device == "P" * 32
+    assert session.gps_device == "G" * 32
+    assert session.aircraft_model == ("Segelflugzeug-Müller-" + ("X" * 60))[:64]
     assert len(session.aircraft_model) == 64
     assert session.aircraft_type == 3
 
@@ -169,7 +169,7 @@ def test_track_crosses_utc_midnight_with_frozen_clock(client, db_session):
             leolive=2,
             user=format(key, "X"),
             sid=sid,
-            client=u"Midnight",
+            client="Midnight",
         )
     assert create.status_code == 200
     assert create.get_data(as_text=True) == "OK"

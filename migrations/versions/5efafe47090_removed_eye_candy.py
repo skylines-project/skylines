@@ -7,11 +7,11 @@ import sqlalchemy as sa
 
 
 def upgrade():
-    op.drop_column("users", u"eye_candy")
+    op.drop_column("users", "eye_candy")
 
 
 def downgrade():
     op.add_column(
         "users",
-        sa.Column(u"eye_candy", sa.BOOLEAN(), server_default="false", nullable=False),
+        sa.Column("eye_candy", sa.BOOLEAN(), server_default="false", nullable=False),
     )

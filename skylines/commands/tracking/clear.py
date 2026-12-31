@@ -4,7 +4,7 @@ from skylines.model import TrackingFix
 
 
 class Clear(object):
-    """ Clear all live tracks for a certain user """
+    """Clear all live tracks for a certain user"""
 
     def run(self, user):
         result = TrackingFix.query(pilot_id=user).delete()

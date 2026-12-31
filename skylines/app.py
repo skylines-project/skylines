@@ -19,13 +19,13 @@ class SkyLines(Flask):
             self.config.from_pyfile(config_file)
 
     def add_sqlalchemy(self):
-        """ Create and configure SQLAlchemy extension """
+        """Create and configure SQLAlchemy extension"""
         from skylines.database import db
 
         db.init_app(self)
 
     def add_cache(self):
-        """ Create and attach Cache extension """
+        """Create and attach Cache extension"""
         from skylines.api.cache import cache
 
         cache.init_app(self)

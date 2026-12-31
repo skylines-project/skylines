@@ -7,7 +7,6 @@ import sqlalchemy as sa
 
 from skylines.database import db
 
-
 users = sa.sql.table(
     "tg_user",
     sa.sql.column("id", sa.Integer),

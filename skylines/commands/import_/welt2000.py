@@ -12,7 +12,7 @@ def _print_unicode(value):
 
 
 class Welt2000(object):
-    """ Import all airports from the WELT2000 project """
+    """Import all airports from the WELT2000 project"""
 
     def run(self, commit, welt2000_path):
         welt2000 = get_database(path=welt2000_path)
@@ -32,7 +32,7 @@ class Welt2000(object):
             if i % 100 == 0:
                 db.session.flush()
                 _print_unicode(
-                    u"{}: {} {}".format(i, airport_w2k.country_code, airport_w2k.name)
+                    "{}: {} {}".format(i, airport_w2k.country_code, airport_w2k.name)
                 )
 
             # try to find this airport in the database
@@ -85,7 +85,7 @@ class Welt2000(object):
 
         for airport in invalid_airports:
             _print_unicode(
-                u"{}  {}  {}".format(airport.country_code, airport.name, airport.icao)
+                "{}  {}  {}".format(airport.country_code, airport.name, airport.icao)
             )
             print("  invalidated")
 
@@ -126,7 +126,7 @@ class Welt2000(object):
 
         if changed or distance > 0.1:
             _print_unicode(
-                u"{}  {}  {}".format(airport.country_code, airport.name, airport.icao)
+                "{}  {}  {}".format(airport.country_code, airport.name, airport.icao)
             )
 
             if distance > 0.1:
@@ -134,7 +134,7 @@ class Welt2000(object):
 
             for item in changed:
                 _print_unicode(
-                    u"  {} from {} to {}".format(
+                    "  {} from {} to {}".format(
                         item, row2dict(airport)[item], airport_w2k.__dict__[item]
                     )
                 )

@@ -2,7 +2,6 @@ import os
 
 from flask import current_app, request
 
-
 _DEFAULT_ORIGINS = (
     "https://skylines.aero",
     "https://www.skylines.aero",

@@ -38,7 +38,7 @@ def _shapefile_encoding(path):
 
 def _as_text(value):
     if value is None:
-        return u""
+        return ""
     if sys.version_info[0] == 2 and isinstance(value, str):
         value = value.decode("utf-8")
     return value.strip()
@@ -64,7 +64,7 @@ def _read_features(path):
         reader = shapefile.Reader(path, encoding=encoding)
     except Exception as exc:
         raise click.ClickException(
-            u"Could not read shapefile '{}': {}".format(path, exc)
+            "Could not read shapefile '{}': {}".format(path, exc)
         )
 
     try:
@@ -80,14 +80,14 @@ def _read_features(path):
         raise
     except Exception as exc:
         raise click.ClickException(
-            u"Could not read shapefile '{}': {}".format(path, exc)
+            "Could not read shapefile '{}': {}".format(path, exc)
         )
     finally:
         reader.close()
 
 
 class MWP(object):
-    """ Import data from the Mountain Wave Project """
+    """Import data from the Mountain Wave Project"""
 
     def run(self, center_shapefile, extend_shapefile):
         center_features = _read_features(center_shapefile)

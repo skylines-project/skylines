@@ -26,11 +26,11 @@ def test_owner_must_hand_over_before_leaving_or_switching(
     stored = User.get(actor.id)
     if allowed:
         assert stored.club_id == club_id
-        assert stored.first_name == u"Changed"
+        assert stored.first_name == "Changed"
     else:
         assert res.json == {"error": "owner-must-transfer"}
         assert stored.club_id == club.id
-        assert stored.first_name == u"Jane"
+        assert stored.first_name == "Jane"
 
 
 @pytest.mark.parametrize(
@@ -51,7 +51,7 @@ def test_owner_must_hand_over_before_creating_another_club(
         assert User.get(actor.id).club_id == new_club.id
     else:
         assert res.json == {"error": "owner-must-transfer"}
-        assert Club.query(name=u"A New Club").count() == 0
+        assert Club.query(name="A New Club").count() == 0
         assert User.get(actor.id).club_id == club.id
 
 

@@ -12,7 +12,7 @@ from skylines.model import TrackingFix, User
 
 
 class Export(object):
-    """ Export live tracks as IGC files """
+    """Export live tracks as IGC files"""
 
     MANUFACTURER_CODE = "SKY"
 

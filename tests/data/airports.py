@@ -20,4 +20,4 @@ def merzbrueck(**kwargs):
 
 
 def meiersberg(**kwargs):
-    return Airport(name=u"Meiersberg", country_code="DE").apply_kwargs(kwargs)
+    return Airport(name="Meiersberg", country_code="DE").apply_kwargs(kwargs)

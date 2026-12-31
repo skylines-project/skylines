@@ -10,12 +10,12 @@ def test_create(db_session, client):
 
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
-    assert res.json["comments"] == [{u"user": None, u"text": u"Yeah!"}]
+    assert res.json["comments"] == [{"user": None, "text": "Yeah!"}]
 
     res = client.post(
         "/flights/{id}/comments".format(id=flight.id),
         headers=auth_for(john),
-        json={u"text": u"foobar"},
+        json={"text": "foobar"},
     )
     assert res.status_code == 200
     assert res.json == {}
@@ -23,8 +23,8 @@ def test_create(db_session, client):
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
     assert res.json["comments"] == [
-        {u"user": None, u"text": u"Yeah!"},
-        {u"user": {u"id": john.id, u"name": u"John Doe"}, u"text": u"foobar"},
+        {"user": None, "text": "Yeah!"},
+        {"user": {"id": john.id, "name": "John Doe"}, "text": "foobar"},
     ]
 
 
@@ -35,20 +35,20 @@ def test_unauthenticated(db_session, client):
 
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
-    assert res.json["comments"] == [{u"user": None, u"text": u"Yeah!"}]
+    assert res.json["comments"] == [{"user": None, "text": "Yeah!"}]
 
     res = client.post(
-        "/flights/{id}/comments".format(id=flight.id), json={u"text": u"foobar"}
+        "/flights/{id}/comments".format(id=flight.id), json={"text": "foobar"}
     )
     assert res.status_code == 401
     assert res.json == {
-        u"error": u"invalid_token",
-        u"message": u"Bearer token not found.",
+        "error": "invalid_token",
+        "message": "Bearer token not found.",
     }
 
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
-    assert res.json["comments"] == [{u"user": None, u"text": u"Yeah!"}]
+    assert res.json["comments"] == [{"user": None, "text": "Yeah!"}]
 
 
 def test_missing_flight(db_session, client):
@@ -58,11 +58,11 @@ def test_missing_flight(db_session, client):
     res = client.post(
         "/flights/{id}/comments".format(id=1000000),
         headers=auth_for(john),
-        json={u"text": u"foobar"},
+        json={"text": "foobar"},
     )
     assert res.status_code == 404
     assert res.json == {
-        u"message": u"Sorry, there is no such record (1000000) in our database."
+        "message": "Sorry, there is no such record (1000000) in our database."
     }
 
 
@@ -76,8 +76,8 @@ def test_validation_error(db_session, client):
     )
     assert res.status_code == 422
     assert res.json == {
-        u"error": u"validation-failed",
-        u"fields": {u"text": [u"Missing data for required field."]},
+        "error": "validation-failed",
+        "fields": {"text": ["Missing data for required field."]},
     }
 
 
@@ -92,4 +92,4 @@ def test_invalid_data(db_session, client):
         data="foobar?",
     )
     assert res.status_code == 400
-    assert res.json == {u"error": u"invalid-request"}
+    assert res.json == {"error": "invalid-request"}

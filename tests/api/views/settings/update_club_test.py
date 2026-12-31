@@ -11,10 +11,10 @@ def test_unknown_club(db_session, client):
     res = client.post(
         "/settings",
         headers=auth_for(john),
-        json={u"clubId": 999999999},
+        json={"clubId": 999999999},
     )
     assert res.status_code == 422
-    assert res.json == {u"error": u"unknown-club"}
+    assert res.json == {"error": "unknown-club"}
     assert User.get(john.id).club_id is None
 
 
@@ -22,8 +22,8 @@ def test_join_club_updates_clubless_flights(db_session, client):
     lva = clubs.lva()
     sfn = clubs.sfn()
     john = users.john()
-    clubless = flights.one(igc_file=igcs.simple(owner=john, md5=u"a" * 32))
-    clubbed = flights.one(igc_file=igcs.simple(owner=john, md5=u"b" * 32), club=sfn)
+    clubless = flights.one(igc_file=igcs.simple(owner=john, md5="a" * 32))
+    clubbed = flights.one(igc_file=igcs.simple(owner=john, md5="b" * 32), club=sfn)
     add_fixtures(db_session, lva, sfn, john, clubless, clubbed)
 
     assert clubless.club_id is None
@@ -32,7 +32,7 @@ def test_join_club_updates_clubless_flights(db_session, client):
     res = client.post(
         "/settings",
         headers=auth_for(john),
-        json={u"clubId": lva.id},
+        json={"clubId": lva.id},
     )
     assert res.status_code == 200
     assert res.json == {}
@@ -56,7 +56,7 @@ def test_leave_club(db_session, client):
     res = client.post(
         "/settings",
         headers=auth_for(john),
-        json={u"clubId": None},
+        json={"clubId": None},
     )
     assert res.status_code == 200
     assert res.json == {}

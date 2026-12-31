@@ -26,7 +26,7 @@ def test_assign_owner(client, club_roles, role, allowed):
 @pytest.mark.parametrize("kind", ["clubless", "other_club", "missing"])
 def test_assign_owner_rejects_non_members(db_session, client, club_roles, kind):
     club, actor, owner, member, other = club_roles("owner")
-    outsider = users.max(email_address=u"outsider@doe.com")
+    outsider = users.max(email_address="outsider@doe.com")
     db_session.add(outsider)
     db_session.flush()
     if kind == "other_club":
@@ -44,7 +44,7 @@ def test_assign_owner_rejects_non_members(db_session, client, club_roles, kind):
     assert res.json == {"error": "owner-must-be-member"}
     stored = Club.get(club.id)
     assert stored.owner_id == owner.id
-    assert stored.name == u"Sportflug Niederberg"
+    assert stored.name == "Sportflug Niederberg"
 
 
 def test_assign_owner_rejects_null(client, club_roles):
@@ -105,8 +105,8 @@ def test_admin_can_edit_and_replace_missing_current_owner(
     assert res.status_code == 200
     stored = Club.get(club.id)
     assert (stored.name, stored.website, stored.owner_id) == (
-        u"Changed",
-        u"https://foobar.de",
+        "Changed",
+        "https://foobar.de",
         stored_owner_id,
     )
 

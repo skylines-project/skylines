@@ -9,7 +9,6 @@ import warnings
 
 from .waypoint import Waypoint
 
-
 MAX_CUP_BYTES = 16 * 1024 * 1024
 AIRFIELD_STYLES = frozenset((2, 4, 5))
 KNOWN_STYLES = frozenset(range(22))

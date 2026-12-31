@@ -8,7 +8,6 @@ from pytest import raises
 from skylines.worker import tasks
 from skylines.worker.celery import celery
 
-
 EXPECTED_TASKS = (
     "skylines.worker.tasks.analyse_flight",
     "skylines.worker.tasks.find_meetings",
@@ -40,7 +39,7 @@ def test_task_arguments_survive_configured_serializer():
     payloads = (
         (42, 2048, 6144, 512),
         (99,),
-        (7, u"123", u"1987-02-24"),
+        (7, "123", "1987-02-24"),
     )
 
     for args in payloads:

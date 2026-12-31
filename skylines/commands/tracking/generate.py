@@ -11,7 +11,7 @@ from skylines.model import TrackingFix, User
 
 
 class Generate(object):
-    """ Generate fake live tracks for debugging """
+    """Generate fake live tracks for debugging"""
 
     def run(self, user_id):
         user = User.get(user_id)

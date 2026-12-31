@@ -34,7 +34,7 @@ def test_data(db_session):
 
 
 def test_happy_path(db_session, test_data):
-    (_, igc_file) = test_data
+    _, igc_file = test_data
 
     response = [
         {
@@ -75,7 +75,7 @@ def test_failure_with_missing_database_record():
 
 
 def test_with_422_json_error(db_session, test_data):
-    (_, igc_file) = test_data
+    _, igc_file = test_data
 
     with patch("requests.post") as mock:
         mock.return_value.status_code = 500
@@ -90,7 +90,7 @@ def test_with_422_json_error(db_session, test_data):
 
 
 def test_with_500_non_json_error(db_session, test_data):
-    (_, igc_file) = test_data
+    _, igc_file = test_data
 
     with patch("requests.post") as mock:
         mock.return_value.status_code = 500
@@ -105,7 +105,7 @@ def test_with_500_non_json_error(db_session, test_data):
 
 
 def test_with_network_error(db_session, test_data):
-    (_, igc_file) = test_data
+    _, igc_file = test_data
 
     with patch("requests.post") as mock:
         mock.side_effect = requests.exceptions.ConnectionError()
@@ -118,7 +118,7 @@ def test_with_network_error(db_session, test_data):
 
 
 def test_with_generic_error(db_session, test_data):
-    (_, igc_file) = test_data
+    _, igc_file = test_data
 
     with patch("requests.post") as mock:
         mock.side_effect = Exception("Boom!")

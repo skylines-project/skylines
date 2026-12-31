@@ -3,7 +3,7 @@ from werkzeug.exceptions import HTTPException, InternalServerError, RequestTimeo
 
 
 def register(app):
-    """ Register error handlers on the given app """
+    """Register error handlers on the given app"""
 
     @app.errorhandler(400)
     @app.errorhandler(404)

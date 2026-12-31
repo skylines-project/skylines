@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Scratch PostgreSQL databases for schema-bootstrap command tests."""
 
-
 import os
 import subprocess
 import sys
@@ -62,16 +61,14 @@ def drop_scratch_database(name):
 
 
 def write_scratch_config(path, dbname):
-    content = textwrap.dedent(
-        """\
+    content = textwrap.dedent("""\
         TESTING = True
         SQLALCHEMY_DATABASE_URI = "postgresql:///{dbname}"
         SQLALCHEMY_TRACK_MODIFICATIONS = False
         SKYLINES_FILES_PATH = "/tmp/skylines-files-{dbname}"
         SKYLINES_TEMPORARY_DIR = "/tmp/skylines-tmp-{dbname}"
         SECRET_KEY = "scratch-test-secret"
-        """
-    ).format(dbname=dbname)
+        """).format(dbname=dbname)
     with open(path, "w") as handle:
         handle.write(content)
     return path

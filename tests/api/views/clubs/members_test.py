@@ -44,7 +44,7 @@ def test_cannot_remove_current_owner(client, club_roles, role):
 
 def test_remove_non_member_is_404(db_session, client, club_roles):
     club, actor, owner, member, other = club_roles("owner")
-    outsider = users.jane(email_address=u"outsider@doe.com")
+    outsider = users.jane(email_address="outsider@doe.com")
     db_session.add(outsider)
     db_session.commit()
 

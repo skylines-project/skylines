@@ -11,7 +11,7 @@ from skylines.model import User
 
 
 class Email(object):
-    """ Send email to all users """
+    """Send email to all users"""
 
     def run(self, path):
         with io.open(path, mode="r", encoding="utf-8") as f:
@@ -24,13 +24,13 @@ class Email(object):
 
         for user in users_query:
             print(
-                u"Sending email to {} (ID: {})...".format(user.name, user.id).encode(
+                "Sending email to {} (ID: {})...".format(user.name, user.id).encode(
                     "utf-8"
                 )
             )
 
             try:
-                custom_text = u"Hello {},\n\n{}".format(user.name, text)
+                custom_text = "Hello {},\n\n{}".format(user.name, text)
 
                 msg = MIMEText(custom_text.encode("utf-8"), "plain", "utf-8")
                 msg["Subject"] = title.encode("utf-8")
