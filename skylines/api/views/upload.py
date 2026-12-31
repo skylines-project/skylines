@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from tempfile import TemporaryFile
 from zipfile import ZipFile
 from enum import IntEnum
@@ -402,7 +402,8 @@ def verify():
             "landing_time",
         ):
             if key in d:
-                d[key] = d[key].replace(tzinfo=None)
+                if d[key].tzinfo is not None:
+                    d[key] = d[key].astimezone(timezone.utc).replace(tzinfo=None)
 
         old_pilot = flight.pilot_id
 
