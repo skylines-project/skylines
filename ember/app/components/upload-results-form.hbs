@@ -7,6 +7,10 @@
   {{/if}}
 
   <form {{action "submit" on="submit"}} class="upload-results-form">
+    {{#if error}}
+      <BsAlert @type="danger" @dismissible={{false}} data-test-publish-error>{{error}}</BsAlert>
+    {{/if}}
+
     {{#if (eq validatedResults.length 1)}}
       {{#each validatedResults as |result|}}
         <UploadResultForm @result={{result}} @clubMembers={{clubMembers}} @aircraftModels={{aircraftModels}} />

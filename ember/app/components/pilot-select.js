@@ -15,7 +15,10 @@ export default Component.extend({
     let club = this.get('account.club');
     let clubMembers = this.clubMembers;
 
-    let pilots = [{ id: null }, user];
+    let pilots = [{ id: null }];
+    if (user) {
+      pilots.push(user);
+    }
     if (club && clubMembers) {
       pilots.push({ groupName: get(club, 'name'), options: clubMembers });
     }

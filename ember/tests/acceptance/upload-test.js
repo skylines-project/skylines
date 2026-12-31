@@ -3,6 +3,7 @@ import { module, test } from 'qunit';
 
 import { defer } from 'rsvp';
 
+import { Response } from 'ember-cli-mirage';
 import { t } from 'ember-intl/test-support';
 import { authenticateSession } from 'ember-simple-auth/test-support';
 
@@ -11,6 +12,60 @@ import { IGC } from 'skylines/mirage/vcr/flights/94bf14k1';
 
 import { setupApplicationTest } from '../test-helpers';
 import { authenticateAs } from '../test-helpers/auth';
+
+const successfulUploadResponse = {
+  club_members: [],
+  aircraft_models: [],
+  results: [
+    {
+      status: 0,
+      flight: {
+        pilotName: null,
+        takeoffAirport: null,
+        registration: 'LY-KDR',
+        speed: 30.63035019455253,
+        id: 87296,
+        privacyLevel: 2,
+        takeoffTime: '2011-06-18T09:11:23+00:00',
+        score: 9.073321994774085,
+        scoreEndTime: '2011-06-18T09:15:40+00:00',
+        copilot: null,
+        timeCreated: '2020-07-12T12:34:56+00:00',
+        scoreStartTime: '2011-06-18T09:11:23+00:00',
+        club: null,
+        scoreDate: '2011-06-18T09:11:23',
+        landingTime: '2011-06-18T09:15:40+00:00',
+        rawScore: 9.073321994774085,
+        copilotName: null,
+        pilot: null,
+        distance: 7872,
+        igcFile: {
+          date: '2011-06-18',
+          model: 'ASK13',
+          registration: 'LY-KDR',
+          competitionId: null,
+          filename: '94bf14k1.igc',
+        },
+        landingAirport: null,
+        triangleDistance: 4003,
+        model: null,
+        competitionId: null,
+      },
+      name: '94bf14k1.igc',
+      trace: {
+        barogram_h:
+          'yG?K@?????????????????????????????????????D?????EEEEIEKOIMSMIKOUWKOOOGUIEg@c@SUEKIKEEKI[]_@a@WSGYQk@',
+        igc_end_time: '2011-06-18T09:15:40+00:00',
+        enl: '??????????????????????????????????????????????????????????????????????????????????????????????',
+        elevations_h:
+          'n}@?????????????????????????????????????????????????????????????????????????????????????????????',
+        igc_start_time: '2011-06-18T09:07:49+00:00',
+        barogram_t: 'ie_AIIIIIIIIIIIIIIKIIIIKIKIIIIIIIIIIIIIIIKIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIMIIIIIIIIIIIIIIIIIIIIII',
+      },
+      airspaces: [],
+    },
+  ],
+};
 
 module('Acceptance | flight upload', function (hooks) {
   setupApplicationTest(hooks);
@@ -58,60 +113,7 @@ module('Acceptance | flight upload', function (hooks) {
     assert.equal(formData.get('pilotId'), user.id);
     assert.equal(formData.get('pilotName'), '');
 
-    deferredResponse.resolve({
-      club_members: [],
-      aircraft_models: [],
-      results: [
-        {
-          status: 0,
-          flight: {
-            pilotName: null,
-            takeoffAirport: null,
-            registration: 'LY-KDR',
-            speed: 30.63035019455253,
-            id: 87296,
-            privacyLevel: 2,
-            takeoffTime: '2011-06-18T09:11:23+00:00',
-            score: 9.073321994774085,
-            scoreEndTime: '2011-06-18T09:15:40+00:00',
-            copilot: null,
-            timeCreated: '2020-07-12T12:34:56+00:00',
-            scoreStartTime: '2011-06-18T09:11:23+00:00',
-            club: null,
-            scoreDate: '2011-06-18T09:11:23',
-            landingTime: '2011-06-18T09:15:40+00:00',
-            rawScore: 9.073321994774085,
-            copilotName: null,
-            pilot: null,
-            distance: 7872,
-            igcFile: {
-              date: '2011-06-18',
-              model: 'ASK13',
-              registration: 'LY-KDR',
-              competitionId: null,
-              filename: '94bf14k1.igc',
-            },
-            landingAirport: null,
-            triangleDistance: 4003,
-            model: null,
-            competitionId: null,
-          },
-          name: '94bf14k1.igc',
-          trace: {
-            barogram_h:
-              'yG?K@?????????????????????????????????????D?????EEEEIEKOIMSMIKOUWKOOOGUIEg@c@SUEKIKEEKI[]_@a@WSGYQk@',
-            igc_end_time: '2011-06-18T09:15:40+00:00',
-            enl: '??????????????????????????????????????????????????????????????????????????????????????????????',
-            elevations_h:
-              'n}@?????????????????????????????????????????????????????????????????????????????????????????????',
-            igc_start_time: '2011-06-18T09:07:49+00:00',
-            barogram_t:
-              'ie_AIIIIIIIIIIIIIIKIIIIKIKIIIIIIIIIIIIIIIKIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIMIIIIIIIIIIIIIIIIIIIIII',
-          },
-          airspaces: [],
-        },
-      ],
-    });
+    deferredResponse.resolve(successfulUploadResponse);
     await settled();
     assert.equal(currentURL(), '/flights/upload');
 
@@ -176,60 +178,7 @@ module('Acceptance | flight upload', function (hooks) {
     assert.equal(formData.get('weglideUserId'), '123');
     assert.equal(formData.get('weglideBirthday'), '2000-04-03');
 
-    deferredResponse.resolve({
-      club_members: [],
-      aircraft_models: [],
-      results: [
-        {
-          status: 0,
-          flight: {
-            pilotName: null,
-            takeoffAirport: null,
-            registration: 'LY-KDR',
-            speed: 30.63035019455253,
-            id: 87296,
-            privacyLevel: 2,
-            takeoffTime: '2011-06-18T09:11:23+00:00',
-            score: 9.073321994774085,
-            scoreEndTime: '2011-06-18T09:15:40+00:00',
-            copilot: null,
-            timeCreated: '2020-07-12T12:34:56+00:00',
-            scoreStartTime: '2011-06-18T09:11:23+00:00',
-            club: null,
-            scoreDate: '2011-06-18T09:11:23',
-            landingTime: '2011-06-18T09:15:40+00:00',
-            rawScore: 9.073321994774085,
-            copilotName: null,
-            pilot: null,
-            distance: 7872,
-            igcFile: {
-              date: '2011-06-18',
-              model: 'ASK13',
-              registration: 'LY-KDR',
-              competitionId: null,
-              filename: '94bf14k1.igc',
-            },
-            landingAirport: null,
-            triangleDistance: 4003,
-            model: null,
-            competitionId: null,
-          },
-          name: '94bf14k1.igc',
-          trace: {
-            barogram_h:
-              'yG?K@?????????????????????????????????????D?????EEEEIEKOIMSMIKOUWKOOOGUIEg@c@SUEKIKEEKI[]_@a@WSGYQk@',
-            igc_end_time: '2011-06-18T09:15:40+00:00',
-            enl: '??????????????????????????????????????????????????????????????????????????????????????????????',
-            elevations_h:
-              'n}@?????????????????????????????????????????????????????????????????????????????????????????????',
-            igc_start_time: '2011-06-18T09:07:49+00:00',
-            barogram_t:
-              'ie_AIIIIIIIIIIIIIIKIIIIKIKIIIIIIIIIIIIIIIKIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIMIIIIIIIIIIIIIIIIIIIIII',
-          },
-          airspaces: [],
-        },
-      ],
-    });
+    deferredResponse.resolve(successfulUploadResponse);
     await settled();
     assert.equal(currentURL(), '/flights/upload');
   });
@@ -253,14 +202,50 @@ module('Acceptance | flight upload', function (hooks) {
     await visit('/flights/upload');
     assert.equal(currentURL(), '/flights/upload');
 
+    // Before settings arrive, pilotId is undefined (not null): the pilot name
+    // input must be visible so an upload can never dead-end in a 422.
+    assert.dom('[data-test-pilot-name] input.form-control').exists({ count: 1 });
+
+    // ...and the dropdown must not contain a blank option.
+    await click('[data-test-pilot] .ember-power-select-trigger');
+    assert.dom('.ember-power-select-option').exists({ count: 1 });
+    assert.dom('.ember-power-select-option').hasText(`[${t('unknown-or-other-person')}]`);
+    await click('[data-test-pilot] .ember-power-select-trigger');
+
     await this.owner.lookup('service:account').loadSettings();
     await settled();
 
+    assert.dom('[data-test-pilot-name] input.form-control').doesNotExist();
     assert.dom('input[name=pilotId]').hasValue(String(user.id));
     assert.dom('[data-test-pilot] .ember-power-select-selected-item').hasText('John Doe');
 
     await click('[data-test-pilot] .ember-power-select-trigger');
     assert.dom('.ember-power-select-option').exists({ count: 2 });
     assert.dom('.ember-power-select-option:nth-child(2)').hasText('John Doe');
+  });
+
+  test('publish errors are displayed', async function (assert) {
+    let user = this.server.create('user', {
+      firstName: 'John',
+      lastName: 'Doe',
+    });
+
+    await authenticateAs(user);
+
+    this.server.post('/api/flights/upload/', () => successfulUploadResponse);
+    this.server.post('/api/flights/upload/verify', () => new Response(422, {}, { error: 'invalid-times' }));
+
+    await visit('/flights/upload');
+
+    let file = new File([IGC], '94bf14k1.igc', { type: 'text/plain' });
+    await triggerEvent('[data-test-files]', 'change', { files: [file] });
+    await click('[data-test-submit-button]');
+    await waitFor('[data-test-publish-button]');
+
+    await click('[data-test-publish-button]');
+    await settled();
+
+    assert.equal(currentURL(), '/flights/upload');
+    assert.dom('[data-test-publish-error]').exists();
   });
 });

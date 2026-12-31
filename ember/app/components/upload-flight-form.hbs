@@ -39,7 +39,8 @@
         @validation={{validations.attrs.pilotName}}
         @label={{t "pilot"}}
         @disabled={{uploadTask.isRunning}}
-        @didValidate={{didValidate}} />
+        @didValidate={{didValidate}}
+        data-test-pilot-name />
     {{/if}}
 
     <input type="hidden" name="pilotId" value={{pilotId}}>

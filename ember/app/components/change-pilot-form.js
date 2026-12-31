@@ -1,6 +1,7 @@
 import Component from '@ember/component';
 import { oneWay } from '@ember/object/computed';
 import { inject as service } from '@ember/service';
+import { isNone as isNullOrUndefined } from '@ember/utils';
 
 import { task } from 'ember-concurrency';
 import { validator, buildValidations } from 'ember-cp-validations';
@@ -62,6 +63,15 @@ export default Component.extend(Validations, {
   saveTask: task(function* () {
     let id = this.flightId;
     let json = this.getProperties('pilotId', 'pilotName', 'copilotId', 'copilotName');
+
+    // pilot_name is irrelevant if pilot_id is given; the backend clears it on
+    // pilot change but re-applies whatever name the payload carries.
+    if (!isNullOrUndefined(json.pilotId)) {
+      json.pilotName = null;
+    }
+    if (!isNullOrUndefined(json.copilotId)) {
+      json.copilotName = null;
+    }
 
     try {
       yield this.ajax.request(`/api/flights/${id}/`, { method: 'POST', json });
