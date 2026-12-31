@@ -10,7 +10,7 @@ python_version = "3.12"
 manage = "./manage.py"
 
 [packages]
-aerofiles = "==1.0.0"
+aerofiles = "==1.5.6"
 alembic = "==1.5.3"
 babel = "==2.7.0"
 blinker = "==1.4"

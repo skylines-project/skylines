@@ -1,31 +1,9 @@
 #!/usr/bin/env python3
-"""Allow only the nine authorized legacy-airspace osgeo failures."""
+"""Fail on any test failure; no failures are allowlisted."""
 
 import argparse
 import sys
 import xml.etree.ElementTree as ET
-
-KNOWN_ERROR = "ModuleNotFoundError: No module named 'osgeo'"
-KNOWN_NODE_IDS = (
-    "tests/commands/import_/test_airspace.py::test_openair_import_blacklist_filter_and_limits",
-    "tests/commands/import_/test_airspace.py::test_openair_reimport_replaces_country",
-    "tests/commands/import_/test_airspace.py::test_sua_import_type_mapping_and_nonascii",
-    "tests/commands/import_/test_airspace.py::test_invalid_openair_keeps_old_airspaces",
-    "tests/commands/import_/test_airspace.py::test_invalid_sua_keeps_old_airspaces",
-    "tests/commands/import_/test_airspace.py::test_blacklisted_only_keeps_old_airspaces",
-    "tests/commands/import_/test_airspace.py::test_save_failure_after_delete_rolls_back",
-    "tests/commands/import_/test_airspace.py::test_list_continues_after_invalid_country",
-    "tests/commands/import_/test_airspace.py::test_local_temp_file_kept_downloaded_folder_removed",
-)
-
-
-def _node_key(node_id):
-    path, name = node_id.split("::", 1)
-    return path[:-3].replace("/", "."), name
-
-
-# pytest JUnit reports these function tests as dotted classname plus name.
-KNOWN_FAILURES = frozenset(_node_key(node_id) for node_id in KNOWN_NODE_IDS)
 
 
 def _case_key(case):
@@ -45,26 +23,16 @@ def _display_name(case):
 
 
 def evaluate_junit(root, pytest_exit_code):
-    """Return (known failures, unexpected failures, gate problems)."""
+    """Return (failures, gate problems)."""
     cases = list(root.iter("testcase"))
-    known = []
-    unexpected = []
+    failures = []
     problems = []
 
     for case in cases:
         for result in case:
             if result.tag not in ("failure", "error"):
                 continue
-            message = result.get("message", "")
-            item = (_display_name(case), message)
-            if (
-                result.tag == "failure"
-                and _case_key(case) in KNOWN_FAILURES
-                and message.strip() == KNOWN_ERROR
-            ):
-                known.append(item)
-            else:
-                unexpected.append(item)
+            failures.append((_display_name(case), result.get("message", "")))
 
     suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
     if suites:
@@ -78,22 +46,22 @@ def evaluate_junit(root, pytest_exit_code):
                 "JUnit declares %d tests but contains %d test cases"
                 % (declared_tests, len(cases))
             )
-        if declared_failures != len(known) + len(unexpected):
+        if declared_failures != len(failures):
             problems.append(
                 "JUnit declares %d failures/errors but contains %d"
-                % (declared_failures, len(known) + len(unexpected))
+                % (declared_failures, len(failures))
             )
 
     if not cases:
         problems.append("JUnit report contains no test cases")
     if pytest_exit_code not in (0, 1):
         problems.append("pytest exited with status %d" % pytest_exit_code)
-    elif pytest_exit_code == 0 and (known or unexpected):
+    elif pytest_exit_code == 0 and failures:
         problems.append("pytest exited successfully despite JUnit failures")
-    elif pytest_exit_code == 1 and not (known or unexpected):
+    elif pytest_exit_code == 1 and not failures:
         problems.append("pytest failed without a JUnit failure detail")
 
-    return known, unexpected, problems
+    return failures, problems
 
 
 def main(argv=None):
@@ -108,20 +76,17 @@ def main(argv=None):
         print("Unable to read JUnit report: %s" % error, file=sys.stderr)
         return 1
 
-    known, unexpected, problems = evaluate_junit(root, args.pytest_exit_code)
-    print("Known non-blocking osgeo failures: %d" % len(known))
-    for name, message in known:
-        print("  KNOWN %s -- %s" % (name, message))
-    print("Unexpected failures: %d" % len(unexpected))
-    for name, message in unexpected:
-        print("  UNEXPECTED %s -- %s" % (name, message.splitlines()[0]))
+    failures, problems = evaluate_junit(root, args.pytest_exit_code)
+    print("Failures: %d" % len(failures))
+    for name, message in failures:
+        print("  FAILURE %s -- %s" % (name, message.splitlines()[0]))
     for problem in problems:
         print("  GATE ERROR %s" % problem)
 
-    if unexpected or problems:
-        print("CI gate failed; only the exact nine osgeo failures are allowed")
+    if failures or problems:
+        print("CI gate failed; no test failures are allowed")
         return 1
-    print("CI gate passed; no failure outside the authorized allowlist")
+    print("CI gate passed; no test failures")
     return 0
 
 
