@@ -45,6 +45,36 @@ Take the first option that fully works:
 
 End replies with one or two lines noting what was skipped or not checked and any risk.
 
+## Security
+
+### Jinja2 templates (`.jinja` files)
+
+- **Autoescape is OFF** for `.jinja` files — Flask only autoescapes `.html/.htm/.xml/.xhtml`
+- Every interpolated value MUST have explicit `|e` filter
+- Jinja2 binds `|e` tighter than `or`: `a|e or b|e` parses as `(a|e) or (b|e)`
+- `None|e` renders as `'None'` (truthy string) — breaks `or` fallback chains
+- Correct pattern: `{{ (a or b or '')|e }}`
+- Widgets are served as `application/javascript` for third-party embedding — XSS here affects external sites
+
+### JSONP / widget endpoints
+
+- Validate `callback` against `^[A-Za-z0-9_$.]+$`
+- Block `constructor`, `__proto__`, `prototype` as path segments (prototype pollution → Function constructor)
+
+## CI / Build
+
+- **Python 3.12** only (2.7 retired in v0.4.0) — f-strings, type hints OK
+- **Black version: 26.12.0** (pinned in `.github/workflows/ci.yml`) — format with this exact version
+- 9 `osgeo` failures in `test_airspace.py` are allowlisted in CI gate; any other failure blocks
+- Only `--rebase` merges allowed (no merge commits, no squash)
+- Fork PRs need manual CI approval via GitHub API
+
+## Common Bug Patterns
+
+- **SQLAlchemy unmapped attributes**: assigning `obj.foo = x` when `foo` isn't a column silently drops the value — no error, nothing persisted
+- **Test assertions documenting bugs**: tests that assert broken behavior (`assert x is None  # issue #1234`) must be updated when the bug is fixed
+- **Jinja2 `|e` + `or` precedence**: always parenthesize `(a or b)|e`, never `a|e or b|e`
+
 ---
 
 ## Project Rules
