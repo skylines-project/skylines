@@ -35,56 +35,56 @@ def test_get_live_default_max_age(db_session, client):
         json = res.json
 
         assert json == {
-            u"flights": [
+            "flights": [
                 {
-                    u"additional": {u"color": u"#2b56d8", u"competition_id": u"JD"},
-                    u"barogram_h": u"eE???????????",
-                    u"barogram_t": u"_gw@_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F",
-                    u"contests": None,
-                    u"elevations_h": u"????????????",
-                    u"elevations_t": u"_gw@_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F",
-                    u"enl": u"",
-                    u"geoid": 26.504,
-                    u"points": u"_gayB_c`|@??????????????????????",
-                    u"sfid": john.id,
+                    "additional": {"color": "#2b56d8", "competition_id": "JD"},
+                    "barogram_h": "eE???????????",
+                    "barogram_t": "_gw@_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F",
+                    "contests": None,
+                    "elevations_h": "????????????",
+                    "elevations_t": "_gw@_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F",
+                    "enl": "",
+                    "geoid": 26.504,
+                    "points": "_gayB_c`|@??????????????????????",
+                    "sfid": john.id,
                 },
                 {
-                    u"additional": {u"color": u"#822bd8", u"competition_id": u"JD"},
-                    u"barogram_h": u"eE??????????",
-                    u"barogram_t": u"owz@_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F",
-                    u"contests": None,
-                    u"elevations_h": u"???????????",
-                    u"elevations_t": u"owz@_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F",
-                    u"enl": u"",
-                    u"geoid": 25.013,
-                    u"points": u"_qd_C_mcbA????????????????????",
-                    u"sfid": jane.id,
+                    "additional": {"color": "#822bd8", "competition_id": "JD"},
+                    "barogram_h": "eE??????????",
+                    "barogram_t": "owz@_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F",
+                    "contests": None,
+                    "elevations_h": "???????????",
+                    "elevations_t": "owz@_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F",
+                    "enl": "",
+                    "geoid": 25.013,
+                    "points": "_qd_C_mcbA????????????????????",
+                    "sfid": jane.id,
                 },
             ],
-            u"pilots": [
+            "pilots": [
                 {
-                    u"club": None,
-                    u"color": u"#2b56d8",
-                    u"firstName": u"John",
-                    u"followers": 0,
-                    u"following": 0,
-                    u"id": john.id,
-                    u"lastName": u"Doe",
-                    u"name": u"John Doe",
-                    u"trackingCallsign": None,
-                    u"trackingDelay": 0,
+                    "club": None,
+                    "color": "#2b56d8",
+                    "firstName": "John",
+                    "followers": 0,
+                    "following": 0,
+                    "id": john.id,
+                    "lastName": "Doe",
+                    "name": "John Doe",
+                    "trackingCallsign": None,
+                    "trackingDelay": 0,
                 },
                 {
-                    u"club": None,
-                    u"color": u"#822bd8",
-                    u"firstName": u"Jane",
-                    u"followers": 0,
-                    u"following": 0,
-                    u"id": jane.id,
-                    u"lastName": u"Doe",
-                    u"name": u"Jane Doe",
-                    u"trackingCallsign": None,
-                    u"trackingDelay": 0,
+                    "club": None,
+                    "color": "#822bd8",
+                    "firstName": "Jane",
+                    "followers": 0,
+                    "following": 0,
+                    "id": jane.id,
+                    "lastName": "Doe",
+                    "name": "Jane Doe",
+                    "trackingCallsign": None,
+                    "trackingDelay": 0,
                 },
             ],
         }
@@ -92,13 +92,13 @@ def test_get_live_default_max_age(db_session, client):
         expected_fixes = list(
             filter(lambda f: f.time >= utcnow - timedelta(hours=12), john_fixes)
         )
-        assert decode_time(
-            json[u"flights"][0][u"barogram_t"]
-        ) == get_fixes_times_seconds(expected_fixes)
+        assert decode_time(json["flights"][0]["barogram_t"]) == get_fixes_times_seconds(
+            expected_fixes
+        )
 
         expected_fixes = list(
             filter(lambda f: f.time >= utcnow - timedelta(hours=12), jane_fixes)
         )
-        assert decode_time(
-            json[u"flights"][1][u"barogram_t"]
-        ) == get_fixes_times_seconds(expected_fixes)
+        assert decode_time(json["flights"][1]["barogram_t"]) == get_fixes_times_seconds(
+            expected_fixes
+        )

@@ -8,11 +8,11 @@ from . import base36
 from .string import import_ascii, import_alnum
 from skylines.lib.types import is_string, is_bytes
 
-hfdte_re = re.compile(br"HFDTE(?:DATE:?)?(\d{6})", re.IGNORECASE)
-hfgid_re = re.compile(br"HFGID\s*GLIDER\s*ID\s*:(.*)", re.IGNORECASE)
-hfgty_re = re.compile(br"HFGTY\s*GLIDER\s*TYPE\s*:(.*)", re.IGNORECASE)
-hfcid_re = re.compile(br"HFCID.*:(.*)", re.IGNORECASE)
-afil_re = re.compile(br"AFIL(\d*)FLIGHT", re.IGNORECASE)
+hfdte_re = re.compile(rb"HFDTE(?:DATE:?)?(\d{6})", re.IGNORECASE)
+hfgid_re = re.compile(rb"HFGID\s*GLIDER\s*ID\s*:(.*)", re.IGNORECASE)
+hfgty_re = re.compile(rb"HFGTY\s*GLIDER\s*TYPE\s*:(.*)", re.IGNORECASE)
+hfcid_re = re.compile(rb"HFCID.*:(.*)", re.IGNORECASE)
+afil_re = re.compile(rb"AFIL(\d*)FLIGHT", re.IGNORECASE)
 
 
 def read_igc_headers(f):

@@ -3,7 +3,7 @@ from tests.data import add_fixtures, igcs, flights, clubs, users
 
 
 def test_pilot_changing_correct_with_co(db_session, client):
-    """ Pilot is changing copilot to user from same club. """
+    """Pilot is changing copilot to user from same club."""
 
     john = users.john(club=clubs.lva())
     jane = users.jane(club=john.club)
@@ -20,7 +20,7 @@ def test_pilot_changing_correct_with_co(db_session, client):
 
 
 def test_pilot_changing_disowned_flight(db_session, client):
-    """ Unrelated user is trying to change pilots. """
+    """Unrelated user is trying to change pilots."""
 
     john = users.john(club=clubs.lva())
     jane = users.jane(club=john.club)
@@ -38,7 +38,7 @@ def test_pilot_changing_disowned_flight(db_session, client):
 
 
 def test_pilot_changing_disallowed_pilot(db_session, client):
-    """ Pilot is trying to change pilot to user from different club. """
+    """Pilot is trying to change pilot to user from different club."""
 
     john = users.john(club=clubs.lva())
     max = users.max(club=clubs.sfn())
@@ -55,7 +55,7 @@ def test_pilot_changing_disallowed_pilot(db_session, client):
 
 
 def test_pilot_changing_disallowed_copilot(db_session, client):
-    """ Pilot is trying to change copilot to user from different club. """
+    """Pilot is trying to change copilot to user from different club."""
 
     john = users.john(club=clubs.lva())
     max = users.max(club=clubs.sfn())
@@ -72,7 +72,7 @@ def test_pilot_changing_disallowed_copilot(db_session, client):
 
 
 def test_pilot_changing_same_pilot_and_co(db_session, client):
-    """ Pilot is trying to change copilot to the same as pilot. """
+    """Pilot is trying to change copilot to the same as pilot."""
 
     john = users.john(club=clubs.lva())
     flight = flights.one(igc_file=igcs.simple(owner=john))
@@ -88,7 +88,7 @@ def test_pilot_changing_same_pilot_and_co(db_session, client):
 
 
 def test_pilot_changing_pilot_and_co_null(db_session, client):
-    """ Pilot is changing pilot and copilot to unknown user accounts. """
+    """Pilot is changing pilot and copilot to unknown user accounts."""
 
     john = users.john(club=clubs.lva())
     flight = flights.one(igc_file=igcs.simple(owner=john))
@@ -104,7 +104,7 @@ def test_pilot_changing_pilot_and_co_null(db_session, client):
 
 
 def test_pilot_changing_clubless_co(db_session, client):
-    """ Pilot is trying to change copilot to user without club. """
+    """Pilot is trying to change copilot to user without club."""
 
     john = users.john(club=clubs.lva())
     jane = users.jane()
@@ -121,7 +121,7 @@ def test_pilot_changing_clubless_co(db_session, client):
 
 
 def test_pilot_changing_clubless_pilot_and_co(db_session, client):
-    """ Pilot without club is trying to change copilot to user without club. """
+    """Pilot without club is trying to change copilot to user without club."""
 
     john = users.john()
     jane = users.jane()

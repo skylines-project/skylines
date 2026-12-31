@@ -69,7 +69,7 @@ def server(app, db_session):
 
 
 def test_ping(server):
-    """ Tracking server sends ACK when PING is received """
+    """Tracking server sends ACK when PING is received"""
 
     # Create fake ping message
     ping_id = 42
@@ -108,7 +108,7 @@ def test_ping(server):
 
 
 def test_ping_with_key(server, test_user):
-    """ Tracking server can query by tracking key """
+    """Tracking server can query by tracking key"""
 
     # Create fake ping message
     ping_id = 42
@@ -232,7 +232,7 @@ def create_fix_message(
 
 
 def test_empty_tracking_key(server):
-    """ Tracking server declines fixes without tracking key """
+    """Tracking server declines fixes without tracking key"""
 
     # Create fake fix message
     message = create_fix_message(0, 0)
@@ -245,7 +245,7 @@ def test_empty_tracking_key(server):
 
 
 def test_empty_fix(server, test_user):
-    """ Tracking server accepts empty fixes """
+    """Tracking server accepts empty fixes"""
 
     # Create fake fix message
     message = create_fix_message(test_user.tracking_key, 0)
@@ -281,7 +281,7 @@ def test_empty_fix(server, test_user):
 
 
 def test_real_fix(server, test_user):
-    """ Tracking server accepts real fixes """
+    """Tracking server accepts real fixes"""
 
     utcnow_return_value = datetime(
         year=2013, month=1, day=1, hour=12, minute=34, second=56
@@ -334,7 +334,7 @@ def test_real_fix(server, test_user):
 
 
 def test_failing_fix(server, test_user):
-    """ Tracking server handles SQLAlchemyError gracefully """
+    """Tracking server handles SQLAlchemyError gracefully"""
 
     now = datetime.utcnow()
     now_s = ((now.hour * 60) + now.minute) * 60 + now.second
@@ -445,9 +445,9 @@ def test_future_timestamp_beyond_window_uses_server_time(server, test_user):
 def test_traffic_request_club_only_without_club_sends_no_reply(server, db_session):
     """CLUB-only request from a pilot without a club sends no reply"""
     requester = create_pilot(
-        db_session, user_id=10, tracking_key=0x1111, first_name=u"Req"
+        db_session, user_id=10, tracking_key=0x1111, first_name="Req"
     )
-    other = create_pilot(db_session, user_id=20, tracking_key=0x2222, first_name=u"Oth")
+    other = create_pilot(db_session, user_id=20, tracking_key=0x2222, first_name="Oth")
     _add_fix(db_session, other, datetime.utcnow() - timedelta(minutes=5))
 
     message = create_traffic_request_message(
@@ -464,13 +464,13 @@ def test_traffic_request_followees_and_club_without_club_only_followees(
 ):
     """FOLLOWEES|CLUB from a club-less pilot returns only followed fixes"""
     requester = create_pilot(
-        db_session, user_id=10, tracking_key=0x1111, first_name=u"Req"
+        db_session, user_id=10, tracking_key=0x1111, first_name="Req"
     )
     followee = create_pilot(
-        db_session, user_id=20, tracking_key=0x2222, first_name=u"Fol"
+        db_session, user_id=20, tracking_key=0x2222, first_name="Fol"
     )
     stranger = create_pilot(
-        db_session, user_id=30, tracking_key=0x3333, first_name=u"Str"
+        db_session, user_id=30, tracking_key=0x3333, first_name="Str"
     )
     Follower.follow(requester, followee)
     db_session.commit()
@@ -509,8 +509,8 @@ def create_user_name_request_message(tracking_key, user_id):
 
 def test_user_name_request_found(server, test_user):
     """USER_NAME_REQUEST returns user data when user exists"""
-    test_user.first_name = u"Test"
-    test_user.last_name = u"Pilot"
+    test_user.first_name = "Test"
+    test_user.last_name = "Pilot"
     db.session.commit()
 
     message = create_user_name_request_message(test_user.tracking_key, test_user.id)
@@ -577,12 +577,12 @@ def create_pilot(
     pilot = User(
         first_name=first_name,
         last_name=last_name,
-        email_address=email or (u"pilot%d@test.de" % user_id),
+        email_address=email or ("pilot%d@test.de" % user_id),
     )
     pilot.id = user_id
     pilot.tracking_key = tracking_key
     pilot.tracking_delay = tracking_delay
-    pilot.password = pilot.original_password = u"test"
+    pilot.password = pilot.original_password = "test"
     if club is not None:
         pilot.club = club
     db_session.add(pilot)
@@ -655,8 +655,8 @@ def test_ping_and_fix_non_ascii_pilot_name(server, db_session, capsys):
         db_session,
         user_id=10,
         tracking_key=0xABCDEF,
-        first_name=u"Jürgen",
-        last_name=u"Müller",
+        first_name="Jürgen",
+        last_name="Müller",
     )
 
     ping = struct.pack(
@@ -674,7 +674,7 @@ def test_ping_and_fix_non_ascii_pilot_name(server, db_session, capsys):
     replies = capture_replies(server)
     server.handle(ping, HOST_PORT)
     assert replies == [EXPECTED_ACK_PING_ID_7]
-    assert capsys.readouterr()[0] == u"127.0.0.1 PING Jürgen Müller -> PONG\n"
+    assert capsys.readouterr()[0] == "127.0.0.1 PING Jürgen Müller -> PONG\n"
 
     now = datetime(2013, 1, 1, 12, 34, 56)
     now_s = ((now.hour * 60) + now.minute) * 60 + now.second
@@ -692,7 +692,7 @@ def test_ping_and_fix_non_ascii_pilot_name(server, db_session, capsys):
 
     assert (
         capsys.readouterr()[0]
-        == u"127.0.0.1 FIX Jürgen Müller 12:34:56 POINT(7.52 52.7)\n"
+        == "127.0.0.1 FIX Jürgen Müller 12:34:56 POINT(7.52 52.7)\n"
     )
 
     fix = TrackingFix.query().one()
@@ -705,20 +705,20 @@ def test_ping_and_fix_non_ascii_pilot_name(server, db_session, capsys):
 
 def test_user_name_request_utf8_exact_bytes(server, db_session):
     """USER_NAME_RESPONSE carries the UTF-8 name and length as exact bytes"""
-    club = Club(name=u"Test Club")
+    club = Club(name="Test Club")
     club.id = 5
     db_session.add(club)
     db_session.commit()
 
     requester = create_pilot(
-        db_session, user_id=9, tracking_key=111, first_name=u"Req", last_name=u"Uester"
+        db_session, user_id=9, tracking_key=111, first_name="Req", last_name="Uester"
     )
     create_pilot(
         db_session,
         user_id=10,
         tracking_key=222,
-        first_name=u"Jürgen",
-        last_name=u"Müller",
+        first_name="Jürgen",
+        last_name="Müller",
         club=club,
     )
 
@@ -732,13 +732,13 @@ def test_user_name_request_utf8_exact_bytes(server, db_session):
 def test_user_name_request_truncates_to_64_chars(server, db_session):
     """USER_NAME_RESPONSE truncates the unicode name to 64 characters before UTF-8"""
     requester = create_pilot(
-        db_session, user_id=9, tracking_key=111, first_name=u"Req", last_name=u"Uester"
+        db_session, user_id=9, tracking_key=111, first_name="Req", last_name="Uester"
     )
     create_pilot(
         db_session,
         user_id=11,
         tracking_key=222,
-        first_name=u"Ä" * 70,
+        first_name="Ä" * 70,
         last_name=None,
     )
 
@@ -763,10 +763,10 @@ def test_traffic_request_followees_exact_bytes(server, db_session):
     fix_time = datetime(2024, 6, 15, 11, 55, 0, 250000)
 
     requester = create_pilot(
-        db_session, user_id=10, tracking_key=0x1111, first_name=u"Req"
+        db_session, user_id=10, tracking_key=0x1111, first_name="Req"
     )
     followee = create_pilot(
-        db_session, user_id=20, tracking_key=0x2222, first_name=u"Fol"
+        db_session, user_id=20, tracking_key=0x2222, first_name="Fol"
     )
     Follower.follow(requester, followee)
     db_session.commit()
@@ -788,7 +788,7 @@ def test_traffic_request_club_exact_bytes(server, db_session):
     now = datetime(2024, 6, 15, 12, 0, 0)
     fix_time = datetime(2024, 6, 15, 11, 55, 0, 250000)
 
-    club = Club(name=u"Club")
+    club = Club(name="Club")
     club.id = 3
     db_session.add(club)
     db_session.commit()
@@ -797,14 +797,14 @@ def test_traffic_request_club_exact_bytes(server, db_session):
         db_session,
         user_id=10,
         tracking_key=0x1111,
-        first_name=u"Req",
+        first_name="Req",
         club=club,
     )
     mate = create_pilot(
         db_session,
         user_id=20,
         tracking_key=0x2222,
-        first_name=u"Mate",
+        first_name="Mate",
         club=club,
     )
     _add_fix(db_session, mate, fix_time)
@@ -825,7 +825,7 @@ def test_traffic_request_both_flags_exact_bytes(server, db_session):
     now = datetime(2024, 6, 15, 12, 0, 0)
     fix_time = datetime(2024, 6, 15, 11, 55, 0, 250000)
 
-    club = Club(name=u"Club")
+    club = Club(name="Club")
     club.id = 3
     db_session.add(club)
     db_session.commit()
@@ -834,14 +834,14 @@ def test_traffic_request_both_flags_exact_bytes(server, db_session):
         db_session,
         user_id=10,
         tracking_key=0x1111,
-        first_name=u"Req",
+        first_name="Req",
         club=club,
     )
     mate = create_pilot(
         db_session,
         user_id=20,
         tracking_key=0x2222,
-        first_name=u"Mate",
+        first_name="Mate",
         club=club,
     )
     Follower.follow(requester, mate)
@@ -870,7 +870,7 @@ def test_traffic_request_filters_who_and_what(server, db_session):
     """Traffic omits delayed, stale, own, and unrelated fixes; keeps newest per pilot"""
     now = datetime(2024, 6, 15, 12, 0, 0)
 
-    club = Club(name=u"Club")
+    club = Club(name="Club")
     club.id = 3
     db_session.add(club)
     db_session.commit()
@@ -879,21 +879,21 @@ def test_traffic_request_filters_who_and_what(server, db_session):
         db_session,
         user_id=10,
         tracking_key=0x1111,
-        first_name=u"Req",
+        first_name="Req",
         club=club,
     )
     followee = create_pilot(
         db_session,
         user_id=20,
         tracking_key=0x2222,
-        first_name=u"Fol",
+        first_name="Fol",
         club=club,
     )
     stranger = create_pilot(
-        db_session, user_id=30, tracking_key=0x3333, first_name=u"Str"
+        db_session, user_id=30, tracking_key=0x3333, first_name="Str"
     )
     delayed = create_pilot(
-        db_session, user_id=40, tracking_key=0x4444, first_name=u"Del"
+        db_session, user_id=40, tracking_key=0x4444, first_name="Del"
     )
     Follower.follow(requester, followee)
     Follower.follow(requester, delayed)
@@ -920,7 +920,7 @@ def test_traffic_request_filters_who_and_what(server, db_session):
 
     # Older than the 2-hour maximum age, even though followed.
     ancient = create_pilot(
-        db_session, user_id=50, tracking_key=0x5555, first_name=u"Old"
+        db_session, user_id=50, tracking_key=0x5555, first_name="Old"
     )
     Follower.follow(requester, ancient)
     db_session.commit()
@@ -947,10 +947,10 @@ def test_traffic_request_across_utc_midnight(server, db_session):
     fix_time = datetime(2024, 6, 14, 23, 50, 0, 250000)
 
     requester = create_pilot(
-        db_session, user_id=10, tracking_key=0x1111, first_name=u"Req"
+        db_session, user_id=10, tracking_key=0x1111, first_name="Req"
     )
     followee = create_pilot(
-        db_session, user_id=20, tracking_key=0x2222, first_name=u"Fol"
+        db_session, user_id=20, tracking_key=0x2222, first_name="Fol"
     )
     Follower.follow(requester, followee)
     db_session.commit()

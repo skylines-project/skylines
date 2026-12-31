@@ -12,7 +12,7 @@ def schema():
 def test_empty_dict(schema):
     data, errors = schema.load({})
     assert data == None
-    assert errors == {u"_schema": ["Either pilotName or pilotId must be set"]}
+    assert errors == {"_schema": ["Either pilotName or pilotId must be set"]}
 
 
 def test_pilot_id(schema):
@@ -42,13 +42,13 @@ def test_pilot_name_with_empty_id(schema):
 def test_invalid_pilot_id(schema):
     data, errors = schema.load({"pilotId": "foo"})
     assert data == {}
-    assert errors == {"pilotId": [u"Not a valid integer."]}
+    assert errors == {"pilotId": ["Not a valid integer."]}
 
 
 def test_empty_pilot_name(schema):
     data, errors = schema.load({"pilotName": ""})
     assert data == None
-    assert errors == {u"_schema": ["Either pilotName or pilotId must be set"]}
+    assert errors == {"_schema": ["Either pilotName or pilotId must be set"]}
 
 
 def test_pilot_id_and_name(schema):
@@ -74,7 +74,7 @@ def test_weglide_with_broken_id(schema):
         {"pilotId": 123, "weglideUserId": "foo", "weglideBirthday": "2020-01-01"}
     )
     assert data == {"pilot_id": 123, "weglideBirthday": date(2020, 1, 1)}
-    assert errors == {"weglideUserId": [u"Not a valid integer."]}
+    assert errors == {"weglideUserId": ["Not a valid integer."]}
 
 
 def test_weglide_with_missing_id(schema):
@@ -96,7 +96,7 @@ def test_weglide_with_broken_birthday(schema):
         {"pilotId": 123, "weglideUserId": 123, "weglideBirthday": "2abc-01-01"}
     )
     assert data == {"pilot_id": 123, "weglideUserId": 123}
-    assert errors == {"weglideBirthday": [u"Not a valid date."]}
+    assert errors == {"weglideBirthday": ["Not a valid date."]}
 
 
 def test_weglide_with_missing_birthday(schema):

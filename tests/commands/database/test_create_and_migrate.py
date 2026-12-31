@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tests for ``db create`` and ``migrate upgrade`` on isolated scratch DBs."""
 
-
 import os
 
 import pytest
@@ -125,7 +124,7 @@ def test_migrate_upgrade_applies_head_revision(scratch_env):
             1, 1, 1, 1, false
         ) RETURNING id, email_address
         """,
-        (u"upgrade-test@example.com", u"Test", u"x" * 128),
+        ("upgrade-test@example.com", "Test", "x" * 128),
     )
     user_id, email = rows[0]
 

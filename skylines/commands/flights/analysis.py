@@ -11,7 +11,7 @@ from .selector import selector_options, select
 
 
 class Analyze(object):
-    """ (Re)analyze flights """
+    """(Re)analyze flights"""
 
     def run(self, force, **kwargs):
         q = db.session.query(Flight)
@@ -74,7 +74,7 @@ analyze_command = click.Command(
 
 
 class AnalyzeDelayed(object):
-    """ Schedule flight reanalysis via celery worker """
+    """Schedule flight reanalysis via celery worker"""
 
     def run(self, force, **kwargs):
         current_app.add_celery()

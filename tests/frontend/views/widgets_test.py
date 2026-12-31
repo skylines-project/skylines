@@ -16,31 +16,30 @@ from tests.data import (
 )
 from tests.frontend.views.helpers import html_error
 
-
 EMPTY_TABLE = (
-    u'<table class=""><tr>'
-    u'<th class="col-date">Date</th>'
-    u'<th class="col-pilot">Pilot</th>'
-    u'<th class="col-distance">Distance</th>'
-    u'<th class="col-airport">Airport</th>'
-    u'<th class="col-aircraft">Aircraft</th>'
-    u'<th class="col-link"></th>'
-    u"</tr></table>"
+    '<table class=""><tr>'
+    '<th class="col-date">Date</th>'
+    '<th class="col-pilot">Pilot</th>'
+    '<th class="col-distance">Distance</th>'
+    '<th class="col-airport">Airport</th>'
+    '<th class="col-aircraft">Aircraft</th>'
+    '<th class="col-link"></th>'
+    "</tr></table>"
 )
 
 
 def wrap_js(callback, content):
-    return u"{0}('{1}');".format(callback, content)
+    return "{0}('{1}');".format(callback, content)
 
 
 def html_escape(value):
     """Match Jinja2's |e for the characters used in these fixtures."""
     return (
-        value.replace(u"&", u"&amp;")
-        .replace(u"<", u"&lt;")
-        .replace(u">", u"&gt;")
-        .replace(u'"', u"&#34;")
-        .replace(u"'", u"&#39;")
+        value.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&#34;")
+        .replace("'", "&#39;")
     )
 
 
@@ -48,20 +47,20 @@ def flight_row(
     flight,
     pilot_html,
     distance_km=None,
-    aircraft_html=u"",
-    airport_html=u"",
-    host=u"localhost",
+    aircraft_html="",
+    airport_html="",
+    host="localhost",
 ):
-    distance = u"{0} km".format(distance_km) if distance_km is not None else u""
+    distance = "{0} km".format(distance_km) if distance_km is not None else ""
     return (
-        u"<tr>"
-        u'<td class="col-date" title="{takeoff}-{landing}">{date}</td>'
-        u'<td class="col-pilot">{pilot}</td>'
-        u'<td class="col-distance">{distance}</td>'
-        u'<td class="col-airport">{airport}</td>'
-        u'<td class="col-aircraft" title="{title}">{aircraft}</td>'
-        u'<td class="col-link"><a href="//{host}/flights/{flight_id}/">Details</a></td>'
-        u"</tr>"
+        "<tr>"
+        '<td class="col-date" title="{takeoff}-{landing}">{date}</td>'
+        '<td class="col-pilot">{pilot}</td>'
+        '<td class="col-distance">{distance}</td>'
+        '<td class="col-airport">{airport}</td>'
+        '<td class="col-aircraft" title="{title}">{aircraft}</td>'
+        '<td class="col-link"><a href="//{host}/flights/{flight_id}/">Details</a></td>'
+        "</tr>"
     ).format(
         takeoff=flight.takeoff_time.strftime("%H:%M"),
         landing=flight.landing_time.strftime("%H:%M"),
@@ -76,27 +75,27 @@ def flight_row(
     )
 
 
-def pilot_link(user, host=u"localhost"):
-    return u'<a href="//{0}/users/{1}/">{2}</a>'.format(host, user.id, user.name)
+def pilot_link(user, host="localhost"):
+    return '<a href="//{0}/users/{1}/">{2}</a>'.format(host, user.id, user.name)
 
 
-def airport_link(airport, host=u"localhost"):
-    return u'<a href="//{0}/flights/airport/{1}">{2}</a>'.format(
+def airport_link(airport, host="localhost"):
+    return '<a href="//{0}/flights/airport/{1}">{2}</a>'.format(
         host, airport.id, html_escape(airport.name)
     )
 
 
 @pytest.fixture
 def widget_flights(db_session):
-    club = clubs.lva(name=u"Segelflugclub Köln")
-    john = users.john(first_name=u"Jürgen", last_name=u"Müller", club=club)
+    club = clubs.lva(name="Segelflugclub Köln")
+    john = users.john(first_name="Jürgen", last_name="Müller", club=club)
     jane = users.jane()
 
     public_older = flights.one(
         igc_file=igcs.simple(owner=john),
         pilot=john,
         club=club,
-        registration=u"HB-1234",
+        registration="HB-1234",
         date_local=date(2020, 6, 1),
         takeoff_time=datetime(2020, 6, 1, 10, 0, 0),
         landing_time=datetime(2020, 6, 1, 12, 0, 0),
@@ -109,7 +108,7 @@ def widget_flights(db_session):
         pilot=jane,
         co_pilot=john,
         club=club,
-        registration=u'D-Ä<"1',
+        registration='D-Ä<"1',
         date_local=date(2020, 6, 2),
         takeoff_time=datetime(2020, 6, 2, 9, 11, 23),
         landing_time=datetime(2020, 6, 2, 16, 15, 40),
@@ -122,7 +121,7 @@ def widget_flights(db_session):
         ),
         pilot=jane,
         club=club,
-        registration=u"D-SHORT",
+        registration="D-SHORT",
         date_local=date(2020, 6, 2),
         takeoff_time=datetime(2020, 6, 2, 8, 0, 0),
         landing_time=datetime(2020, 6, 2, 9, 0, 0),
@@ -134,7 +133,7 @@ def widget_flights(db_session):
         ),
         pilot=john,
         club=club,
-        registration=u"D-PRIV",
+        registration="D-PRIV",
         date_local=date(2020, 6, 2),
         olc_classic_distance=50000,
         privacy_level=Flight.PrivacyLevel.PRIVATE,
@@ -145,7 +144,7 @@ def widget_flights(db_session):
         ),
         pilot=john,
         club=club,
-        registration=u"D-LINK",
+        registration="D-LINK",
         date_local=date(2020, 6, 2),
         olc_classic_distance=300000,
         privacy_level=Flight.PrivacyLevel.LINK_ONLY,
@@ -297,8 +296,8 @@ def test_flights_js_filters_by_pilot_or_copilot_and_club(client, widget_flights)
     assert club_response.get_data(as_text=True) == wrap_js(
         "onFlightsLoaded", header + club_rows + "</table>"
     )
-    assert data["club"].name == u"Segelflugclub Köln"
-    assert u"Jürgen Müller" in club_response.get_data(as_text=True)
+    assert data["club"].name == "Segelflugclub Köln"
+    assert "Jürgen Müller" in club_response.get_data(as_text=True)
 
 
 def test_flights_js_limit(client, widget_flights):
@@ -339,7 +338,7 @@ def test_flights_js_unknown_user_or_club(client, widget_flights, params):
 
 
 def test_flights_js_links_use_request_host(client, db_session):
-    host = u"widget.example.org"
+    host = "widget.example.org"
     john = users.john()
     jane = users.jane()
     airport = airports.meiersberg()
@@ -348,7 +347,7 @@ def test_flights_js_links_use_request_host(client, db_session):
         pilot=john,
         co_pilot=jane,
         takeoff_airport=airport,
-        registration=u"D-HOST",
+        registration="D-HOST",
         date_local=date(2020, 7, 1),
         takeoff_time=datetime(2020, 7, 1, 10, 0, 0),
         landing_time=datetime(2020, 7, 1, 12, 0, 0),
@@ -391,7 +390,7 @@ def test_flights_js_rounds_distance_half_up(
     flight = flights.one(
         igc_file=igcs.simple(owner=john),
         pilot=john,
-        registration=u"D-ROUND",
+        registration="D-ROUND",
         date_local=date(2020, 9, 1),
         takeoff_time=datetime(2020, 9, 1, 10, 0, 0),
         landing_time=datetime(2020, 9, 1, 12, 0, 0),
@@ -415,13 +414,13 @@ def test_flights_js_rounds_distance_half_up(
 
 def test_flights_js_shows_model_and_igc_owner(client, db_session):
     """flight.model and igc_file.owner render as names, not repr text"""
-    owner = users.john(first_name=u"Jürgen", last_name=u"Müller")
-    model = aircraft_models.hornet(name=u"ASW 27 Ä")
+    owner = users.john(first_name="Jürgen", last_name="Müller")
+    model = aircraft_models.hornet(name="ASW 27 Ä")
     flight = flights.one(
         igc_file=igcs.simple(owner=owner),
         pilot=None,
         model=model,
-        registration=u"D-Ä123",
+        registration="D-Ä123",
         date_local=date(2020, 8, 1),
         takeoff_time=datetime(2020, 8, 1, 10, 0, 0),
         landing_time=datetime(2020, 8, 1, 12, 0, 0),
@@ -435,9 +434,9 @@ def test_flights_js_shows_model_and_igc_owner(client, db_session):
     header = EMPTY_TABLE[: -len("</table>")]
     rows = flight_row(
         flight,
-        u"[Jürgen Müller]",
+        "[Jürgen Müller]",
         distance_km=120,
-        aircraft_html=u"ASW 27 Ä",
+        aircraft_html="ASW 27 Ä",
     )
     assert response.get_data(as_text=True) == wrap_js(
         "onFlightsLoaded", header + rows + "</table>"

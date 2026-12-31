@@ -2,9 +2,8 @@ import re
 
 from skylines.lib.types import is_bytes
 
-
-whitespace_re = re.compile(br"[\x00-\x20\s]")
-non_alnum_re = re.compile(br"[^0-9a-zA-Z]")
+whitespace_re = re.compile(rb"[\x00-\x20\s]")
+non_alnum_re = re.compile(rb"[^0-9a-zA-Z]")
 
 
 def normalize_whitespace(s):

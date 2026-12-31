@@ -21,21 +21,21 @@ def test_normalize_whitespace():
 
 
 def test_import_ascii():
-    assert import_ascii(b"abc def"), u"abc def"
-    assert import_ascii(u"abc äöü def".encode("utf-8")), u"abc  def"
-    assert import_ascii(b"abc +-. def"), u"abc +-. def"
+    assert import_ascii(b"abc def"), "abc def"
+    assert import_ascii("abc äöü def".encode("utf-8")), "abc  def"
+    assert import_ascii(b"abc +-. def"), "abc +-. def"
 
     with pytest.raises(AssertionError):
-        import_ascii(u"abc def")
+        import_ascii("abc def")
     with pytest.raises(AssertionError):
         import_ascii(None)
 
 
 def test_import_alnum():
-    assert import_alnum(b"abc def"), u"abcdef"
-    assert import_alnum(b"abc +-. def"), u"abcdef"
+    assert import_alnum(b"abc def"), "abcdef"
+    assert import_alnum(b"abc +-. def"), "abcdef"
 
     with pytest.raises(AssertionError):
-        import_alnum(u"abc def")
+        import_alnum("abc def")
     with pytest.raises(AssertionError):
         import_alnum(None)

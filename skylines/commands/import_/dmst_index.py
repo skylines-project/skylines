@@ -8,7 +8,7 @@ r = re.compile(r"^(.*?)\s*\.+[\.\s]*(\d+)\s*$")
 
 
 class DMStIndex(object):
-    """ Add or update dmst handicaps in SkyLines """
+    """Add or update dmst handicaps in SkyLines"""
 
     def run(self, path):
         for line in open(path):

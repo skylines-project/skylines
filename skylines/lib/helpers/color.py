@@ -5,7 +5,7 @@ from fractions import Fraction
 
 def squares(start=1):
     for k in itertools.count(start=start):
-        yield 2 ** k
+        yield 2**k
 
 
 def fractions():

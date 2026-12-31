@@ -6,7 +6,6 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.sql import table, column
 
-
 fixes = table(
     "tracking_fixes", column("time", sa.DateTime), column("time_visible", sa.DateTime)
 )

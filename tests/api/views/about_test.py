@@ -1,9 +1,9 @@
 def test_imprint(app, client):
-    app.config["SKYLINES_IMPRINT"] = u"foobar"
+    app.config["SKYLINES_IMPRINT"] = "foobar"
 
     res = client.get("/imprint")
     assert res.status_code == 200
-    assert res.json == {u"content": u"foobar"}
+    assert res.json == {"content": "foobar"}
 
 
 def test_team(client):
@@ -38,6 +38,6 @@ def test_changelog(client):
     assert "## [0.4.0]" in content
 
     latest = res.json["latest"]
-    assert latest["title"].startswith(u"0.4.0")
+    assert latest["title"].startswith("0.4.0")
     assert isinstance(latest["items"], list)
     assert 1 <= len(latest["items"]) <= 3

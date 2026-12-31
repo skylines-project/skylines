@@ -16,7 +16,6 @@ from skylines.worker import tasks
 from tests.api import auth_for
 from tests.data import add_fixtures, aircraft_models, clubs, flights, igcs, users
 
-
 VERIFY_URL = "/flights/upload/verify"
 
 
@@ -48,16 +47,16 @@ def test_verify_success_updates_flights_and_queues_tasks(db_session, client):
 
     flight_a = _private_flight(
         john,
-        registration=u"D-OLD1",
-        competition_id=u"AA",
+        registration="D-OLD1",
+        competition_id="AA",
         time_modified=datetime(2016, 12, 31, 22, 23, 45),
     )
     flight_b = _private_flight(
         john,
         igc_file=igcs.filled(owner=john),
         model=ask13,
-        registration=u"D-OLD2",
-        competition_id=u"BB",
+        registration="D-OLD2",
+        competition_id="BB",
         club=lva,
         time_modified=datetime(2016, 12, 31, 22, 23, 45),
     )
@@ -67,25 +66,25 @@ def test_verify_success_updates_flights_and_queues_tasks(db_session, client):
 
     payload = [
         {
-            u"id": flight_a.id,
-            u"pilotId": max_user.id,
-            u"copilotId": jane.id,
-            u"pilotName": u"J\u00fcrgen M\u00fcller",
-            u"modelId": hornet.id,
-            u"registration": u"D-1234",
-            u"competitionId": u"JM",
-            u"takeoffTime": u"2016-12-30T10:01:02+00:00",
-            u"scoreStartTime": u"2016-12-30T10:15:30+00:00",
-            u"scoreEndTime": u"2016-12-30T15:45:00+00:00",
-            u"landingTime": u"2016-12-30T16:00:10+00:00",
+            "id": flight_a.id,
+            "pilotId": max_user.id,
+            "copilotId": jane.id,
+            "pilotName": "J\u00fcrgen M\u00fcller",
+            "modelId": hornet.id,
+            "registration": "D-1234",
+            "competitionId": "JM",
+            "takeoffTime": "2016-12-30T10:01:02+00:00",
+            "scoreStartTime": "2016-12-30T10:15:30+00:00",
+            "scoreEndTime": "2016-12-30T15:45:00+00:00",
+            "landingTime": "2016-12-30T16:00:10+00:00",
         },
         {
-            u"id": flight_b.id,
+            "id": flight_b.id,
             # pilot unchanged — club_id must stay on LVA
-            u"pilotId": john.id,
-            u"pilotName": u"J\u00fcrgen M\u00fcller",
-            u"registration": u"D-5678",
-            u"competitionId": u"JD",
+            "pilotId": john.id,
+            "pilotName": "J\u00fcrgen M\u00fcller",
+            "registration": "D-5678",
+            "competitionId": "JD",
         },
     ]
 
@@ -113,10 +112,10 @@ def test_verify_success_updates_flights_and_queues_tasks(db_session, client):
 
     assert stored_a.pilot_id == max_user.id
     assert stored_a.co_pilot_id == jane.id
-    assert stored_a.pilot_name == u"J\u00fcrgen M\u00fcller"
+    assert stored_a.pilot_name == "J\u00fcrgen M\u00fcller"
     assert stored_a.model_id == hornet.id
-    assert stored_a.registration == u"D-1234"
-    assert stored_a.competition_id == u"JM"
+    assert stored_a.registration == "D-1234"
+    assert stored_a.competition_id == "JM"
     assert stored_a.takeoff_time == datetime(2016, 12, 30, 10, 1, 2)
     assert stored_a.scoring_start_time == datetime(2016, 12, 30, 10, 15, 30)
     assert stored_a.scoring_end_time == datetime(2016, 12, 30, 15, 45, 0)
@@ -127,9 +126,9 @@ def test_verify_success_updates_flights_and_queues_tasks(db_session, client):
     assert stored_a.club_id == sfn.id
 
     assert stored_b.pilot_id == john.id
-    assert stored_b.pilot_name == u"J\u00fcrgen M\u00fcller"
-    assert stored_b.registration == u"D-5678"
-    assert stored_b.competition_id == u"JD"
+    assert stored_b.pilot_name == "J\u00fcrgen M\u00fcller"
+    assert stored_b.registration == "D-5678"
+    assert stored_b.competition_id == "JD"
     assert stored_b.privacy_level == Flight.PrivacyLevel.PUBLIC
     assert stored_b.time_modified == datetime(2017, 1, 2, 15, 30, 0)
     # Pilot unchanged → club stays on the original club
@@ -149,11 +148,11 @@ def test_verify_strips_timezone_without_converting(db_session, client):
 
     payload = [
         {
-            u"id": flight.id,
-            u"takeoffTime": u"2016-12-30T13:12:23+02:00",
-            u"scoreStartTime": u"2016-12-30T13:17:23+02:00",
-            u"scoreEndTime": u"2016-12-30T18:04:40+02:00",
-            u"landingTime": u"2016-12-30T18:15:40+02:00",
+            "id": flight.id,
+            "takeoffTime": "2016-12-30T13:12:23+02:00",
+            "scoreStartTime": "2016-12-30T13:17:23+02:00",
+            "scoreEndTime": "2016-12-30T18:04:40+02:00",
+            "landingTime": "2016-12-30T18:15:40+02:00",
         }
     ]
 
@@ -179,7 +178,7 @@ def test_verify_broker_connection_error_still_commits(db_session, client, error_
     flight = _private_flight(john)
     add_fixtures(db_session, john, flight)
 
-    payload = [{u"id": flight.id, u"registration": u"D-REDIS"}]
+    payload = [{"id": flight.id, "registration": "D-REDIS"}]
 
     with patch.object(
         tasks.analyse_flight, "delay", side_effect=error_type("down")
@@ -192,13 +191,13 @@ def test_verify_broker_connection_error_still_commits(db_session, client, error_
     assert meetings_mock.call_count == 0
 
     stored = _reload(db_session, flight.id)
-    assert stored.registration == u"D-REDIS"
+    assert stored.registration == "D-REDIS"
     assert stored.privacy_level == Flight.PrivacyLevel.PUBLIC
 
 
 def test_verify_no_json_body(db_session, client):
     john = users.john()
-    flight = _private_flight(john, registration=u"D-KEEP")
+    flight = _private_flight(john, registration="D-KEEP")
     add_fixtures(db_session, john, flight)
 
     # No JSON content-type → request.get_json() returns None inside verify().
@@ -207,13 +206,13 @@ def test_verify_no_json_body(db_session, client):
     res = client.post(VERIFY_URL, headers=auth_for(john))
 
     assert res.status_code == 400
-    assert res.json == {u"error": u"invalid-request"}
-    assert _reload(db_session, flight.id).registration == u"D-KEEP"
+    assert res.json == {"error": "invalid-request"}
+    assert _reload(db_session, flight.id).registration == "D-KEEP"
 
 
 def test_verify_null_json_body(db_session, client):
     john = users.john()
-    flight = _private_flight(john, registration=u"D-KEEP")
+    flight = _private_flight(john, registration="D-KEEP")
     add_fixtures(db_session, john, flight)
 
     res = client.post(
@@ -224,133 +223,133 @@ def test_verify_null_json_body(db_session, client):
     )
 
     assert res.status_code == 400
-    assert res.json == {u"error": u"invalid-request"}
-    assert _reload(db_session, flight.id).registration == u"D-KEEP"
+    assert res.json == {"error": "invalid-request"}
+    assert _reload(db_session, flight.id).registration == "D-KEEP"
 
 
 def test_verify_validation_failed(db_session, client):
     john = users.john()
-    flight = _private_flight(john, registration=u"D-KEEP", competition_id=u"OK")
+    flight = _private_flight(john, registration="D-KEEP", competition_id="OK")
     add_fixtures(db_session, john, flight)
 
     res = client.post(
         VERIFY_URL,
         headers=auth_for(john),
-        json=[{u"id": flight.id, u"competitionId": u"TOOLONG"}],
+        json=[{"id": flight.id, "competitionId": "TOOLONG"}],
     )
 
     assert res.status_code == 422
     assert res.json == {
-        u"error": u"validation-failed",
-        u"fields": {u"0": {u"competitionId": [u"Longer than maximum length 5."]}},
+        "error": "validation-failed",
+        "fields": {"0": {"competitionId": ["Longer than maximum length 5."]}},
     }
     stored = _reload(db_session, flight.id)
-    assert stored.registration == u"D-KEEP"
-    assert stored.competition_id == u"OK"
+    assert stored.registration == "D-KEEP"
+    assert stored.competition_id == "OK"
     assert stored.privacy_level == Flight.PrivacyLevel.PRIVATE
 
 
 def test_verify_id_missing(db_session, client):
     john = users.john()
-    flight = _private_flight(john, registration=u"D-KEEP")
+    flight = _private_flight(john, registration="D-KEEP")
     add_fixtures(db_session, john, flight)
 
     res = client.post(
         VERIFY_URL,
         headers=auth_for(john),
-        json=[{u"registration": u"D-NEW"}],
+        json=[{"registration": "D-NEW"}],
     )
 
     assert res.status_code == 422
-    assert res.json == {u"error": u"id-missing"}
-    assert _reload(db_session, flight.id).registration == u"D-KEEP"
+    assert res.json == {"error": "id-missing"}
+    assert _reload(db_session, flight.id).registration == "D-KEEP"
 
 
 def test_verify_unknown_flight_nonexistent(db_session, client):
     john = users.john()
-    flight = _private_flight(john, registration=u"D-KEEP")
+    flight = _private_flight(john, registration="D-KEEP")
     add_fixtures(db_session, john, flight)
 
     res = client.post(
         VERIFY_URL,
         headers=auth_for(john),
-        json=[{u"id": flight.id + 999, u"registration": u"D-NEW"}],
+        json=[{"id": flight.id + 999, "registration": "D-NEW"}],
     )
 
     assert res.status_code == 422
-    assert res.json == {u"error": u"unknown-flight"}
-    assert _reload(db_session, flight.id).registration == u"D-KEEP"
+    assert res.json == {"error": "unknown-flight"}
+    assert _reload(db_session, flight.id).registration == "D-KEEP"
 
 
 def test_verify_unknown_flight_not_writable(db_session, client):
     john = users.john()
     jane = users.jane()
-    flight = _private_flight(john, registration=u"D-KEEP")
+    flight = _private_flight(john, registration="D-KEEP")
     add_fixtures(db_session, john, jane, flight)
 
     res = client.post(
         VERIFY_URL,
         headers=auth_for(jane),
-        json=[{u"id": flight.id, u"registration": u"D-NEW"}],
+        json=[{"id": flight.id, "registration": "D-NEW"}],
     )
 
     assert res.status_code == 422
-    assert res.json == {u"error": u"unknown-flight"}
-    assert _reload(db_session, flight.id).registration == u"D-KEEP"
+    assert res.json == {"error": "unknown-flight"}
+    assert _reload(db_session, flight.id).registration == "D-KEEP"
 
 
 def test_verify_unknown_pilot(db_session, client):
     john = users.john()
-    flight = _private_flight(john, registration=u"D-KEEP")
+    flight = _private_flight(john, registration="D-KEEP")
     add_fixtures(db_session, john, flight)
 
     res = client.post(
         VERIFY_URL,
         headers=auth_for(john),
-        json=[{u"id": flight.id, u"pilotId": 99999}],
+        json=[{"id": flight.id, "pilotId": 99999}],
     )
 
     assert res.status_code == 422
-    assert res.json == {u"error": u"unknown-pilot"}
-    assert _reload(db_session, flight.id).registration == u"D-KEEP"
+    assert res.json == {"error": "unknown-pilot"}
+    assert _reload(db_session, flight.id).registration == "D-KEEP"
     assert _reload(db_session, flight.id).pilot_id == john.id
 
 
 def test_verify_unknown_copilot(db_session, client):
     john = users.john()
-    flight = _private_flight(john, registration=u"D-KEEP")
+    flight = _private_flight(john, registration="D-KEEP")
     add_fixtures(db_session, john, flight)
 
     res = client.post(
         VERIFY_URL,
         headers=auth_for(john),
-        json=[{u"id": flight.id, u"copilotId": 99999}],
+        json=[{"id": flight.id, "copilotId": 99999}],
     )
 
     assert res.status_code == 422
-    assert res.json == {u"error": u"unknown-copilot"}
+    assert res.json == {"error": "unknown-copilot"}
     assert _reload(db_session, flight.id).co_pilot_id is None
 
 
 def test_verify_unknown_aircraft_model(db_session, client):
     john = users.john()
-    flight = _private_flight(john, registration=u"D-KEEP")
+    flight = _private_flight(john, registration="D-KEEP")
     add_fixtures(db_session, john, flight)
 
     res = client.post(
         VERIFY_URL,
         headers=auth_for(john),
-        json=[{u"id": flight.id, u"modelId": 99999}],
+        json=[{"id": flight.id, "modelId": 99999}],
     )
 
     assert res.status_code == 422
-    assert res.json == {u"error": u"unknown-aircraft-model"}
+    assert res.json == {"error": "unknown-aircraft-model"}
     assert _reload(db_session, flight.id).model_id is None
 
 
 def test_verify_invalid_times(db_session, client):
     john = users.john()
-    flight = _private_flight(john, registration=u"D-KEEP")
+    flight = _private_flight(john, registration="D-KEEP")
     add_fixtures(db_session, john, flight)
     original_takeoff = flight.takeoff_time
 
@@ -359,45 +358,45 @@ def test_verify_invalid_times(db_session, client):
         headers=auth_for(john),
         json=[
             {
-                u"id": flight.id,
-                u"takeoffTime": u"2016-12-30T16:15:40+00:00",
-                u"scoreStartTime": u"2016-12-30T11:17:23+00:00",
-                u"scoreEndTime": u"2016-12-30T16:04:40+00:00",
-                u"landingTime": u"2016-12-30T11:12:23+00:00",
+                "id": flight.id,
+                "takeoffTime": "2016-12-30T16:15:40+00:00",
+                "scoreStartTime": "2016-12-30T11:17:23+00:00",
+                "scoreEndTime": "2016-12-30T16:04:40+00:00",
+                "landingTime": "2016-12-30T11:12:23+00:00",
             }
         ],
     )
 
     assert res.status_code == 422
-    assert res.json == {u"error": u"invalid-times"}
+    assert res.json == {"error": "invalid-times"}
     stored = _reload(db_session, flight.id)
-    assert stored.registration == u"D-KEEP"
+    assert stored.registration == "D-KEEP"
     assert stored.takeoff_time == original_takeoff
     assert stored.privacy_level == Flight.PrivacyLevel.PRIVATE
 
 
 def test_verify_no_auth(db_session, client):
     john = users.john()
-    flight = _private_flight(john, registration=u"D-KEEP")
+    flight = _private_flight(john, registration="D-KEEP")
     add_fixtures(db_session, john, flight)
 
-    res = client.post(VERIFY_URL, json=[{u"id": flight.id, u"registration": u"D-NEW"}])
+    res = client.post(VERIFY_URL, json=[{"id": flight.id, "registration": "D-NEW"}])
 
     assert res.status_code == 401
-    assert _reload(db_session, flight.id).registration == u"D-KEEP"
+    assert _reload(db_session, flight.id).registration == "D-KEEP"
 
 
 def test_verify_partial_failure_rolls_back_and_skips_tasks(db_session, client):
     john = users.john()
-    flight_ok = _private_flight(john, registration=u"D-OK")
+    flight_ok = _private_flight(john, registration="D-OK")
     flight_bad = _private_flight(
-        john, igc_file=igcs.filled(owner=john), registration=u"D-BAD"
+        john, igc_file=igcs.filled(owner=john), registration="D-BAD"
     )
     add_fixtures(db_session, john, flight_ok, flight_bad)
 
     payload = [
-        {u"id": flight_ok.id, u"registration": u"D-CHANGED"},
-        {u"id": flight_bad.id, u"pilotId": 99999},
+        {"id": flight_ok.id, "registration": "D-CHANGED"},
+        {"id": flight_bad.id, "pilotId": 99999},
     ]
 
     with patch.object(
@@ -408,13 +407,13 @@ def test_verify_partial_failure_rolls_back_and_skips_tasks(db_session, client):
         res = client.post(VERIFY_URL, headers=auth_for(john), json=payload)
 
     assert res.status_code == 422
-    assert res.json == {u"error": u"unknown-pilot"}
+    assert res.json == {"error": "unknown-pilot"}
     assert analyse_mock.call_count == 0
     assert meetings_mock.call_count == 0
 
-    assert _reload(db_session, flight_ok.id).registration == u"D-OK"
+    assert _reload(db_session, flight_ok.id).registration == "D-OK"
     assert (
         _reload(db_session, flight_ok.id).privacy_level == Flight.PrivacyLevel.PRIVATE
     )
-    assert _reload(db_session, flight_bad.id).registration == u"D-BAD"
+    assert _reload(db_session, flight_bad.id).registration == "D-BAD"
     assert _reload(db_session, flight_bad.id).pilot_id == john.id

@@ -35,11 +35,11 @@ def test_upload_to_weglide_sends_request_and_stores_response(
 
     response = [
         {
-            u"id": 42,
-            u"user": {u"id": 123, u"name": u"J\xf6hn D\xf6e"},
-            u"igc_file": {
-                u"id": 999,
-                u"file": u"123/igcfiles/f\xfcr.igc",
+            "id": 42,
+            "user": {"id": 123, "name": "J\xf6hn D\xf6e"},
+            "igc_file": {
+                "id": 999,
+                "file": "123/igcfiles/f\xfcr.igc",
             },
         }
     ]
@@ -74,4 +74,4 @@ def test_upload_to_weglide_sends_request_and_stores_response(
     igc_file = db_session.query(IGCFile).get(igc_file.id)
     assert igc_file.weglide_status == 201
     assert igc_file.weglide_data == response
-    assert igc_file.weglide_data[0][u"user"][u"name"] == u"J\xf6hn D\xf6e"
+    assert igc_file.weglide_data[0]["user"]["name"] == "J\xf6hn D\xf6e"

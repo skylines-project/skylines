@@ -54,7 +54,7 @@ def test_user_delete_deletes_owned_igc_files(db_session):
 
 
 def test_repr_is_str(db_session):
-    john = users.john(last_name=u"Müller")
+    john = users.john(last_name="Müller")
     db_session.add(john)
     db_session.commit()
 
@@ -63,7 +63,7 @@ def test_repr_is_str(db_session):
 
 
 def test_hash_password():
-    hash = User._hash_password(u"secret123", salt=b"abcdef")
+    hash = User._hash_password("secret123", salt=b"abcdef")
     assert (
         hash
         == "bef57ec7f53a6d40beb640a780a639c83bc29ac8a9816f1fc6c5c6dcd93c4721272b82aa344691fb4037f20617b1d19212042e7e6cb39f4ba0dad95d8137104a"

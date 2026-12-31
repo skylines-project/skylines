@@ -25,4 +25,4 @@ def test_locale_negotiation(client, testdata):
 
     res = client.get("/locale?available=" + testdata.available, headers=headers)
     assert res.status_code == 200
-    assert res.json == {u"locale": testdata.result}
+    assert res.json == {"locale": testdata.result}

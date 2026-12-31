@@ -14,11 +14,11 @@ def test_simple_file():
     path = os.path.realpath(os.path.join(__file__, "..", "..", "data", "simple.igc"))
 
     assert read_igc_headers(path) == dict(
-        manufacturer_id=u"XCS",
-        logger_id=u"AAA",
+        manufacturer_id="XCS",
+        logger_id="AAA",
         date_utc=datetime.date(2011, 6, 18),
-        model=u"ASK13",
-        reg=u"LY-KDR",
+        model="ASK13",
+        reg="LY-KDR",
     )
 
 

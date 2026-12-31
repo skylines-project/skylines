@@ -4,7 +4,6 @@ from datetime import datetime
 
 from skylines.model import Airport, Flight
 
-
 selector_options = [
     click.Option(["--date-from"], help="Date from (YYYY-MM-DD)"),
     click.Option(["--date-to"], help="Date to (YYYY-MM-DD)"),

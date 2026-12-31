@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tests for ``import airspace`` class mapping, limits, blacklist and re-import."""
 
-
 import os
 import sys
 
@@ -22,24 +21,23 @@ from skylines.model import Airspace
 from tests.data import add_fixtures
 from tests.data import airspace as airspace_fixtures
 
-
 OPENAIR_POLYGON = (
-    u"DP 47:45:00 N 009:05:00 E\n"
-    u"DP 47:45:00 N 009:15:00 E\n"
-    u"DP 47:35:00 N 009:15:00 E\n"
-    u"DP 47:35:00 N 009:05:00 E\n"
+    "DP 47:45:00 N 009:05:00 E\n"
+    "DP 47:45:00 N 009:15:00 E\n"
+    "DP 47:35:00 N 009:15:00 E\n"
+    "DP 47:35:00 N 009:05:00 E\n"
 )
 
 VALID_OPENAIR = (
-    u"* c\n"
-    u"AC D\n"
-    u"AN New Only\n"
-    u"AL 500ft MSL\n"
-    u"AH 3000 m MSL\n"
-    u"DP 51:00:00 N 007:00:00 E\n"
-    u"DP 51:00:00 N 007:10:00 E\n"
-    u"DP 50:50:00 N 007:10:00 E\n"
-    u"DP 50:50:00 N 007:00:00 E\n"
+    "* c\n"
+    "AC D\n"
+    "AN New Only\n"
+    "AL 500ft MSL\n"
+    "AH 3000 m MSL\n"
+    "DP 51:00:00 N 007:00:00 E\n"
+    "DP 51:00:00 N 007:10:00 E\n"
+    "DP 50:50:00 N 007:10:00 E\n"
+    "DP 50:50:00 N 007:00:00 E\n"
 )
 
 
@@ -145,31 +143,31 @@ def test_openair_import_blacklist_filter_and_limits(db_session, app, airspace_wo
     blacklist = str(airspace_workdir.join("blacklist.txt"))
     # Leading ``*`` comment is required for GDAL's OpenAir driver.
     content = (
-        u"* test openair\n"
-        u"AC R\n"
-        u"AN Sperrgebiet \xdcberlingen\n"
-        u"AL GND\n"
-        u"AH FL65\n" + OPENAIR_POLYGON + u"\n"
-        u"AC C\n"
-        u"AN Blacklisted Zone\n"
-        u"AL 1000 ft AGL\n"
-        u"AH FL100\n"
-        u"DP 50:30:00 N 006:00:00 E\n"
-        u"DP 50:30:00 N 006:10:00 E\n"
-        u"DP 50:20:00 N 006:10:00 E\n"
-        u"DP 50:20:00 N 006:00:00 E\n"
-        u"\n"
-        u"AC W\n"
-        u"AN Wave FL high\n"
-        u"AL FL200\n"
-        u"AH FL300\n"
-        u"DP 48:00:00 N 008:00:00 E\n"
-        u"DP 48:00:00 N 008:10:00 E\n"
-        u"DP 47:50:00 N 008:10:00 E\n"
-        u"DP 47:50:00 N 008:00:00 E\n"
+        "* test openair\n"
+        "AC R\n"
+        "AN Sperrgebiet \xdcberlingen\n"
+        "AL GND\n"
+        "AH FL65\n" + OPENAIR_POLYGON + "\n"
+        "AC C\n"
+        "AN Blacklisted Zone\n"
+        "AL 1000 ft AGL\n"
+        "AH FL100\n"
+        "DP 50:30:00 N 006:00:00 E\n"
+        "DP 50:30:00 N 006:10:00 E\n"
+        "DP 50:20:00 N 006:10:00 E\n"
+        "DP 50:20:00 N 006:00:00 E\n"
+        "\n"
+        "AC W\n"
+        "AN Wave FL high\n"
+        "AL FL200\n"
+        "AH FL300\n"
+        "DP 48:00:00 N 008:00:00 E\n"
+        "DP 48:00:00 N 008:10:00 E\n"
+        "DP 47:50:00 N 008:10:00 E\n"
+        "DP 47:50:00 N 008:00:00 E\n"
     )
     _write(path, content)
-    _write(blacklist, u"de Blacklisted Zone\n")
+    _write(blacklist, "de Blacklisted Zone\n")
 
     with app.app_context():
         AirspaceCommand().run(
@@ -184,7 +182,7 @@ def test_openair_import_blacklist_filter_and_limits(db_session, app, airspace_wo
     rows = Airspace.query().order_by(Airspace.name).all()
     assert len(rows) == 1
     row = rows[0]
-    assert row.name == u"Sperrgebiet \xdcberlingen"
+    assert row.name == "Sperrgebiet \xdcberlingen"
     assert row.airspace_class == "RESTRICT"
     assert row.base == "GND"
     assert row.top == "FL 65"
@@ -223,23 +221,23 @@ def test_sua_import_type_mapping_and_nonascii(db_session, app, airspace_workdir)
     path = str(airspace_workdir.join("at.sua"))
     _write(
         path,
-        u"INCLUDE=YES\n"
-        u"TITLE=Wellengebiet \xdcberlingen\n"
-        u"CLASS=R\n"
-        u"TYPE=GSEC\n"
-        u"BASE=GND\n"
-        u"TOPS=FL100\n"
-        u"POINT=N474500 E0090500\n"
-        u"POINT=N474500 E0091500\n"
-        u"POINT=N473500 E0091500\n"
-        u"POINT=N473500 E0090500\n",
+        "INCLUDE=YES\n"
+        "TITLE=Wellengebiet \xdcberlingen\n"
+        "CLASS=R\n"
+        "TYPE=GSEC\n"
+        "BASE=GND\n"
+        "TOPS=FL100\n"
+        "POINT=N474500 E0090500\n"
+        "POINT=N474500 E0091500\n"
+        "POINT=N473500 E0091500\n"
+        "POINT=N473500 E0090500\n",
     )
 
     with app.app_context():
         AirspaceCommand().run(None, None, ["at"], "file://" + path, "sua", False)
 
     row = Airspace.query().filter_by(country_code="at").one()
-    assert row.name == u"Wellengebiet \xdcberlingen"
+    assert row.name == "Wellengebiet \xdcberlingen"
     assert row.airspace_class == "WAVE"
     assert row.base == "GND"
     assert row.top == "FL 100"
@@ -267,7 +265,7 @@ def test_missing_gdal_keeps_old_airspaces(
 def test_invalid_openair_keeps_old_airspaces(db_session, app, airspace_workdir):
     _seed_country(db_session, "de", "Old DE")
     path = str(airspace_workdir.join("de_bad.txt"))
-    _write(path, u"this is not openair at all\njust random text\n")
+    _write(path, "this is not openair at all\njust random text\n")
 
     with app.app_context():
         with pytest.raises(click.ClickException) as excinfo:
@@ -283,7 +281,7 @@ def test_invalid_openair_keeps_old_airspaces(db_session, app, airspace_workdir):
 def test_invalid_sua_keeps_old_airspaces(db_session, app, airspace_workdir):
     _seed_country(db_session, "at", "Old AT")
     path = str(airspace_workdir.join("at_bad.sua"))
-    _write(path, u"NOT A SUA FILE\n")
+    _write(path, "NOT A SUA FILE\n")
 
     with app.app_context():
         with pytest.raises(click.ClickException) as excinfo:
@@ -300,13 +298,13 @@ def test_blacklisted_only_keeps_old_airspaces(db_session, app, airspace_workdir)
     blacklist = str(airspace_workdir.join("blacklist.txt"))
     _write(
         path,
-        u"* c\n"
-        u"AC C\n"
-        u"AN Blacklisted Zone\n"
-        u"AL GND\n"
-        u"AH FL65\n" + OPENAIR_POLYGON,
+        "* c\n"
+        "AC C\n"
+        "AN Blacklisted Zone\n"
+        "AL GND\n"
+        "AH FL65\n" + OPENAIR_POLYGON,
     )
-    _write(blacklist, u"de Blacklisted Zone\n")
+    _write(blacklist, "de Blacklisted Zone\n")
 
     with app.app_context():
         with pytest.raises(click.ClickException) as excinfo:
@@ -351,11 +349,11 @@ def test_list_continues_after_invalid_country(db_session, app, airspace_workdir)
     bad = str(airspace_workdir.join("de_bad.txt"))
     good = str(airspace_workdir.join("at_good.txt"))
     listing = str(airspace_workdir.join("list.txt"))
-    _write(bad, u"this is not openair at all\n")
+    _write(bad, "this is not openair at all\n")
     _write(good, VALID_OPENAIR)
     _write(
         listing,
-        u"de openair file://{0}\n" u"at openair file://{1}\n".format(bad, good),
+        "de openair file://{0}\n" "at openair file://{1}\n".format(bad, good),
     )
 
     with app.app_context():
@@ -422,7 +420,7 @@ def test_local_temp_file_kept_downloaded_folder_removed(
 def test_cli_invalid_file_exits_nonzero(db_session, app, airspace_workdir):
     _seed_country(db_session, "de", "Old DE")
     path = str(airspace_workdir.join("de_bad.txt"))
-    _write(path, u"this is not openair at all\n")
+    _write(path, "this is not openair at all\n")
 
     with patch("skylines.commands._create_app", return_value=app):
         result = CliRunner().invoke(

@@ -7,7 +7,7 @@ from skylines.model import User, Club, IGCFile, Flight, TrackingFix
 
 
 class Merge(object):
-    """ Merge two user accounts """
+    """Merge two user accounts"""
 
     def run(self, new_id, old_id):
         new = db.session.query(User).get(new_id)

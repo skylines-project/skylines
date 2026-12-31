@@ -273,9 +273,9 @@ def _get_flight_path2(pilot, last_update=None):
                 gps_altitude=fix.altitude,
                 enl=fix.engine_noise_level,
                 track=fix.track,
-                groundspeed=int(fix.ground_speed)
-                if fix.ground_speed is not None
-                else None,
+                groundspeed=(
+                    int(fix.ground_speed) if fix.ground_speed is not None else None
+                ),
                 tas=int(fix.airspeed) if fix.airspeed is not None else None,
                 elevation=fix.elevation,
             )

@@ -5,7 +5,6 @@ down_revision = "8a8e921cb88"
 from alembic import op
 import sqlalchemy as sa
 
-
 flights = sa.sql.table("flights", sa.sql.column("privacy_level", sa.SmallInteger))
 
 

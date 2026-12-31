@@ -20,9 +20,9 @@ def _as_text(value):
 def test_recover_step1_unknown_email(db_session, client):
     add_fixtures(db_session, users.john())
 
-    res = client.post("/users/recover", json={u"email": u"missing@example.com"})
+    res = client.post("/users/recover", json={"email": "missing@example.com"})
     assert res.status_code == 422
-    assert res.json == {u"error": u"email-unknown"}
+    assert res.json == {"error": "email-unknown"}
 
 
 def test_recover_step1_sends_mail(db_session, client):
@@ -31,7 +31,7 @@ def test_recover_step1_sends_mail(db_session, client):
 
     smtp = MagicMock()
     with patch("skylines.api.views.users.smtplib.SMTP", return_value=smtp):
-        res = client.post("/users/recover", json={u"email": john.email_address})
+        res = client.post("/users/recover", json={"email": john.email_address})
 
     assert res.status_code == 200
     assert res.json == {}
@@ -45,7 +45,7 @@ def test_recover_step1_sends_mail(db_session, client):
 
     # MIMEText encodes the body as base64; decode before reading the key.
     payload = parsed.get_payload(decode=True)
-    match = re.search(br"key=([0-9a-fA-F]+)", payload)
+    match = re.search(rb"key=([0-9a-fA-F]+)", payload)
     assert match is not None
     recovery_key = match.group(1).decode("ascii")
 
@@ -55,15 +55,15 @@ def test_recover_step1_sends_mail(db_session, client):
 
 def test_recover_step1_sends_mail_with_unicode_name(db_session, client):
     user = users.john(
-        first_name=u"Jürgen",
-        last_name=u"Müller",
-        email_address=u"juergen.mueller@example.com",
+        first_name="Jürgen",
+        last_name="Müller",
+        email_address="juergen.mueller@example.com",
     )
     add_fixtures(db_session, user)
 
     smtp = MagicMock()
     with patch("skylines.api.views.users.smtplib.SMTP", return_value=smtp):
-        res = client.post("/users/recover", json={u"email": user.email_address})
+        res = client.post("/users/recover", json={"email": user.email_address})
 
     assert res.status_code == 200
     assert res.json == {}
@@ -79,7 +79,7 @@ def test_recover_step1_sends_mail_with_unicode_name(db_session, client):
     assert _as_text(parsed["Subject"]) == "SkyLines password recovery"
 
     payload = parsed.get_payload(decode=True)
-    assert u"Jürgen Müller".encode("utf-8") in payload
+    assert "Jürgen Müller".encode("utf-8") in payload
 
 
 def test_recover_step2_unknown_key(db_session, client):
@@ -89,10 +89,10 @@ def test_recover_step2_unknown_key(db_session, client):
 
     res = client.post(
         "/users/recover",
-        json={u"recoveryKey": u"deadbeef", u"password": u"new-password"},
+        json={"recoveryKey": "deadbeef", "password": "new-password"},
     )
     assert res.status_code == 422
-    assert res.json == {u"error": u"recovery-key-unknown"}
+    assert res.json == {"error": "recovery-key-unknown"}
 
     stored = User.get(john.id)
     assert stored.password == password_before

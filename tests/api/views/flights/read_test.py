@@ -31,38 +31,38 @@ from tests.data import (
 
 def expected_basic_flight_json(flight):
     return {
-        u"id": flight.id,
-        u"timeCreated": u"2011-06-19T11:23:45+00:00",
-        u"pilot": {u"id": flight.pilot.id, u"name": u"John Doe"},
-        u"pilotName": None,
-        u"copilot": None,
-        u"copilotName": None,
-        u"club": None,
-        u"model": None,
-        u"registration": None,
-        u"competitionId": None,
-        u"scoreDate": u"2011-06-18",
-        u"takeoffTime": u"2011-06-18T09:11:23+00:00",
-        u"scoreStartTime": None,
-        u"scoreEndTime": None,
-        u"landingTime": u"2011-06-18T09:15:40+00:00",
-        u"takeoffAirport": None,
-        u"landingAirport": None,
-        u"distance": None,
-        u"triangleDistance": None,
-        u"rawScore": None,
-        u"score": None,
-        u"speed": None,
-        u"privacyLevel": 0,
-        u"igcFile": {
-            u"owner": {u"id": flight.igc_file.owner.id, u"name": u"John Doe"},
-            u"filename": u"simple.igc",
-            u"registration": None,
-            u"competitionId": None,
-            u"model": None,
-            u"date": u"2011-06-18",
-            u"weglideStatus": None,
-            u"weglideData": None,
+        "id": flight.id,
+        "timeCreated": "2011-06-19T11:23:45+00:00",
+        "pilot": {"id": flight.pilot.id, "name": "John Doe"},
+        "pilotName": None,
+        "copilot": None,
+        "copilotName": None,
+        "club": None,
+        "model": None,
+        "registration": None,
+        "competitionId": None,
+        "scoreDate": "2011-06-18",
+        "takeoffTime": "2011-06-18T09:11:23+00:00",
+        "scoreStartTime": None,
+        "scoreEndTime": None,
+        "landingTime": "2011-06-18T09:15:40+00:00",
+        "takeoffAirport": None,
+        "landingAirport": None,
+        "distance": None,
+        "triangleDistance": None,
+        "rawScore": None,
+        "score": None,
+        "speed": None,
+        "privacyLevel": 0,
+        "igcFile": {
+            "owner": {"id": flight.igc_file.owner.id, "name": "John Doe"},
+            "filename": "simple.igc",
+            "registration": None,
+            "competitionId": None,
+            "model": None,
+            "date": "2011-06-18",
+            "weglideStatus": None,
+            "weglideData": None,
         },
     }
 
@@ -73,7 +73,7 @@ def test_basic_flight(db_session, client):
 
     res = client.get("/flights/{id}".format(id=flight.id))
     assert res.status_code == 200
-    assert res.json == {u"flight": expected_basic_flight_json(flight)}
+    assert res.json == {"flight": expected_basic_flight_json(flight)}
 
 
 @pytest.mark.parametrize("error_type", BROKER_CONNECTION_ERRORS)
@@ -108,34 +108,34 @@ def test_basic_flight_json(db_session, client):
     assert res.status_code == 200
     assert res.json == S(
         {
-            u"additional": {
-                u"competition_id": None,
-                u"model": None,
-                u"registration": u"LY-KDR",
+            "additional": {
+                "competition_id": None,
+                "model": None,
+                "registration": "LY-KDR",
             },
             # XCSoar 0.7.0 and upstream differ by 1 m at one point
-            u"barogram_h": u"cH??D?EKOk@m@W}@k@OGUIEg@c@S[KIKKKI[]_@a@WSGYQk@",
-            u"barogram_t": u"ik_A{B{@gASISSg@]S]]IIIIMIIISIIISIIIIIIIIIIII",
-            u"contests": Unordered(
+            "barogram_h": "cH??D?EKOk@m@W}@k@OGUIEg@c@S[KIKKKI[]_@a@WSGYQk@",
+            "barogram_t": "ik_A{B{@gASISSg@]S]]IIIIMIIISIIISIIIIIIIIIIII",
+            "contests": Unordered(
                 [
                     {
-                        u"name": u"olc_plus triangle",
-                        u"times": u"{y_AgBeAyAS",
-                        u"turnpoints": u"mejkIyljwC~_@{y@}~@dp@|j@t{AnEgJ",
+                        "name": "olc_plus triangle",
+                        "times": "{y_AgBeAyAS",
+                        "turnpoints": "mejkIyljwC~_@{y@}~@dp@|j@t{AnEgJ",
                     },
                     {
-                        u"name": u"olc_plus classic",
-                        u"times": u"ur_AeHg@]g@eAg@",
-                        u"turnpoints": u"ypokI{wowCdsEhzDyFcjAu_@]g^bq@v[d{AtTwI",
+                        "name": "olc_plus classic",
+                        "times": "ur_AeHg@]g@eAg@",
+                        "turnpoints": "ypokI{wowCdsEhzDyFcjAu_@]g^bq@v[d{AtTwI",
                     },
                 ]
             ),
-            u"elevations_h": u"",
-            u"elevations_t": u"",
-            u"enl": u"",
-            u"geoid": Approx(25.15502072293512),
-            u"points": u"syokIm|owC????lYxKbQrIrGlBlPjH|N`Kn[l[tRjZ~LrPpRz^tP|`@lFnHrG`CvGz@xDYjCiI`@cQq@mVgBmQgFwVcNjAkMhDuHrGwNrWyDzOOzPh@fQ`B~OpCfMxDbJxEtGtF~CrFz@pFk@`CsAlAsG",
-            u"sfid": int,
+            "elevations_h": "",
+            "elevations_t": "",
+            "enl": "",
+            "geoid": Approx(25.15502072293512),
+            "points": "syokIm|owC????lYxKbQrIrGlBlPjH|N`Kn[l[tRjZ~LrPpRz^tP|`@lFnHrG`CvGz@xDYjCiI`@cQq@mVgBmQgFwVcNjAkMhDuHrGwNrWyDzOOzPh@fQ`B~OpCfMxDbJxEtGtF~CrFz@pFk@`CsAlAsG",
+            "sfid": int,
         }
     )
 
@@ -146,9 +146,9 @@ def test_filled_flight(db_session, client):
     jane = users.jane()
     flight = flights.filled(
         pilot=john,
-        pilot_name=u"johnny_d",
+        pilot_name="johnny_d",
         co_pilot=jane,
-        co_pilot_name=u"jane",
+        co_pilot_name="jane",
         club=lva,
         model=aircraft_models.nimeta(),
         takeoff_airport=airports.meiersberg(),
@@ -160,52 +160,52 @@ def test_filled_flight(db_session, client):
     res = client.get("/flights/{id}".format(id=flight.id))
     assert res.status_code == 200
     assert res.json == {
-        u"flight": {
-            u"id": flight.id,
-            u"timeCreated": u"2016-12-30T11:23:45+00:00",
-            u"pilot": {u"id": john.id, u"name": u"John Doe"},
-            u"pilotName": u"johnny_d",
-            u"copilot": {u"id": jane.id, u"name": u"Jane Doe"},
-            u"copilotName": u"jane",
-            u"club": {u"id": lva.id, u"name": u"LV Aachen"},
-            u"model": {
-                u"id": flight.model_id,
-                u"name": u"Nimeta",
-                u"type": u"glider",
-                u"index": 112,
+        "flight": {
+            "id": flight.id,
+            "timeCreated": "2016-12-30T11:23:45+00:00",
+            "pilot": {"id": john.id, "name": "John Doe"},
+            "pilotName": "johnny_d",
+            "copilot": {"id": jane.id, "name": "Jane Doe"},
+            "copilotName": "jane",
+            "club": {"id": lva.id, "name": "LV Aachen"},
+            "model": {
+                "id": flight.model_id,
+                "name": "Nimeta",
+                "type": "glider",
+                "index": 112,
             },
-            u"registration": u"D-1234",
-            u"competitionId": u"701",
-            u"scoreDate": u"2011-06-18",
-            u"takeoffTime": u"2016-12-30T11:12:23+00:00",
-            u"scoreStartTime": u"2016-12-30T11:17:23+00:00",
-            u"scoreEndTime": u"2016-12-30T16:04:40+00:00",
-            u"landingTime": u"2016-12-30T16:15:40+00:00",
-            u"takeoffAirport": {
-                u"id": flight.takeoff_airport.id,
-                u"name": u"Meiersberg",
-                u"countryCode": u"DE",
+            "registration": "D-1234",
+            "competitionId": "701",
+            "scoreDate": "2011-06-18",
+            "takeoffTime": "2016-12-30T11:12:23+00:00",
+            "scoreStartTime": "2016-12-30T11:17:23+00:00",
+            "scoreEndTime": "2016-12-30T16:04:40+00:00",
+            "landingTime": "2016-12-30T16:15:40+00:00",
+            "takeoffAirport": {
+                "id": flight.takeoff_airport.id,
+                "name": "Meiersberg",
+                "countryCode": "DE",
             },
-            u"landingAirport": {
-                u"id": flight.landing_airport.id,
-                u"name": u"Aachen Merzbruck",
-                u"countryCode": u"DE",
+            "landingAirport": {
+                "id": flight.landing_airport.id,
+                "name": "Aachen Merzbruck",
+                "countryCode": "DE",
             },
-            u"distance": 512,
-            u"triangleDistance": 432,
-            u"rawScore": 799.0,
-            u"score": 713.3928571428571,
-            u"speed": 30.84579717542964,
-            u"privacyLevel": 0,
-            u"igcFile": {
-                u"owner": {u"id": john.id, u"name": u"John Doe"},
-                u"filename": u"abc1234d.igc",
-                u"registration": u"D-4449",
-                u"competitionId": u"TH",
-                u"model": u"Hornet",
-                u"date": u"2017-01-15",
-                u"weglideStatus": None,
-                u"weglideData": None,
+            "distance": 512,
+            "triangleDistance": 432,
+            "rawScore": 799.0,
+            "score": 713.3928571428571,
+            "speed": 30.84579717542964,
+            "privacyLevel": 0,
+            "igcFile": {
+                "owner": {"id": john.id, "name": "John Doe"},
+                "filename": "abc1234d.igc",
+                "registration": "D-4449",
+                "competitionId": "TH",
+                "model": "Hornet",
+                "date": "2017-01-15",
+                "weglideStatus": None,
+                "weglideData": None,
             },
         }
     }
@@ -218,12 +218,12 @@ def test_empty_extended(db_session, client):
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
     assert res.json == {
-        u"flight": expected_basic_flight_json(flight),
-        u"near_flights": [],
-        u"comments": [],
-        u"contest_legs": {u"classic": [], u"triangle": []},
-        u"phases": [],
-        u"performance": {u"circling": [], u"cruise": {}},
+        "flight": expected_basic_flight_json(flight),
+        "near_flights": [],
+        "comments": [],
+        "contest_legs": {"classic": [], "triangle": []},
+        "phases": [],
+        "performance": {"circling": [], "cruise": {}},
     }
 
 
@@ -232,27 +232,27 @@ def test_comments(db_session, client):
     comment1 = flight_comments.yeah(flight=flight)
     comment2 = flight_comments.emoji(flight=flight)
     comment3 = flight_comments.yeah(
-        flight=flight, user=flight.igc_file.owner, text=u"foo"
+        flight=flight, user=flight.igc_file.owner, text="foo"
     )
-    comment4 = flight_comments.yeah(flight=flight, text=u"bar")
-    comment5 = flight_comments.yeah(flight=flight, user=users.jane(), text=u"baz")
+    comment4 = flight_comments.yeah(flight=flight, text="bar")
+    comment5 = flight_comments.yeah(flight=flight, user=users.jane(), text="baz")
     add_fixtures(db_session, flight, comment1, comment2, comment3, comment4, comment5)
 
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
     assert res.json == {
-        u"flight": expected_basic_flight_json(flight),
-        u"near_flights": [],
-        u"comments": [
-            {u"user": None, u"text": u"Yeah!"},
-            {u"user": None, u"text": u"\U0001f44d"},
-            {u"user": {u"id": comment3.user.id, u"name": u"John Doe"}, u"text": u"foo"},
-            {u"user": None, u"text": u"bar"},
-            {u"user": {u"id": comment5.user.id, u"name": u"Jane Doe"}, u"text": u"baz"},
+        "flight": expected_basic_flight_json(flight),
+        "near_flights": [],
+        "comments": [
+            {"user": None, "text": "Yeah!"},
+            {"user": None, "text": "\U0001f44d"},
+            {"user": {"id": comment3.user.id, "name": "John Doe"}, "text": "foo"},
+            {"user": None, "text": "bar"},
+            {"user": {"id": comment5.user.id, "name": "Jane Doe"}, "text": "baz"},
         ],
-        u"contest_legs": {u"classic": [], u"triangle": []},
-        u"phases": [],
-        u"performance": {u"circling": [], u"cruise": {}},
+        "contest_legs": {"classic": [], "triangle": []},
+        "phases": [],
+        "performance": {"circling": [], "cruise": {}},
     }
 
 
@@ -276,48 +276,48 @@ def test_meetings(db_session, client):
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
     assert res.json == {
-        u"flight": expected_basic_flight_json(flight),
-        u"near_flights": [
+        "flight": expected_basic_flight_json(flight),
+        "near_flights": [
             {
-                u"flight": {
-                    u"id": flight2.id,
-                    u"pilot": {u"id": flight2.pilot.id, u"name": u"Jane Doe"},
-                    u"pilotName": None,
-                    u"copilot": None,
-                    u"copilotName": None,
-                    u"model": None,
-                    u"registration": None,
-                    u"competitionId": None,
-                    u"igcFile": {
-                        u"filename": u"simple.igc",
-                        u"date": u"2011-06-18",
-                        u"registration": None,
-                        u"owner": {
-                            u"id": flight2.igc_file.owner.id,
-                            u"name": u"Jane Doe",
+                "flight": {
+                    "id": flight2.id,
+                    "pilot": {"id": flight2.pilot.id, "name": "Jane Doe"},
+                    "pilotName": None,
+                    "copilot": None,
+                    "copilotName": None,
+                    "model": None,
+                    "registration": None,
+                    "competitionId": None,
+                    "igcFile": {
+                        "filename": "simple.igc",
+                        "date": "2011-06-18",
+                        "registration": None,
+                        "owner": {
+                            "id": flight2.igc_file.owner.id,
+                            "name": "Jane Doe",
                         },
-                        u"model": None,
-                        u"competitionId": None,
-                        u"weglideStatus": None,
-                        u"weglideData": None,
+                        "model": None,
+                        "competitionId": None,
+                        "weglideStatus": None,
+                        "weglideData": None,
                     },
                 },
-                u"times": [
+                "times": [
                     {
-                        u"start": u"2016-04-03T12:34:56+00:00",
-                        u"end": u"2016-04-03T12:38:01+00:00",
+                        "start": "2016-04-03T12:34:56+00:00",
+                        "end": "2016-04-03T12:38:01+00:00",
                     },
                     {
-                        u"start": u"2016-04-03T12:56:36+00:00",
-                        u"end": u"2016-04-03T13:01:31+00:00",
+                        "start": "2016-04-03T12:56:36+00:00",
+                        "end": "2016-04-03T13:01:31+00:00",
                     },
                 ],
             }
         ],
-        u"comments": [],
-        u"contest_legs": {u"classic": [], u"triangle": []},
-        u"phases": [],
-        u"performance": {u"circling": [], u"cruise": {}},
+        "comments": [],
+        "contest_legs": {"classic": [], "triangle": []},
+        "phases": [],
+        "performance": {"circling": [], "cruise": {}},
     }
 
 
@@ -331,44 +331,44 @@ def test_contest_legs(db_session, client):
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
     assert res.json == {
-        u"flight": expected_basic_flight_json(flight),
-        u"near_flights": [],
-        u"comments": [],
-        u"contest_legs": {
-            u"classic": [
+        "flight": expected_basic_flight_json(flight),
+        "near_flights": [],
+        "comments": [],
+        "contest_legs": {
+            "classic": [
                 {
-                    u"distance": 234833.0,
-                    u"duration": 2880,
-                    u"start": 33383,
-                    u"climbDuration": 5252,
-                    u"climbHeight": 6510.0,
-                    u"cruiseDistance": 241148.0,
-                    u"cruiseHeight": -6491.0,
+                    "distance": 234833.0,
+                    "duration": 2880,
+                    "start": 33383,
+                    "climbDuration": 5252,
+                    "climbHeight": 6510.0,
+                    "cruiseDistance": 241148.0,
+                    "cruiseHeight": -6491.0,
                 },
                 {
-                    u"distance": None,
-                    u"duration": 480,
-                    u"start": 36743,
-                    u"climbDuration": None,
-                    u"climbHeight": None,
-                    u"cruiseDistance": None,
-                    u"cruiseHeight": None,
+                    "distance": None,
+                    "duration": 480,
+                    "start": 36743,
+                    "climbDuration": None,
+                    "climbHeight": None,
+                    "cruiseDistance": None,
+                    "cruiseHeight": None,
                 },
             ],
-            u"triangle": [
+            "triangle": [
                 {
-                    u"distance": 234833.0,
-                    u"duration": 2880,
-                    u"start": 33383,
-                    u"climbDuration": 5252,
-                    u"climbHeight": 6510.0,
-                    u"cruiseDistance": 241148.0,
-                    u"cruiseHeight": -6491.0,
+                    "distance": 234833.0,
+                    "duration": 2880,
+                    "start": 33383,
+                    "climbDuration": 5252,
+                    "climbHeight": 6510.0,
+                    "cruiseDistance": 241148.0,
+                    "cruiseHeight": -6491.0,
                 }
             ],
         },
-        u"phases": [],
-        u"performance": {u"circling": [], u"cruise": {}},
+        "phases": [],
+        "performance": {"circling": [], "cruise": {}},
     }
 
 
@@ -387,55 +387,55 @@ def test_performance(db_session, client):
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
     assert res.json == {
-        u"flight": expected_basic_flight_json(flight),
-        u"near_flights": [],
-        u"comments": [],
-        u"contest_legs": {u"classic": [], u"triangle": []},
-        u"phases": [],
-        u"performance": {
-            u"circling": [
+        "flight": expected_basic_flight_json(flight),
+        "near_flights": [],
+        "comments": [],
+        "contest_legs": {"classic": [], "triangle": []},
+        "phases": [],
+        "performance": {
+            "circling": [
                 {
-                    u"circlingDirection": u"total",
-                    u"duration": 14472,
-                    u"altDiff": 19543.0,
-                    u"vario": 1.35046987285793,
-                    u"fraction": 37.0,
-                    u"count": 78,
+                    "circlingDirection": "total",
+                    "duration": 14472,
+                    "altDiff": 19543.0,
+                    "vario": 1.35046987285793,
+                    "fraction": 37.0,
+                    "count": 78,
                 },
                 {
-                    u"circlingDirection": u"left",
-                    u"duration": 3776,
-                    u"altDiff": 5335.0,
-                    u"vario": 1.41313559322034,
-                    u"fraction": 26.0,
-                    u"count": 17,
+                    "circlingDirection": "left",
+                    "duration": 3776,
+                    "altDiff": 5335.0,
+                    "vario": 1.41313559322034,
+                    "fraction": 26.0,
+                    "count": 17,
                 },
                 {
-                    u"circlingDirection": u"right",
-                    u"duration": 7900,
-                    u"altDiff": 11344.0,
-                    u"vario": 1.43607594936709,
-                    u"fraction": 55.0,
-                    u"count": 54,
+                    "circlingDirection": "right",
+                    "duration": 7900,
+                    "altDiff": 11344.0,
+                    "vario": 1.43607594936709,
+                    "fraction": 55.0,
+                    "count": 54,
                 },
                 {
-                    u"circlingDirection": u"mixed",
-                    u"duration": 2796,
-                    u"altDiff": 2863.0,
-                    u"vario": 1.02396280400573,
-                    u"fraction": 19.0,
-                    u"count": 7,
+                    "circlingDirection": "mixed",
+                    "duration": 2796,
+                    "altDiff": 2863.0,
+                    "vario": 1.02396280400573,
+                    "fraction": 19.0,
+                    "count": 7,
                 },
             ],
-            u"cruise": {
-                u"duration": 24312,
-                u"altDiff": -20647.0,
-                u"distance": 837677.0,
-                u"vario": -0.849292530437643,
-                u"speed": 34.4552944491395,
-                u"glideRate": 40.5694071410054,
-                u"fraction": 63.0,
-                u"count": 79,
+            "cruise": {
+                "duration": 24312,
+                "altDiff": -20647.0,
+                "distance": 837677.0,
+                "vario": -0.849292530437643,
+                "speed": 34.4552944491395,
+                "glideRate": 40.5694071410054,
+                "fraction": 63.0,
+                "count": 79,
             },
         },
     }
@@ -459,37 +459,37 @@ def test_phases(db_session, client):
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
     assert res.json == {
-        u"flight": expected_flight,
-        u"near_flights": [],
-        u"comments": [],
-        u"contest_legs": {u"classic": [], u"triangle": []},
-        u"phases": [
+        "flight": expected_flight,
+        "near_flights": [],
+        "comments": [],
+        "contest_legs": {"classic": [], "triangle": []},
+        "phases": [
             {
-                u"circlingDirection": u"right",
-                u"type": u"circling",
-                u"secondsOfDay": 64446,
-                u"startTime": u"2016-05-04T17:54:06+00:00",
-                u"duration": 300,
-                u"altDiff": 417.0,
-                u"distance": 7028.0,
-                u"vario": 1.39000000000002,
-                u"speed": 23.4293014168156,
-                u"glideRate": -16.8556125300829,
+                "circlingDirection": "right",
+                "type": "circling",
+                "secondsOfDay": 64446,
+                "startTime": "2016-05-04T17:54:06+00:00",
+                "duration": 300,
+                "altDiff": 417.0,
+                "distance": 7028.0,
+                "vario": 1.39000000000002,
+                "speed": 23.4293014168156,
+                "glideRate": -16.8556125300829,
             },
             {
-                u"circlingDirection": None,
-                u"type": u"cruise",
-                u"secondsOfDay": 64746,
-                u"startTime": u"2016-05-04T17:59:06+00:00",
-                u"duration": 44,
-                u"altDiff": -93.0,
-                u"distance": 977.0,
-                u"vario": -2.11363636363637,
-                u"speed": 22.2232648999519,
-                u"glideRate": 10.5142328558912,
+                "circlingDirection": None,
+                "type": "cruise",
+                "secondsOfDay": 64746,
+                "startTime": "2016-05-04T17:59:06+00:00",
+                "duration": 44,
+                "altDiff": -93.0,
+                "distance": 977.0,
+                "vario": -2.11363636363637,
+                "speed": 22.2232648999519,
+                "glideRate": 10.5142328558912,
             },
         ],
-        u"performance": {u"circling": [], u"cruise": {}},
+        "performance": {"circling": [], "cruise": {}},
     }
 
 
@@ -497,7 +497,7 @@ def test_missing(db_session, client):
     res = client.get("/flights/10000000")
     assert res.status_code == 404
     assert res.json == {
-        u"message": u"Sorry, there is no such record (10000000) in our database."
+        "message": "Sorry, there is no such record (10000000) in our database."
     }
 
 

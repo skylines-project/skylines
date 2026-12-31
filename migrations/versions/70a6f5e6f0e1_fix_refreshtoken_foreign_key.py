@@ -8,7 +8,7 @@ import sqlalchemy as sa
 
 def upgrade():
     op.alter_column("token", "user_id", existing_type=sa.INTEGER(), nullable=False)
-    op.drop_constraint(u"token_user_id_fkey", "token", type_="foreignkey")
+    op.drop_constraint("token_user_id_fkey", "token", type_="foreignkey")
     op.create_foreign_key(
         None, "token", "users", ["user_id"], ["id"], ondelete="CASCADE"
     )
@@ -16,5 +16,5 @@ def upgrade():
 
 def downgrade():
     op.drop_constraint(None, "token", type_="foreignkey")
-    op.create_foreign_key(u"token_user_id_fkey", "token", "users", ["user_id"], ["id"])
+    op.create_foreign_key("token_user_id_fkey", "token", "users", ["user_id"], ["id"])
     op.alter_column("token", "user_id", existing_type=sa.INTEGER(), nullable=True)

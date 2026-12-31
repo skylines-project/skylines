@@ -4,7 +4,6 @@ from geoalchemy2.types import Geometry
 
 from skylines.database import db
 
-
 # Instructions
 #
 # - download raw data from http://efele.net/maps/tz/world/tz_world.zip

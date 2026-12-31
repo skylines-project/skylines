@@ -116,7 +116,7 @@ def _grant_mapserver_access(password=None):
 
 @manager.command()
 def create():
-    """ Initialize the database by creating the necessary tables and indices """
+    """Initialize the database by creating the necessary tables and indices"""
 
     # create all tables and indices
     db.create_all()
@@ -131,7 +131,7 @@ def create():
 
 @manager.command()
 def drop():
-    """ Drops database tables """
+    """Drops database tables"""
 
     if click.confirm("Are you sure you want to lose all your data"):
         db.drop_all()
@@ -139,7 +139,7 @@ def drop():
 
 @manager.command()
 def bootstrap():
-    """ Bootstrap the database with some initial data """
+    """Bootstrap the database with some initial data"""
 
     from tests.data.bootstrap import bootstrap as _bootstrap
 
@@ -148,7 +148,7 @@ def bootstrap():
 
 @manager.command("grant_mapserver")
 def grant_mapserver():
-    """ Create/update mapserver role and grant read-only access to GIS tables """
+    """Create/update mapserver role and grant read-only access to GIS tables"""
 
     password = os.environ.get("MAPSERVER_PGPASSWORD")
     _grant_mapserver_access(password=password)

@@ -10,7 +10,7 @@ from .selector import selector_options, select
 
 
 class CopyFlights(object):
-    """ Copy flight files by one or more properties """
+    """Copy flight files by one or more properties"""
 
     def run(self, dest, **kwargs):
         if not os.path.exists(dest):

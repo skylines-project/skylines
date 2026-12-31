@@ -82,7 +82,7 @@ def test_analyse_flight_persists_results(db_session, files_folder, john):
 
     classic_legs = (
         ContestLeg.query()
-        .filter_by(flight_id=flight.id, contest_type=u"olc_plus", trace_type=u"classic")
+        .filter_by(flight_id=flight.id, contest_type="olc_plus", trace_type="classic")
         .order_by(ContestLeg.start_time)
         .all()
     )

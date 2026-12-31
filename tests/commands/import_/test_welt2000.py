@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tests for ``import welt2000`` storing and updating airports."""
 
-
 import pytest
 from immobilus import immobilus
 
@@ -20,7 +19,7 @@ def test_welt2000_imports_fields_updates_and_invalidates(db_session, app, tmpdir
     path2 = str(tmpdir.join("welt2.txt"))
 
     # UTF-8 in the fixed-width name field (DB is UTF8; latin1 bytes are rejected).
-    utf8_name = u"M\xfcllerberg"
+    utf8_name = "M\xfcllerberg"
     lines1 = (
         airport_with_extras(
             "MEIER",
@@ -73,7 +72,7 @@ def test_welt2000_imports_fields_updates_and_invalidates(db_session, app, tmpdir
 
     mueller = airports["MULLR"]
     # https://github.com/skylines-project/skylines/issues/2789
-    assert mueller.name == u"M\xfcllerberg"
+    assert mueller.name == "M\xfcllerberg"
     assert mueller.type == "airport"
     assert mueller.altitude == 500.0
     assert mueller.valid_until is None
@@ -108,7 +107,7 @@ def test_welt2000_imports_fields_updates_and_invalidates(db_session, app, tmpdir
     assert meier.valid_until is None
 
     mueller = rows[1]
-    assert mueller.name == u"M\xfcllerberg"
+    assert mueller.name == "M\xfcllerberg"
     assert mueller.valid_until.year == 2020
     assert mueller.valid_until.month == 6
     assert mueller.valid_until.day == 16
@@ -125,12 +124,12 @@ def test_welt2000_updates_unicode_airport(db_session, app, tmpdir):
     path2 = str(tmpdir.join("welt_update2.txt"))
     _write(
         path1,
-        plain_airport("MULLR", u"M\xfcllerberg", "0500", "N483000", "E0090000", "DE"),
+        plain_airport("MULLR", "M\xfcllerberg", "0500", "N483000", "E0090000", "DE"),
     )
     _write(
         path2,
         plain_airport(
-            "MULLR", u"M\xfcllerberg Nord", "0600", "N483000", "E0090000", "DE"
+            "MULLR", "M\xfcllerberg Nord", "0600", "N483000", "E0090000", "DE"
         ),
     )
 
@@ -141,7 +140,7 @@ def test_welt2000_updates_unicode_airport(db_session, app, tmpdir):
             Welt2000().run(commit=True, welt2000_path=path2)
 
     airport = Airport.query().filter_by(short_name="MULLR").one()
-    assert airport.name == u"M\xfcllerberg Nord"
+    assert airport.name == "M\xfcllerberg Nord"
     assert airport.altitude == 600.0
     assert airport.valid_until is None
 

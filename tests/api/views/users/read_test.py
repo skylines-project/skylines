@@ -10,15 +10,15 @@ def test_read_user(db_session, client):
     res = client.get("/users/{id}".format(id=john.id))
     assert res.status_code == 200
     assert res.json == {
-        u"id": john.id,
-        u"firstName": u"John",
-        u"lastName": u"Doe",
-        u"name": u"John Doe",
-        u"club": None,
-        u"trackingCallsign": None,
-        u"trackingDelay": 0,
-        u"followers": 0,
-        u"following": 0,
+        "id": john.id,
+        "firstName": "John",
+        "lastName": "Doe",
+        "name": "John Doe",
+        "club": None,
+        "trackingCallsign": None,
+        "trackingDelay": 0,
+        "followers": 0,
+        "following": 0,
     }
 
 

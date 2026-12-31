@@ -29,19 +29,19 @@ def test_get_live_default_max_age(db_session, client):
         json = res.json
 
         assert json == {
-            u"barogram_h": u"eE???????????",
-            u"barogram_t": u"_gw@_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F",
-            u"elevations": u"????????????",
-            u"enl": u"",
-            u"geoid": 26.504,
-            u"points": u"_gayB_c`|@??????????????????????",
-            u"sfid": john.id,
+            "barogram_h": "eE???????????",
+            "barogram_t": "_gw@_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F_`F",
+            "elevations": "????????????",
+            "enl": "",
+            "geoid": 26.504,
+            "points": "_gayB_c`|@??????????????????????",
+            "sfid": john.id,
         }
 
         expected_fixes = list(
             filter(lambda f: f.time >= utcnow - timedelta(hours=12), fixes)
         )
-        assert decode_time(json[u"barogram_t"]) == get_fixes_times_seconds(
+        assert decode_time(json["barogram_t"]) == get_fixes_times_seconds(
             expected_fixes
         )
 
@@ -71,20 +71,20 @@ def test_get_live_filter_by_last_update(db_session, client):
         assert res.status_code == 200
         json = res.json
 
-        print(decode_time(json[u"barogram_t"]))
+        print(decode_time(json["barogram_t"]))
         print(get_fixes_times_seconds(fixes))
 
         assert json == {
-            u"barogram_h": u"eE?????",
-            u"barogram_t": u"_maB_`F_`F_`F_`F_`F",
-            u"elevations": u"??????",
-            u"enl": u"",
-            u"geoid": 26.504,
-            u"points": u"_gayB_c`|@??????????",
-            u"sfid": john.id,
+            "barogram_h": "eE?????",
+            "barogram_t": "_maB_`F_`F_`F_`F_`F",
+            "elevations": "??????",
+            "enl": "",
+            "geoid": 26.504,
+            "points": "_gayB_c`|@??????????",
+            "sfid": john.id,
         }
 
         expected_fixes = list(filter(lambda f: f.time >= start_time, fixes))
-        assert decode_time(json[u"barogram_t"]) == get_fixes_times_seconds(
+        assert decode_time(json["barogram_t"]) == get_fixes_times_seconds(
             expected_fixes
         )

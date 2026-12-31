@@ -42,7 +42,7 @@ def _list():
             club_id = int(club_raw)
         except ValueError:
             return jsonify(error="invalid-request"), 400
-        if not 0 < club_id <= 2 ** 31 - 1:
+        if not 0 < club_id <= 2**31 - 1:
             return jsonify(error="invalid-request"), 400
         users = users.filter_by(club_id=club_id)
     else:
@@ -106,7 +106,7 @@ def recover_step1_post(json):
 
     current_user = User.get(request.user_id) if request.user_id else None
     if current_user and current_user.admin:
-        url = u"https://skylines.aero/users/recover?key=%x" % user.recover_key
+        url = "https://skylines.aero/users/recover?key=%x" % user.recover_key
         return jsonify(url=url)
 
     try:
@@ -118,7 +118,7 @@ def recover_step1_post(json):
 
 
 def send_recover_mail(user):
-    text = u"""Hi %s,
+    text = """Hi %s,
 
 you have asked to recover your password (from IP %s).  To enter a new
 password, click on the following link:

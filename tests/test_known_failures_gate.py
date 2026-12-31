@@ -2,7 +2,6 @@ import os
 import runpy
 import xml.etree.ElementTree as ET
 
-
 GATE_PATH = os.path.join(
     os.path.dirname(__file__),
     "..",

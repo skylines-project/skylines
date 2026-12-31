@@ -59,8 +59,8 @@ def test_is_writable_get_and_post(db_session, client, owns, member_of, admin, wr
     club = Club.get(club.id)
     if writable:
         assert res.status_code == 200
-        assert (club.name, club.website) == (u"foobar", u"https://foobar.de")
+        assert (club.name, club.website) == ("foobar", "https://foobar.de")
     else:
         assert res.status_code == 403
         assert res.json == {"error": "forbidden"}
-        assert (club.name, club.website) == (u"Sportflug Niederberg", None)
+        assert (club.name, club.website) == ("Sportflug Niederberg", None)

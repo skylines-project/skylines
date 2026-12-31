@@ -8,7 +8,7 @@ from .selector import selector_options, select
 
 
 class FindMeetings(object):
-    """ Find meetings points between flights """
+    """Find meetings points between flights"""
 
     def run(self, force, _async, **kwargs):
         q = db.session.query(Flight)

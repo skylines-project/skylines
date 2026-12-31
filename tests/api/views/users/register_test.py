@@ -4,64 +4,64 @@ from tests.api import password_grant
 
 
 def test_register_with_non_ascii_name(db_session, client):
-    password = u"secret123"
+    password = "secret123"
     res = client.post(
         "/users",
         json={
-            u"email": u"hans@example.com",
-            u"firstName": u"J\u00f6rg",
-            u"lastName": u"M\u00fcller",
-            u"password": password,
+            "email": "hans@example.com",
+            "firstName": "J\u00f6rg",
+            "lastName": "M\u00fcller",
+            "password": password,
         },
     )
     assert res.status_code == 200
-    assert res.json[u"user"][u"firstName"] == u"J\u00f6rg"
-    assert res.json[u"user"][u"lastName"] == u"M\u00fcller"
-    assert res.json[u"user"][u"name"] == u"J\u00f6rg M\u00fcller"
-    assert res.json[u"user"][u"id"]
+    assert res.json["user"]["firstName"] == "J\u00f6rg"
+    assert res.json["user"]["lastName"] == "M\u00fcller"
+    assert res.json["user"]["name"] == "J\u00f6rg M\u00fcller"
+    assert res.json["user"]["id"]
 
-    stored = User.get(res.json[u"user"][u"id"])
-    assert stored.email_address == u"hans@example.com"
-    assert stored.first_name == u"J\u00f6rg"
-    assert stored.last_name == u"M\u00fcller"
+    stored = User.get(res.json["user"]["id"])
+    assert stored.email_address == "hans@example.com"
+    assert stored.first_name == "J\u00f6rg"
+    assert stored.last_name == "M\u00fcller"
     assert stored.validate_password(password)
     assert Event.query(type=Event.Type.NEW_USER, actor_id=stored.id).count() == 1
 
-    tokens = password_grant(client, u"hans@example.com", password)
-    assert tokens.get(u"access_token")
+    tokens = password_grant(client, "hans@example.com", password)
+    assert tokens.get("access_token")
 
 
 def test_register_invalid_request(client):
     res = client.post("/users", data="foobar?")
     assert res.status_code == 400
-    assert res.json == {u"error": u"invalid-request"}
+    assert res.json == {"error": "invalid-request"}
 
 
 def test_register_validation_failed(db_session, client):
     res = client.post(
         "/users",
         json={
-            u"email": u"not-an-email",
-            u"firstName": u"",
-            u"lastName": u"Doe",
-            u"password": u"short",
+            "email": "not-an-email",
+            "firstName": "",
+            "lastName": "Doe",
+            "password": "short",
         },
     )
     assert res.status_code == 422
-    assert res.json[u"error"] == u"validation-failed"
-    fields = res.json[u"fields"]
-    assert u"email" in fields
-    assert u"firstName" in fields
-    assert u"password" in fields
+    assert res.json["error"] == "validation-failed"
+    fields = res.json["fields"]
+    assert "email" in fields
+    assert "firstName" in fields
+    assert "password" in fields
     assert User.query().count() == 0
 
 
 def test_register_missing_fields(db_session, client):
-    res = client.post("/users", json={u"email": u"solo@example.com"})
+    res = client.post("/users", json={"email": "solo@example.com"})
     assert res.status_code == 422
-    assert res.json[u"error"] == u"validation-failed"
-    fields = res.json[u"fields"]
-    assert u"firstName" in fields
-    assert u"lastName" in fields
-    assert u"password" in fields
+    assert res.json["error"] == "validation-failed"
+    fields = res.json["fields"]
+    assert "firstName" in fields
+    assert "lastName" in fields
+    assert "password" in fields
     assert User.query().count() == 0

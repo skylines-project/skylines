@@ -8,7 +8,7 @@ from .selector import selector_options, select
 
 
 class UpdateFlightPaths(object):
-    """ Update Skylines flight paths """
+    """Update Skylines flight paths"""
 
     def run(self, force, **kwargs):
         q = db.session.query(Flight)
