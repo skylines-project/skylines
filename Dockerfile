@@ -165,7 +165,7 @@ COPY migrations/ /home/skylines/code/migrations/
 COPY backend/ /home/skylines/code/backend/
 COPY airspace/ /home/skylines/code/airspace/
 COPY manage.py wsgi_skylines.py /home/skylines/code/
-COPY pytest.ini AUTHORS.md LICENSE CHANGELOG.md /home/skylines/code/
+COPY AUTHORS.md LICENSE CHANGELOG.md /home/skylines/code/
 
 # Copy built frontend assets from Stage 1
 COPY --from=frontend /build/skylines/frontend/static/ /home/skylines/code/skylines/frontend/static/
@@ -211,7 +211,7 @@ COPY --from=python-test-builder /usr/local/lib/python3.12/site-packages/ /usr/lo
 COPY --from=python-test-builder /usr/local/bin/flake8 /usr/local/bin/flake8
 COPY tests/ /home/skylines/code/tests/
 COPY .github/scripts/check_known_failures.py /home/skylines/code/.github/scripts/check_known_failures.py
-COPY setup.cfg /home/skylines/code/setup.cfg
+COPY setup.cfg pytest.ini /home/skylines/code/
 COPY ember/package.json /home/skylines/code/ember/package.json
 COPY mapserver/ /home/skylines/code/mapserver/
 RUN chown -R 10001:10001 /home/skylines/code
