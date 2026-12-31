@@ -65,7 +65,6 @@ jobs:
               - 'Pipfile*'
               - 'config/**'
             xcsoar:
-              - 'skylines/lib/compat.py'
               - 'skylines/lib/xcsoar_/**'
               - 'tests/lib/xcsoar/**'
               - 'tests/data/*.igc'

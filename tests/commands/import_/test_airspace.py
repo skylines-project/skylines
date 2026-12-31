@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tests for ``import airspace`` class mapping, limits, blacklist and re-import."""
 
-from __future__ import absolute_import
 
 import os
 import sys

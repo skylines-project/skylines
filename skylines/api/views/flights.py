@@ -8,7 +8,7 @@ from sqlalchemy.sql.expression import or_, and_
 from sqlalchemy.orm import joinedload, contains_eager, undefer_group
 from sqlalchemy.orm.util import aliased
 from geoalchemy2.shape import to_shape
-from skylines.lib.compat import BROKER_CONNECTION_ERRORS
+from skylines.worker.celery import BROKER_CONNECTION_ERRORS
 
 from skylines.api.json import jsonify
 from skylines.database import db

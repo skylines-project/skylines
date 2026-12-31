@@ -1,5 +1,10 @@
-from __future__ import absolute_import
 from celery import Celery
+from kombu.exceptions import OperationalError
+from redis.exceptions import ConnectionError
+
+# Broker connection failures when publishing tasks; Celery 5 wraps Redis
+# errors in Kombu's OperationalError.
+BROKER_CONNECTION_ERRORS = (ConnectionError, OperationalError)
 
 
 def init_app(self, app):

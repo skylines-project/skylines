@@ -9,7 +9,7 @@ try:
 except ImportError:
     from mock import patch
 
-from skylines.lib.compat import BROKER_CONNECTION_ERRORS
+from skylines.worker.celery import BROKER_CONNECTION_ERRORS
 from skylines.model import FlightMeetings, Flight
 from skylines.worker import tasks
 from tests.api import auth_for

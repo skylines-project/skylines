@@ -1,5 +1,4 @@
 """Tests on recorded IGC files that hold for xcsoar 0.7.0 and upstream XCSoar."""
-from __future__ import absolute_import
 
 import os
 import zipfile

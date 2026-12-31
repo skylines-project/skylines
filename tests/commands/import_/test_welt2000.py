@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tests for ``import welt2000`` storing and updating airports."""
 
-from __future__ import absolute_import
 
 import pytest
 from immobilus import immobilus

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tests for ``import mwp`` mountain-wave rows and re-import."""
 
-from __future__ import absolute_import
 
 import os
 

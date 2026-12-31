@@ -1,7 +1,4 @@
-# flake8: noqa F821
-
 import re
-import sys
 
 from skylines.lib.types import is_bytes
 
@@ -47,24 +44,3 @@ def isnumeric(s):
         return False
 
     return True
-
-
-def unicode_to_str(value):
-    if sys.version_info[0] == 2:
-        return value.encode("utf-8")
-    else:
-        return value
-
-
-def str_to_unicode(value):
-    if sys.version_info[0] == 2:
-        return value.decode("utf-8")
-    else:
-        return value
-
-
-def to_unicode(value):
-    if sys.version_info[0] == 2:
-        return unicode(value)
-    else:
-        return str(value)

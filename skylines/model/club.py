@@ -5,7 +5,6 @@ from datetime import datetime
 from sqlalchemy.types import Integer, Unicode, DateTime
 
 from skylines.database import db
-from skylines.lib.string import unicode_to_str
 
 
 class Club(db.Model):
@@ -30,10 +29,10 @@ class Club(db.Model):
         return self.name
 
     def __str__(self):
-        return unicode_to_str(self.name)
+        return self.name
 
     def __repr__(self):
-        return unicode_to_str("<Club: id=%d name='%s'>" % (self.id, self.name))
+        return "<Club: id=%d name='%s'>" % (self.id, self.name)
 
     def is_writable(self, user):
         return user and (

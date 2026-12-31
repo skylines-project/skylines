@@ -4,8 +4,6 @@ Verifies that REVOKE CREATE ON SCHEMA public FROM PUBLIC runs even when
 no password is provided, blocking non-owner roles from creating objects.
 """
 
-from __future__ import absolute_import
-
 import pytest
 from sqlalchemy import text
 

@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 from celery.utils.log import get_task_logger
 from sqlalchemy.sql.expression import and_, or_
 

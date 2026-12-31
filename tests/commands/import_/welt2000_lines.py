@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tiny WELT2000 fixed-width line builders for importer tests."""
 
-from __future__ import absolute_import
-
 
 def _ascii(value):
     return value.encode("ascii")
