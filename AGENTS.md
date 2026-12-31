@@ -107,6 +107,7 @@ When blocked: set Status to **Blocked** with a comment explaining the dependency
 - **SQLAlchemy unmapped attributes**: assigning `obj.foo = x` when `foo` isn't a column silently drops the value — no error, nothing persisted
 - **Test assertions documenting bugs**: tests that assert broken behavior (`assert x is None  # issue #1234`) must be updated when the bug is fixed
 - **Jinja2 `|e` + `or` precedence**: always parenthesize `(a or b)|e`, never `a|e or b|e`
+- **Marshmallow 2.x `attribute=` key**: when a schema field uses `attribute="email_address"`, the deserialized data key is `email_address` (the attribute name), NOT the field name (`email`). Example: `CurrentUserSchema` field `email = fields.String(attribute="email_address")` → access via `data["email_address"]`, not `data["email"]`. Marshmallow 3.x changed this behavior.
 
 ---
 
