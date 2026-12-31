@@ -2,6 +2,12 @@
   background-color: white
 }
 
+// ol-cesium marks only the standard container; stop-event overlays are in its sibling.
+.olcs-hideoverlay .ol-overlay-container,
+.olcs-hideoverlay + .ol-overlaycontainer-stopevent .ol-overlay-container {
+  visibility: hidden;
+}
+
 .ol-with-barogram {
   .ol-scale-line,
   .ol-attribution {
