@@ -69,6 +69,39 @@ End replies with one or two lines noting what was skipped or not checked and any
 - Only `--rebase` merges allowed (no merge commits, no squash)
 - Fork PRs need manual CI approval via GitHub API
 
+## Project Board
+
+Board: [github.com/orgs/skylines-project/projects/1](https://github.com/orgs/skylines-project/projects/1)
+
+### Status field semantics
+
+| Status | Meaning |
+|--------|---------|
+| *(none)* | Sorting queue — newly added, awaiting triage. Do not set a status until triaged. |
+| **Backlog** | Triaged but not targeted for the next milestone |
+| **Planned** | Targeted for the next milestone |
+| **In Progress** | Has a linked PR and/or checked checkboxes (`- [x]`) in the issue body |
+| **Blocked** | Waiting on other dependencies (external or internal) |
+| **Bugs** | Open bugs awaiting triage or fix (not yet in progress) |
+| **Done** | Resolved/closed issues |
+
+### Other fields
+
+- **Area**: Platform, Hygiene, Product
+- **Work type**: Bug, Feature, Task
+
+### Automation (configure in board UI → Workflows)
+
+- **Item closed** → set Status to **Done**
+- **Pull request linked to issue** → set Status to **In Progress**
+- **Pull request merged** → set Status to **Done**
+- **Item added to project** → leave Status unset (sorting queue)
+- **Auto-close issue** → disable (issues should be closed manually after verification)
+
+When creating issues: add to board, set Area and Work type, leave Status unset for triage.
+When starting work: set Status to **In Progress** and link a PR.
+When blocked: set Status to **Blocked** with a comment explaining the dependency.
+
 ## Common Bug Patterns
 
 - **SQLAlchemy unmapped attributes**: assigning `obj.foo = x` when `foo` isn't a column silently drops the value — no error, nothing persisted
