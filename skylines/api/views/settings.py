@@ -47,7 +47,7 @@ def update():
     if "email_address" in data:
         email = data.get("email_address")
 
-        if email != current_user.email_address and User.exists(email_address=email):
+        if email != current_user.email_address and User.by_email_address(email):
             return jsonify(error="email-exists-already"), 422
 
         current_user.email_address = email

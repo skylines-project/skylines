@@ -66,7 +66,7 @@ def new_post():
     except ValidationError as e:
         return jsonify(error="validation-failed", fields=e.messages), 422
 
-    if User.exists(email_address=data["email_address"]):
+    if User.by_email_address(data["email_address"]):
         return jsonify(error="email-exists-already"), 422
 
     user = User(**data)
@@ -193,7 +193,7 @@ def check_email():
     result = "available"
     if current_user and email == current_user.email_address:
         result = "self"
-    elif User.exists(email_address=email):
+    elif User.by_email_address(email):
         result = "unavailable"
 
     return jsonify(result=result)
