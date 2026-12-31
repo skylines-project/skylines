@@ -111,8 +111,12 @@ class User(db.Model):
 
     @staticmethod
     def by_email_address(email):
-        """Return the user object whose email address is ``email``."""
-        return User.query(email_address=email).first()
+        """Return the user object whose email address is ``email``.
+
+        Case-insensitive via LowerCaseComparator (== triggers func.lower()
+        on both sides). filter_by() would bypass the comparator.
+        """
+        return User.query().filter(User.email_address == email).first()
 
     @staticmethod
     def by_credentials(email, password, *args, **kwargs):

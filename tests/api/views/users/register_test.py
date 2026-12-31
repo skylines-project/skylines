@@ -89,3 +89,26 @@ def test_register_duplicate_email(db_session, client):
     assert res.status_code == 422
     assert res.json == {"error": "email-exists-already"}
     assert User.query().count() == 1
+
+
+def test_register_duplicate_email_case_insensitive(db_session, client):
+    """Email matching is case-insensitive (matches the DB lower() index).
+
+    The app-level check must catch what the DB unique index would catch.
+    """
+    existing = users.john()
+    db_session.add(existing)
+    db_session.commit()
+
+    res = client.post(
+        "/users",
+        json={
+            "email": existing.email_address.upper(),
+            "firstName": "Jane",
+            "lastName": "Doe",
+            "password": "secret123",
+        },
+    )
+    assert res.status_code == 422
+    assert res.json == {"error": "email-exists-already"}
+    assert User.query().count() == 1
