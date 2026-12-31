@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "09fa7042814e04de14bcbc46e8d61b67e9514ae3d245d2be60a43fd22c971bd2"
+            "sha256": "541b05b59148ced3e6056adf5b4c08a9e2ae90ec1feb7ba7bfb1379249524bd7"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -18,10 +18,10 @@
     "default": {
         "aerofiles": {
             "hashes": [
-                "sha256:0989c5c223c91bf58c9f3bf6791da4faf7dad092a5ae6a3a6f942baec42b9e32"
+                "sha256:85ebdd2726ce84a849d109956ad45bfb8e7d449c2d572ae9b3c45f00e48768e6"
             ],
             "index": "pypi",
-            "version": "==1.0.0"
+            "version": "==1.5.6"
         },
         "alembic": {
             "hashes": [

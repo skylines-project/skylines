@@ -3,12 +3,14 @@ import click
 import re
 import shutil
 import os.path
-import subprocess
 
+import requests
+from aerofiles.openair import LowLevelReader
+from aerofiles.openair import Reader
 from flask import current_app
 from geoalchemy2.shape import from_shape
+from shapely.geometry import Polygon
 from shapely.geometry import polygon
-from shapely.wkt import loads
 from sqlalchemy.sql.expression import case
 from sqlalchemy import func
 from skylines.database import db
@@ -22,6 +24,7 @@ msl_re = re.compile(r"^(\d+)\s*(f|ft|m)?\s*([a]?msl|asl|alt)")
 msld_re = re.compile(r"^(\d+)\s*(f|ft|m)?$")
 flightlevel_re = re.compile(r"^fl\s?(\d+)$")
 agl_re = re.compile(r"^(\d+)\s*(f|ft|m)?\s*(agl|gnd|asfc|sfc)")
+std_re = re.compile(r"^(\d+)\s*(f|ft)?\s*std$")
 unl_re = re.compile(r"^unl")
 notam_re = re.compile(r"^notam")
 
@@ -33,39 +36,6 @@ def _format_metric(value):
         text += ".0"
     return text
 
-
-airspace_tnp_class = [
-    ("A", "CLASSA"),
-    ("B", "CLASSB"),
-    ("C", "CLASSC"),
-    ("D", "CLASSD"),
-    ("E", "CLASSE"),
-    ("F", "CLASSF"),
-    ("G", "CLASSG"),
-]
-
-airspace_tnp_types = [
-    ("C", "CTR"),
-    ("CTA", "CTR"),
-    ("CTR", "CTR"),
-    ("CTA/CTR", "CTR"),
-    ("CTR/CTA", "CTR"),
-    ("R", "RESTRICT"),
-    ("RESTRICTED", "RESTRICT"),
-    ("P", "PROHIBITED"),
-    ("PROHIBITED", "PROHIBITED"),
-    ("D", "DANGER"),
-    ("DANGER", "DANGER"),
-    ("G", "WAVE"),
-    ("GSEC", "WAVE"),
-    ("T", "TMZ"),
-    ("TMZ", "TMZ"),
-    ("CYR", "RESTRICT"),
-    ("CYD", "DANGER"),
-    ("CYA", "CLASSF"),
-    ("MATZ", "MATZ"),
-    ("RMZ", "RMZ"),
-]
 
 airspace_openair_class = [
     ("R", "RESTRICT"),
@@ -85,6 +55,34 @@ airspace_openair_class = [
     ("RMZ", "RMZ"),
 ]
 
+airspace_openair_ay = {
+    "CTR": "CTR",
+    "P": "PROHIBITED",
+    "R": "RESTRICT",
+    "TRA": "RESTRICT",
+    "TSA": "RESTRICT",
+    "Q": "DANGER",
+    "WARNING": "DANGER",
+    "ALERT": "DANGER",
+    "MTA": "DANGER",
+    "TMZ": "TMZ",
+    "RMZ": "RMZ",
+    "MATZ": "MATZ",
+    "GSEC": "WAVE",
+}
+
+
+class OpenAirLowLevelReader(LowLevelReader):
+    """Accept the AX (transponder code) record, which aerofiles does not know."""
+
+    def handle_AX_record(self, value):
+        return {"type": "AX", "value": value}
+
+
+class OpenAirReader(Reader):
+    def __init__(self, fp):
+        self.reader = OpenAirLowLevelReader(fp)
+
 
 class AirspaceCommand(object):
     """Download and import airspace files for the mapserver"""
@@ -92,8 +90,6 @@ class AirspaceCommand(object):
     def run(self, airspace_list, airspace_blacklist, country, url, filetype, debug):
         # the lines in airspace_list contain the following:
         # de openair http://www.daec.de/download/ASDF.txt # for openair files
-        # at sua http://www.austrocontrol.at/download/ASDF.sua # for SUA files
-        # us sua file://assets/airspace/adsf.sua # for local files
 
         self.blacklist = {}
         if airspace_blacklist:
@@ -141,7 +137,7 @@ class AirspaceCommand(object):
         # each line contains the country code and the airspace name to remove
         # see provided file for example
 
-        with open(blacklist_file, "r") as f:
+        with open(blacklist_file, "r", encoding="utf-8") as f:
             for line in f:
                 match = airspace_blacklist_re.match(line)
                 if not match:
@@ -167,25 +163,33 @@ class AirspaceCommand(object):
             country_code + "." + file_type,
         )
 
-        downloaded = False
-        if url.startswith("http://") or url.startswith("https://"):
-            print("\nDownloading " + url)
-            filename = self.download_file(filename, url)
-            downloaded = True
-        elif url.startswith("file://"):
-            filename = url[7:]
-
+        downloaded = url.startswith("http://") or url.startswith("https://")
         try:
-            if file_type == "sua":
-                airspaces = self.import_sua(filename, country_code, debug)
-            elif file_type == "openair":
-                airspaces = self.import_openair(filename, country_code, debug)
-            else:
-                airspaces = []
+            if downloaded:
+                print("\nDownloading " + url)
+                try:
+                    filename = self.download_file(filename, url)
+                except Exception as e:
+                    raise click.ClickException(
+                        "Could not download {0} for country {1}: {2}".format(
+                            url, country_code, e
+                        )
+                    )
+            elif url.startswith("file://"):
+                filename = url[7:]
+
+            if file_type != "openair":
+                raise click.ClickException(
+                    "Unsupported airspace filetype {0} for country {1}".format(
+                        file_type, country_code
+                    )
+                )
+
+            airspaces, skipped = self.import_openair(filename, country_code, debug)
 
             if not airspaces:
                 raise click.ClickException(
-                    "No airspaces to import from {0} for country {1}".format(
+                    "Could not read airspace file {0} for country {1}".format(
                         filename, country_code
                     )
                 )
@@ -194,7 +198,9 @@ class AirspaceCommand(object):
             db.session.add_all(airspaces)
             db.session.commit()
             print(
-                "added " + str(len(airspaces)) + " features for country " + country_code
+                "added {0} features for country {1}, {2} skipped".format(
+                    len(airspaces), country_code, skipped
+                )
             )
         except Exception:
             db.session.rollback()
@@ -203,155 +209,111 @@ class AirspaceCommand(object):
             if downloaded:
                 shutil.rmtree(os.path.dirname(filename), ignore_errors=True)
 
-    def import_sua(self, filename, country_code, debug):
-        from osgeo import ogr
-
-        print("reading " + filename)
-        country_blacklist = self.blacklist.get(country_code, [])
-        temporary_file = os.path.join(
-            current_app.config["SKYLINES_TEMPORARY_DIR"],
-            os.path.basename(filename) + ".tmp",
-        )
-
-        # try to uncomment a CLASS definition, as many SUA files from soaringweb.org have a CLASS comment
-        with open(filename, "r") as in_file:
-            with open(temporary_file, "w") as out_file:
-                for line in in_file.xreadlines():
-                    out_file.write(line.replace("# CLASS", "CLASS"))
-
-        if debug:
-            print("Trying to open " + temporary_file)
-
-        airspace_file = ogr.Open(temporary_file)
-        if not airspace_file:
-            if debug:
-                print("OGR doesn't think that's a airspace file...")
-            os.remove(temporary_file)
-            raise click.ClickException(
-                "Could not read airspace file {0} for country {1}".format(
-                    filename, country_code
-                )
-            )
-
-        layer = airspace_file.GetLayerByIndex(0)
-
-        feature = layer.GetFeature(0)
-        i = 0
-        airspaces = []
-        while feature:
-            feature = layer.GetFeature(i)
-            i += 1
-
-            if not feature:
-                continue
-
-            name = feature.GetFieldAsString("title").decode("latin1").strip()
-
-            if name in country_blacklist:
-                print(name + " is in blacklist")
-                continue
-
-            if debug:
-                print("Adding " + name)
-
-            airspace_class = feature.GetFieldAsString("class").strip()
-            airspace_type = feature.GetFieldAsString("type").strip()
-
-            if airspace_type:
-                airspace_class = self.parse_airspace_type_tnp(airspace_type)
-            elif airspace_class:
-                airspace_class = self.parse_airspace_class_tnp(airspace_class)
-            else:
-                print(name + " has neither class nor type")
-                continue
-
-            airspace = self.add_airspace(
-                country_code,
-                airspace_class,
-                name,
-                feature.GetFieldAsString("base"),
-                feature.GetFieldAsString("tops"),
-                "POLYGON" + str(feature.geometry())[8:],
-            )
-
-            if not airspace:
-                continue
-
-            if i % 100 == 0:
-                print("inserting geometry " + str(i))
-
-            airspaces.append(airspace)
-
-        airspace_file.Destroy()
-        os.remove(temporary_file)
-
-        return airspaces
-
     def import_openair(self, filename, country_code, debug):
-        from osgeo import ogr
-
         print("reading " + filename)
         country_blacklist = self.blacklist.get(country_code, [])
+        airspaces = []
+        skipped = 0
+        saw_airspace = False
 
-        airspace_file = ogr.Open(filename)
-        if not airspace_file:
-            if debug:
-                print("OGR doesn't think that's a airspace file...")
+        try:
+            with open(filename, "r", encoding="utf-8-sig") as fp:
+                for record, error in OpenAirReader(fp):
+                    if error:
+                        saw_airspace = True
+                        skipped += 1
+                        lineno = getattr(error, "lineno", None)
+                        if lineno:
+                            click.echo(
+                                "Could not read airspace at line {0}: {1}".format(
+                                    lineno, error
+                                ),
+                                err=True,
+                            )
+                        else:
+                            click.echo(
+                                "Could not read airspace: {0}".format(error), err=True
+                            )
+                        continue
+
+                    if not record or record.get("type") != "airspace":
+                        continue
+
+                    saw_airspace = True
+                    name = (record.get("name") or "").strip()
+
+                    if name in country_blacklist:
+                        click.echo("{0} is in blacklist".format(name))
+                        continue
+
+                    if debug:
+                        click.echo("Adding {0}".format(name))
+
+                    unsupported = None
+                    points = []
+                    for element in record.get("elements") or []:
+                        element_type = element.get("type")
+                        if element_type in ("arc", "circle", "airway"):
+                            unsupported = element_type
+                            break
+                        if element_type == "point":
+                            lat, lon = element["location"]
+                            points.append((lon, lat))
+
+                    if unsupported:
+                        skipped += 1
+                        click.echo(
+                            "{0} contains an {1} and was skipped".format(
+                                name, unsupported
+                            ),
+                            err=True,
+                        )
+                        continue
+
+                    if len(points) < 3:
+                        skipped += 1
+                        click.echo(
+                            "{0} is not a polygon (maybe not enough points?)".format(
+                                name
+                            ),
+                            err=True,
+                        )
+                        continue
+
+                    # aerofiles stores the AY record as "airspace_type".
+                    airspace_class = self.parse_airspace_class(
+                        record.get("airspace_type"), record.get("class")
+                    )
+
+                    airspace = self.add_airspace(
+                        country_code,
+                        airspace_class,
+                        name,
+                        record.get("floor") or "",
+                        record.get("ceiling") or "",
+                        Polygon(points),
+                    )
+
+                    if not airspace:
+                        skipped += 1
+                        continue
+
+                    airspaces.append(airspace)
+        except (IOError, UnicodeDecodeError) as e:
+            raise click.ClickException(
+                "Could not read airspace file {0} for country {1}: {2}".format(
+                    filename, country_code, e
+                )
+            )
+
+        if not saw_airspace:
             raise click.ClickException(
                 "Could not read airspace file {0} for country {1}".format(
                     filename, country_code
                 )
             )
 
-        layer = airspace_file.GetLayerByIndex(0)
-
-        feature = layer.GetFeature(0)
-        i = 0
-        airspaces = []
-        while feature:
-            feature = layer.GetFeature(i)
-            i += 1
-
-            if not feature:
-                continue
-
-            name = feature.GetFieldAsString("name").decode("latin1").strip()
-
-            if name in country_blacklist:
-                print(name + " is in blacklist")
-                continue
-
-            if debug:
-                print("Adding " + name)
-
-            airspace_class = feature.GetFieldAsString("class").strip()
-
-            if airspace_class:
-                airspace_class = self.parse_airspace_class_openair(airspace_class)
-            else:
-                print(name + " has no class")
-                continue
-
-            airspace = self.add_airspace(
-                country_code,
-                airspace_class,
-                name,
-                feature.GetFieldAsString("floor"),
-                feature.GetFieldAsString("ceiling"),
-                "POLYGON" + str(feature.geometry())[8:],
-            )
-
-            if not airspace:
-                continue
-
-            if i % 100 == 0:
-                print("inserting geometry " + str(i))
-
-            airspaces.append(airspace)
-
-        airspace_file.Destroy()
-
-        return airspaces
+        return airspaces, skipped
 
     def remove_country(self, country_code):
         print("removing all entries for country_code " + country_code)
@@ -363,23 +325,13 @@ class AirspaceCommand(object):
         if not os.path.exists(os.path.dirname(path)):
             os.makedirs(os.path.dirname(path))
 
-        # Download the current file
-        # (only if server file is newer than local file)
-        subprocess.check_call(
-            [
-                "wget",
-                "-q",
-                "-N",
-                "--no-check-certificate",
-                "-U",
-                "Mozilla/5.0 (Windows NT 5.1; rv:30.0) Gecko/20100101 Firefox/30.0",
-                "-P",
-                os.path.dirname(path),
-                "-O",
-                path,
-                url,
-            ]
-        )
+        # Download the current file. Certificate checks stay on.
+        with requests.get(url, stream=True, timeout=30) as response:
+            response.raise_for_status()
+            with open(path, "wb") as handle:
+                for chunk in response.iter_content(chunk_size=8192):
+                    if chunk:
+                        handle.write(chunk)
 
         # Check if download succeeded
         if not os.path.exists(path):
@@ -388,23 +340,14 @@ class AirspaceCommand(object):
         # Return path to the file
         return path
 
-    def parse_airspace_type_tnp(self, airspace_type):
-        if airspace_type.startswith("CLASS "):
-            as_class = self.parse_airspace_class_tnp(airspace_type[6:])
+    def parse_airspace_class(self, ay, airspace_class):
+        if ay:
+            mapped = airspace_openair_ay.get(ay.strip().upper())
+            if mapped:
+                return mapped
 
-            if as_class != "OTHER":
-                return as_class
-
-        for airspace in airspace_tnp_types:
-            if re.search("^" + airspace[0] + "$", airspace_type):
-                return airspace[1]
-
-        return "OTHER"
-
-    def parse_airspace_class_tnp(self, airspace_class):
-        for airspace in airspace_tnp_class:
-            if re.search("^" + airspace[0] + "$", airspace_class[0]):
-                return airspace[1]
+        if airspace_class:
+            return self.parse_airspace_class_openair(airspace_class.strip())
 
         return "OTHER"
 
@@ -415,18 +358,7 @@ class AirspaceCommand(object):
 
         return "OTHER"
 
-    def add_airspace(self, country_code, airspace_class, name, base, top, geom_str):
-        try:
-            geom = loads(geom_str)
-        except:
-            print(
-                name
-                + "("
-                + airspace_class
-                + ") is not a polygon (maybe not enough points?)"
-            )
-            return None
-
+    def add_airspace(self, country_code, airspace_class, name, base, top, geom):
         # orient polygon clockwise
         geom = polygon.orient(geom, sign=-1)
 
@@ -505,6 +437,11 @@ class AirspaceCommand(object):
         if match:
             return "FL {0}".format(int(match.group(1)))
 
+        # is it a standard-pressure height in feet?
+        match = std_re.match(height)
+        if match:
+            return "FL {0}".format(int(match.group(1)) // 100)
+
         # is it AGL?
         match = agl_re.match(height)
         if match and match.group(2) == "m":
@@ -564,7 +501,7 @@ airspace_command = click.Command(
             "You need to specify a country and the filetype "
             "when using this option.",
         ),
-        click.Option(["--filetype"], help="Choose 'sua' or 'openair'."),
+        click.Option(["--filetype"], help="Choose 'openair'."),
         click.Option(["--debug"], is_flag=True, help="Be more verbose"),
     ],
 )

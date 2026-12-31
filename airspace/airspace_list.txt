@@ -1,7 +1,7 @@
 # airspace sources file
 #
 # each line contains:
-# 2-letter-country-code openair/sua url
+# 2-letter-country-code openair url
 
 # cz 2014 file can't be read by ogr...
 #cz openair http://soaringweb.org/Airspace/CZ/CZ_2013.txt
