@@ -23,7 +23,7 @@ export default Component.extend({
     return pilots;
   }),
 
-  pilot: computed('pilotsWithNull.[]', 'pilotId', function () {
+  pilot: computed('pilots.[]', 'pilotId', function () {
     return this.findPilot(this.pilotId || null);
   }),
 
