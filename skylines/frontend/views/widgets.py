@@ -1,3 +1,5 @@
+import re
+
 from flask import Blueprint, render_template, request, Response, abort
 from werkzeug.exceptions import BadRequest
 
@@ -6,6 +8,10 @@ from sqlalchemy.sql.expression import or_
 from skylines.model import User, Club, Flight
 
 widgets_blueprint = Blueprint("widgets", "skylines")
+
+# JSONP callback names: alphanumeric, underscore, dot, dollar sign.
+# Prevents script injection via the callback parameter.
+CALLBACK_RE = re.compile(r"^[A-Za-z0-9_$.]+$")
 
 
 def wrap(callback, content):
@@ -51,4 +57,7 @@ def flights_js():
 
     # Produce JS response
     callback = request.values.get("callback", "onFlightsLoaded")
+    if not CALLBACK_RE.match(callback):
+        raise BadRequest("The `callback` parameter contains invalid characters.")
+
     return wrap(callback, render_template("widgets/flights.jinja", flights=flights))

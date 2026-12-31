@@ -441,3 +441,59 @@ def test_flights_js_shows_model_and_igc_owner(client, db_session):
     assert response.get_data(as_text=True) == wrap_js(
         "onFlightsLoaded", header + rows + "</table>"
     )
+
+
+def test_flights_js_escapes_table_class(client, db_session):
+    """table_class is HTML-escaped to prevent attribute injection (#2841)"""
+    response = client.get(
+        "/widgets/v1.0/flights.js",
+        query_string={"table_class": '"><script>alert(1)</script>'},
+    )
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+    assert "<script>" not in body
+    assert "&lt;script&gt;" in body or "&#34;" in body
+
+
+@pytest.mark.parametrize(
+    "callback",
+    [
+        "alert(document.cookie)",
+        "foo;alert(1)",
+        "foo')",
+        "foo bar",
+        "foo-bar",
+        "<script>",
+        "foo';alert(1);//",
+        "constructor.constructor",
+    ],
+)
+def test_flights_js_rejects_malicious_callback(client, db_session, callback):
+    """callback parameter is validated to prevent script injection (#2842)"""
+    response = client.get(
+        "/widgets/v1.0/flights.js",
+        query_string={"callback": callback},
+    )
+    assert response.status_code == 400
+
+
+@pytest.mark.parametrize(
+    "callback",
+    [
+        "onFlightsLoaded",
+        "myCb",
+        "my.callback",
+        "my_callback",
+        "my$callback",
+        "jQuery123456789",
+        "app.controllers.flights",
+    ],
+)
+def test_flights_js_accepts_valid_callback(client, db_session, callback):
+    """Valid JSONP callback names are accepted"""
+    response = client.get(
+        "/widgets/v1.0/flights.js",
+        query_string={"callback": callback},
+    )
+    assert response.status_code == 200
+    assert response.get_data(as_text=True).startswith(callback + "(")
