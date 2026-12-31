@@ -1,10 +1,12 @@
 import Component from '@ember/component';
 import { computed } from '@ember/object';
-import { oneWay, equal } from '@ember/object/computed';
+import { oneWay } from '@ember/object/computed';
 import { inject as service } from '@ember/service';
 
 import { task } from 'ember-concurrency';
 import { validator, buildValidations } from 'ember-cp-validations';
+
+import isNone from '../computed/is-none';
 
 const Validations = buildValidations({
   files: {
@@ -37,7 +39,7 @@ export default Component.extend(Validations, {
 
   pilotId: oneWay('account.user.id'),
 
-  showPilotNameInput: equal('pilotId', null),
+  showPilotNameInput: isNone('pilotId'),
 
   uploadToWeGlide: false,
   weglideUserId: null,
