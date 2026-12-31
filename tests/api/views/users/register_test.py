@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from skylines.model import Event, User
 from tests.api import password_grant
+from tests.data import users
 
 
 def test_register_with_non_ascii_name(db_session, client):
@@ -65,3 +66,26 @@ def test_register_missing_fields(db_session, client):
     assert "lastName" in fields
     assert "password" in fields
     assert User.query().count() == 0
+
+
+def test_register_duplicate_email(db_session, client):
+    """Registering with an existing email returns 422, not a 500.
+
+    Fixes https://github.com/skylines-project/skylines/issues/2781.
+    """
+    existing = users.john()
+    db_session.add(existing)
+    db_session.commit()
+
+    res = client.post(
+        "/users",
+        json={
+            "email": existing.email_address,
+            "firstName": "Jane",
+            "lastName": "Doe",
+            "password": "secret123",
+        },
+    )
+    assert res.status_code == 422
+    assert res.json == {"error": "email-exists-already"}
+    assert User.query().count() == 1

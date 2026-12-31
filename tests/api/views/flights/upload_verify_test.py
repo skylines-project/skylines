@@ -135,12 +135,12 @@ def test_verify_success_updates_flights_and_queues_tasks(db_session, client):
     assert stored_b.club_id == lva.id
 
 
-def test_verify_strips_timezone_without_converting(db_session, client):
-    """Timezone-aware times are stored as naive values with the wall clock kept.
+def test_verify_converts_timezone_to_utc(db_session, client):
+    """Timezone-aware times are converted to UTC before storing as naive.
 
-    `verify()` calls `replace(tzinfo=None)` and does not convert to UTC, so a
-    +02:00 offset keeps the local hour rather than shifting to 11:12:23 UTC.
-    This records a known bug: https://github.com/skylines-project/skylines/issues/2783
+    Fixes https://github.com/skylines-project/skylines/issues/2783 —
+    previously `replace(tzinfo=None)` kept the local wall clock instead of
+    converting to UTC first.
     """
     john = users.john()
     flight = _private_flight(john)
@@ -165,11 +165,11 @@ def test_verify_strips_timezone_without_converting(db_session, client):
     assert res.json == {}
 
     stored = _reload(db_session, flight.id)
-    assert stored.takeoff_time == datetime(2016, 12, 30, 13, 12, 23)
+    assert stored.takeoff_time == datetime(2016, 12, 30, 11, 12, 23)
     assert stored.takeoff_time.tzinfo is None
-    assert stored.scoring_start_time == datetime(2016, 12, 30, 13, 17, 23)
-    assert stored.scoring_end_time == datetime(2016, 12, 30, 18, 4, 40)
-    assert stored.landing_time == datetime(2016, 12, 30, 18, 15, 40)
+    assert stored.scoring_start_time == datetime(2016, 12, 30, 11, 17, 23)
+    assert stored.scoring_end_time == datetime(2016, 12, 30, 16, 4, 40)
+    assert stored.landing_time == datetime(2016, 12, 30, 16, 15, 40)
 
 
 @pytest.mark.parametrize("error_type", BROKER_CONNECTION_ERRORS)

@@ -66,6 +66,9 @@ def new_post():
     except ValidationError as e:
         return jsonify(error="validation-failed", fields=e.messages), 422
 
+    if User.exists(email_address=data["email_address"]):
+        return jsonify(error="email-exists-already"), 422
+
     user = User(**data)
 
     user.created_ip = request.remote_addr
