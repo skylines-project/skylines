@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from email.mime.text import MIMEText
 from email.utils import formatdate
 import smtplib
@@ -170,9 +170,22 @@ def recover_step2_post(json):
     if not user:
         return jsonify(error="recovery-key-unknown"), 422
 
+    # Enforce TTL on recovery keys
+    ttl_hours = current_app.config.get("RECOVERY_KEY_TTL_HOURS", 24)
+    if user.recover_time and user.recover_time < datetime.utcnow() - timedelta(
+        hours=ttl_hours
+    ):
+        user.recover_key = None
+        user.recover_time = None
+        user.recover_ip = None
+        db.session.commit()
+        return jsonify(error="recovery-key-expired"), 422
+
     user.password = data["password"]
     user.revoke_sessions()
     user.recover_key = None
+    user.recover_time = None
+    user.recover_ip = None
 
     db.session.commit()
 
