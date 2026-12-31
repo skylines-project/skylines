@@ -41,7 +41,7 @@ export default Component.extend({
     return coordinates.slice(start_index, end_index + 1);
   }),
 
-  timeInterval: computed('mapExtent', 'cesiumEnabled', function () {
+  timeInterval: computed('mapExtent', 'cesiumEnabled', 'fixCalc.flights.{[],@each.coordinates}', function () {
     if (this.cesiumEnabled) {
       return null;
     }
