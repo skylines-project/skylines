@@ -141,9 +141,35 @@ def drop():
 def bootstrap():
     """Bootstrap the database with some initial data"""
 
-    from tests.data.bootstrap import bootstrap as _bootstrap
+    from sqlalchemy.exc import IntegrityError
 
-    _bootstrap()
+    from skylines.model import User
+
+    admin = User()
+    admin.first_name = "Example"
+    admin.last_name = "Manager"
+    admin.email_address = "manager@somedomain.com"
+    admin.password = "managepass"
+    admin.admin = True
+
+    user = User()
+    user.first_name = "Example"
+    user.last_name = "User"
+    user.email_address = "example@test.de"
+    user.password = "test"
+    user.tracking_key = 123456
+    user.tracking_delay = 2
+
+    try:
+        db.session.add(admin)
+        db.session.add(user)
+        db.session.commit()
+    except IntegrityError as e:
+        print(
+            "Warning, there was a problem adding your auth data, it may have already been added:",
+            e,
+        )
+        db.session.rollback()
 
 
 @manager.command("grant_mapserver")
