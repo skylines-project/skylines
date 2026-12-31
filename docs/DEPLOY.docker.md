@@ -357,11 +357,10 @@ docker compose -f docker-compose.prod.yml run --rm \
 
 ### Airspace
 
-Required for airspace warnings and map display. On Python 3.12, these legacy
-OpenAir/SUA commands raise `ImportError` until
-[#2802](https://github.com/skylines-project/skylines/issues/2802) is implemented.
-See [the cutover limitation](#legacy-airspace-imports-after-the-python-312-cutover-v040);
-existing rows are preserved on failure.
+Required for airspace warnings and map display. OpenAir files are parsed with
+`aerofiles` (no GDAL needed); SUA import is removed and `sua` list lines fail
+with a clear error. Unreadable individual airspaces are skipped with a counted
+error; a failed country keeps its old rows and is listed in the final error.
 
 ```bash
 # Option 1: Use the bundled airspace list
@@ -372,6 +371,22 @@ docker compose -f docker-compose.prod.yml run --rm \
 docker compose -f docker-compose.prod.yml run --rm \
   -v "$PWD/germany.txt:/data/germany.txt:ro" \
   api python manage.py import airspace --country de --url file:///data/germany.txt --filetype openair
+```
+
+On a local setup with `docker-compose.yml` and `docker-compose.override.yml`,
+import one country directly from OpenAIP. The first run needs the image
+built (`docker compose up --build`). With the override, copy the frontend
+assets as in [INSTALL.docker.md](../INSTALL.docker.md) or the map page
+cannot load.
+
+```bash
+docker compose run --rm api python manage.py import airspace --country ch --url https://storage.openaip.net/openaip-system-exports/ch_asp_v2.txt --filetype openair
+```
+
+Count the stored rows per class:
+
+```bash
+docker compose exec db psql -U postgres -d skylines -c "SELECT airspace_class, COUNT(*) FROM airspace WHERE country_code = 'ch' GROUP BY airspace_class ORDER BY airspace_class;"
 ```
 
 **Data sources:**
@@ -686,13 +701,14 @@ docker compose -f docker-compose.prod.yml logs --since 1h > /tmp/skylines-logs.t
 
 ## Upgrading
 
-### Legacy airspace imports after the Python 3.12 cutover (v0.4.0)
+### Airspace imports after the Python 3.12 cutover (v0.4.0)
 
 The Python 3.12 image does not provide the removed GDAL OpenAir/SUA drivers.
-OpenAir and SUA airspace refreshes therefore raise `ImportError` until #2802
-is addressed; #2802 remains paused. The importer parses before deleting
-existing rows, so an `osgeo` import failure leaves the existing airspaces
-intact. Do not treat a failed legacy refresh as a successful update.
+OpenAir files are now parsed with `aerofiles`, so no GDAL is needed; SUA
+import is removed. The importer parses before deleting existing rows, so a
+failed country keeps its old airspaces and is listed in the final error.
+`airspace/airspace_list.txt` still contains the legacy source URLs until the
+OpenAIP switch lands; do not treat a failed refresh as a successful update.
 
 ### Celery 3 to Celery 5 cutover (v0.4.0)
 
