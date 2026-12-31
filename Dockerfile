@@ -35,7 +35,7 @@ RUN cd /build/ember && yarn build --environment=production
 # =============================================================================
 FROM python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS xcsoar-builder
 
-ARG XCSOAR_COMMIT=3f1a96c3a1e7395fc040cb2b4ebef58b0a66b7ff
+ARG XCSOAR_COMMIT=8102564a9244dc42ce3bbf4e2a24ac5fe280814d
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -51,15 +51,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /build
 
 # Clone XCSoar at pinned commit
-# shortcut: XCSoar #3697 (6b518031) drops tp3; remove when the pin contains the fix
 RUN git init xcsoar && cd xcsoar && \
     git fetch --depth=1 https://github.com/XCSoar/XCSoar.git ${XCSOAR_COMMIT} && \
-    git checkout FETCH_HEAD && \
-    sed -i \
-        -e 's/FindRange({triangle.tp1, triangle.tp2})/FindRange({triangle.tp1, triangle.tp3})/' \
-        src/Engine/Contest/Solvers/TriangleContest.cpp && \
-    grep -qF 'FindRange({triangle.tp1, triangle.tp3})' \
-        src/Engine/Contest/Solvers/TriangleContest.cpp
+    git checkout FETCH_HEAD
 
 WORKDIR /build/xcsoar
 RUN make DEBUG=n python -j$(nproc)
