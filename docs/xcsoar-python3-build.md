@@ -7,12 +7,12 @@ Part of #2712 and integrated with the Python 3.12 runtime in #2715.
 
 ```
 Repository: https://github.com/XCSoar/XCSoar
-Commit:     3f1a96c3a1e7395fc040cb2b4ebef58b0a66b7ff
+Commit:     8102564a9244dc42ce3bbf4e2a24ac5fe280814d
 ```
 
-This was the newest commit touching `python/` or `build/python.mk` when
-checked on 2026-12-29. The latest release (`v7.47.1`) does not include the
-December 2026 Python 3 fixes.
+This commit includes the Python 3 port (Dec 26-27, 2026) and the triangle
+closing-pair fix (XCSoar#3707, merged 2026-12-31). The latest release
+(`v7.47.1`) does not include the December 2026 Python 3 fixes.
 
 ## Build
 
@@ -74,19 +74,13 @@ call sites now cast with `int()` so behaviour matches Python 2 truncation:
 ## Triangle Solver Correction
 
 Upstream commit `6b518031` changed the closing-pair lookup from turnpoints
-`tp1..tp3` to `tp1..tp2`. On the pinned commit this can put the finish before
-the third turnpoint: `simple.igc` produced a 132 s trace instead of 142 s, and
-`792xaaa1.igc` produced 4395 m instead of 3685 m. The builder changes the
-second lookup bound back to `triangle.tp3` until the pinned XCSoar commit
-contains the fix for [upstream #3697](https://github.com/XCSoar/XCSoar/issues/3697).
-Updating the pin to a fixed commit and removing this workaround must be reviewed
-together.
+`tp1..tp3` to `tp1..tp2`, which could put the finish before the third
+turnpoint. Fixed upstream in [XCSoar#3707](https://github.com/XCSoar/XCSoar/pull/3707)
+(Backport of #3698). The pinned commit `8102564a` includes the fix; no
+builder-side patch is needed.
 
-With that one-line correction, the encoded OLC classic and triangle API traces
-match `xcsoar 0.7.0` exactly on `simple.igc`, `2018-04-14-fla-6ng-01.igc`, and
-`792xaaa1.igc` from `tests/data/igcs.zip`. The short-flight and `792xaaa1.igc`
-tests assert the corrected distances, durations, and chronological triangle
-trace times; both fail without the correction.
+The short-flight and `792xaaa1.igc` tests assert the corrected distances,
+durations, and chronological triangle trace times.
 
 ## Remaining Differences from xcsoar 0.7.0
 
