@@ -465,7 +465,14 @@ def test_flights_js_escapes_table_class(client, db_session):
         "foo-bar",
         "<script>",
         "foo';alert(1);//",
+        # Prototype pollution / Function constructor access:
         "constructor.constructor",
+        "constructor",
+        "foo.constructor",
+        "__proto__",
+        "foo.__proto__",
+        "prototype",
+        "foo.prototype",
     ],
 )
 def test_flights_js_rejects_malicious_callback(client, db_session, callback):

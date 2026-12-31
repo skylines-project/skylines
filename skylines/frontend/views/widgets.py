@@ -13,6 +13,11 @@ widgets_blueprint = Blueprint("widgets", "skylines")
 # Prevents script injection via the callback parameter.
 CALLBACK_RE = re.compile(r"^[A-Za-z0-9_$.]+$")
 
+# Dangerous JavaScript property names that must not appear as path segments.
+# "constructor.constructor" resolves to the Function constructor, enabling
+# arbitrary code execution even though it matches CALLBACK_RE.
+CALLBACK_BLOCKED_SEGMENTS = frozenset(["constructor", "__proto__", "prototype"])
+
 
 def wrap(callback, content):
     content = content.replace("\n", "").replace("    ", "")
@@ -59,5 +64,9 @@ def flights_js():
     callback = request.values.get("callback", "onFlightsLoaded")
     if not CALLBACK_RE.match(callback):
         raise BadRequest("The `callback` parameter contains invalid characters.")
+
+    segments = callback.split(".")
+    if any(seg in CALLBACK_BLOCKED_SEGMENTS for seg in segments):
+        raise BadRequest("The `callback` parameter contains a forbidden name.")
 
     return wrap(callback, render_template("widgets/flights.jinja", flights=flights))
