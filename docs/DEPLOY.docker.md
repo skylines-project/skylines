@@ -363,7 +363,7 @@ with a clear error. Unreadable individual airspaces are skipped with a counted
 error; a failed country keeps its old rows and is listed in the final error.
 
 ```bash
-# Option 1: Use the bundled airspace list
+# Option 1: Use the bundled OpenAIP list (all 132 country files, included in the image)
 docker compose -f docker-compose.prod.yml run --rm \
   api python manage.py import airspace airspace/airspace_list.txt
 
@@ -372,6 +372,12 @@ docker compose -f docker-compose.prod.yml run --rm \
   -v "$PWD/germany.txt:/data/germany.txt:ro" \
   api python manage.py import airspace --country de --url file:///data/germany.txt --filetype openair
 ```
+
+The bundled list covers all 132 OpenAIP country files. `gb` replaces the old
+`uk` source, and importing `gb` also removes old `uk` rows so Britain is not
+drawn twice. Countries that previously kept stale rows from older imports
+(for example Croatia, Czechia, Latvia, Lithuania, Namibia and Sweden) are
+refreshed like all others.
 
 On a local setup with `docker-compose.yml` and `docker-compose.override.yml`,
 import one country directly from OpenAIP. The first run needs the image
@@ -390,8 +396,7 @@ docker compose exec db psql -U postgres -d skylines -c "SELECT airspace_class, C
 ```
 
 **Data sources:**
-- OpenAIP: <https://www.openaip.net/> (free registration required)
-- SoaringWeb: <http://soaringweb.org/Airspace/>
+- OpenAIP: <https://www.openaip.net/> (CC BY-NC 4.0, credited on the airspace map layer)
 
 ### Elevation Data (SRTM)
 
@@ -707,8 +712,8 @@ The Python 3.12 image does not provide the removed GDAL OpenAir/SUA drivers.
 OpenAir files are now parsed with `aerofiles`, so no GDAL is needed; SUA
 import is removed. The importer parses before deleting existing rows, so a
 failed country keeps its old airspaces and is listed in the final error.
-`airspace/airspace_list.txt` still contains the legacy source URLs until the
-OpenAIP switch lands; do not treat a failed refresh as a successful update.
+The bundled `airspace/airspace_list.txt` points at OpenAIP's files; do not
+treat a failed refresh as a successful update.
 
 ### Celery 3 to Celery 5 cutover (v0.4.0)
 
