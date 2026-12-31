@@ -8,6 +8,9 @@ import config from '../../config/environment';
 export default class extends Component {
   layer = new TileLayer({
     source: new XYZSource({
+      attributions:
+        'Airspace data: &copy; <a href="https://www.openaip.net/" target="_blank" rel="noopener">OpenAIP</a> ' +
+        '(<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>)',
       crossOrigin: 'anonymous',
       url: `${config.SKYLINES_TILE_BASEURL || ''}/tiles/1.0.0/airspace+airports/EPSG3857/{z}/{x}/{y}.png`,
     }),
