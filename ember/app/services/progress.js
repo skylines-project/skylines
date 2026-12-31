@@ -1,6 +1,7 @@
 import { computed } from '@ember/object';
 import Service, { inject as service } from '@ember/service';
 import { htmlSafe } from '@ember/string';
+import { tracked } from '@glimmer/tracking';
 
 import { rawTimeout, task } from 'ember-concurrency';
 import { buildWaiter } from 'ember-test-waiters';
@@ -12,7 +13,7 @@ let waiter = buildWaiter('progress-bar');
 export default class ProgressService extends Service {
   @service router;
 
-  _style = '';
+  @tracked _style = '';
 
   @computed('_style')
   get style() {
