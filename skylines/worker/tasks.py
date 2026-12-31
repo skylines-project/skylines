@@ -16,7 +16,7 @@ def analyse_flight(flight_id, full=2048, triangle=6144, sprint=512):
     if analysis.analyse_flight(Flight.get(flight_id), full, triangle, sprint):
         db.session.commit()
     else:
-        logger.warn("Analysis of flight %d failed." % flight_id)
+        logger.warning("Analysis of flight %d failed." % flight_id)
 
 
 @celery.task
