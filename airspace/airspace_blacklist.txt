@@ -1,9 +1,4 @@
-at FIR LOVV
-cz CZ Border (126.1 W, 136.175 E Praha Information)
-nl FIR EHAA
-no Old Comp Area with Swedish border
-pl FIS Gdansk
-pl FIS Krakow
-pl FIS Olsztyn
-pl FIS Poznan
-pl FIS Warszawa
+# Airspace blacklist: one "country-code name" pair per line.
+# Names are matched exactly against the AN record of each airspace.
+# No entries currently apply to the OpenAIP data; add lines here to
+# exclude specific airspaces from the import.

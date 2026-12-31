@@ -2,29 +2,141 @@
 #
 # each line contains:
 # 2-letter-country-code openair url
+#
+# All 132 OpenAIP country files are listed. The files are OpenAIP airspace
+# exports (CC BY-NC 4.0), see https://www.openaip.net/ — OpenAIP updates
+# them regularly. gb replaces the old uk source; importing gb also removes
+# old uk rows.
 
-# cz 2014 file can't be read by ogr...
-#cz openair http://soaringweb.org/Airspace/CZ/CZ_2013.txt
-
-# de openair https://www.daec.de/fileadmin/user_upload/files/2018/Fachbereiche/Luftraum_und_Flugbetrieb/Airspace_Germany_week13_2018_V2_ohneFIS.txt
-de openair https://www.daec.de/fileadmin/user_upload/files/2020/Fachbereiche/Luftraum_und_Flugbetrieb/20200428_Airspace_Germany_DAeC.txt
-at openair https://www.austrocontrol.at/jart/prj3/austro_control/data/dokumente/aV5XF_AustriaAirspaceMainFileeffdate01052015-27052015V.1.00.txt
-
-# "Winpilot COLOR-Table" is breaking "be" airspace
-# be openair https://www.lvzc.be/index.php/secretariaat/luchtruim/luchtruim-4/2018/vanaf-16-03-2018/1620-bellux-week-180316/file
-
-fr openair http://s289271336.onlinehome.fr/dossiers_ffvv/files/180330__AIRSPACE_France_2018-04.txt
-nl openair http://soaringweb.org/Airspace/NL/EHv17_3.txt
-hu openair http://soaringweb.org/Airspace/HU/HungarySUA2017_openair.txt
-sk openair http://soaringweb.org/Airspace/SK/SK2012.txt
-uk openair http://www.nvgc.org.uk/UK2016.txt
-ch openair http://soaringweb.org/Airspace/CH/170507_CH.txt
-es openair http://soaringweb.org/Airspace/ES/SUASpain201712.txt
-pl openair http://soaringweb.org/Airspace/PL/2017_05_08_Poland_Airspaces.txt
-no openair http://soaringweb.org/Airspace/NO/NorwayAirspace20140413.txt
-dk openair http://soaringweb.org/Airspace/DK/DK-OpenAir-AllinOne-20170508.txt
-us openair http://soaringweb.org/Airspace/NA/allusa.v20.02-27.2.txt
-za openair http://soaringweb.org/Airspace/ZA/RSA_Airspace_17AUG2017.txt
-au openair http://soaringweb.org/Airspace/AU/australia_class_all_NO_fia_and_e_class_freq.bnd_20_05_21.txt
-ca openair http://soaringweb.org/Airspace/NA/canadian_airspace_noE_below12500_265.air
-fi openair http://www.hansto.fi/seeyou/files/Ilmatila2012.txt
+ae openair https://storage.openaip.net/openaip-system-exports/ae_asp_v2.txt
+af openair https://storage.openaip.net/openaip-system-exports/af_asp_v2.txt
+al openair https://storage.openaip.net/openaip-system-exports/al_asp_v2.txt
+am openair https://storage.openaip.net/openaip-system-exports/am_asp_v2.txt
+ao openair https://storage.openaip.net/openaip-system-exports/ao_asp_v2.txt
+ar openair https://storage.openaip.net/openaip-system-exports/ar_asp_v2.txt
+at openair https://storage.openaip.net/openaip-system-exports/at_asp_v2.txt
+au openair https://storage.openaip.net/openaip-system-exports/au_asp_v2.txt
+az openair https://storage.openaip.net/openaip-system-exports/az_asp_v2.txt
+ba openair https://storage.openaip.net/openaip-system-exports/ba_asp_v2.txt
+be openair https://storage.openaip.net/openaip-system-exports/be_asp_v2.txt
+bf openair https://storage.openaip.net/openaip-system-exports/bf_asp_v2.txt
+bg openair https://storage.openaip.net/openaip-system-exports/bg_asp_v2.txt
+bh openair https://storage.openaip.net/openaip-system-exports/bh_asp_v2.txt
+bj openair https://storage.openaip.net/openaip-system-exports/bj_asp_v2.txt
+bn openair https://storage.openaip.net/openaip-system-exports/bn_asp_v2.txt
+br openair https://storage.openaip.net/openaip-system-exports/br_asp_v2.txt
+bw openair https://storage.openaip.net/openaip-system-exports/bw_asp_v2.txt
+by openair https://storage.openaip.net/openaip-system-exports/by_asp_v2.txt
+ca openair https://storage.openaip.net/openaip-system-exports/ca_asp_v2.txt
+cf openair https://storage.openaip.net/openaip-system-exports/cf_asp_v2.txt
+cg openair https://storage.openaip.net/openaip-system-exports/cg_asp_v2.txt
+ch openair https://storage.openaip.net/openaip-system-exports/ch_asp_v2.txt
+cl openair https://storage.openaip.net/openaip-system-exports/cl_asp_v2.txt
+cm openair https://storage.openaip.net/openaip-system-exports/cm_asp_v2.txt
+cn openair https://storage.openaip.net/openaip-system-exports/cn_asp_v2.txt
+co openair https://storage.openaip.net/openaip-system-exports/co_asp_v2.txt
+cr openair https://storage.openaip.net/openaip-system-exports/cr_asp_v2.txt
+cw openair https://storage.openaip.net/openaip-system-exports/cw_asp_v2.txt
+cy openair https://storage.openaip.net/openaip-system-exports/cy_asp_v2.txt
+cz openair https://storage.openaip.net/openaip-system-exports/cz_asp_v2.txt
+de openair https://storage.openaip.net/openaip-system-exports/de_asp_v2.txt
+dj openair https://storage.openaip.net/openaip-system-exports/dj_asp_v2.txt
+dk openair https://storage.openaip.net/openaip-system-exports/dk_asp_v2.txt
+dz openair https://storage.openaip.net/openaip-system-exports/dz_asp_v2.txt
+ee openair https://storage.openaip.net/openaip-system-exports/ee_asp_v2.txt
+es openair https://storage.openaip.net/openaip-system-exports/es_asp_v2.txt
+fi openair https://storage.openaip.net/openaip-system-exports/fi_asp_v2.txt
+fk openair https://storage.openaip.net/openaip-system-exports/fk_asp_v2.txt
+fo openair https://storage.openaip.net/openaip-system-exports/fo_asp_v2.txt
+fr openair https://storage.openaip.net/openaip-system-exports/fr_asp_v2.txt
+ga openair https://storage.openaip.net/openaip-system-exports/ga_asp_v2.txt
+gb openair https://storage.openaip.net/openaip-system-exports/gb_asp_v2.txt
+ge openair https://storage.openaip.net/openaip-system-exports/ge_asp_v2.txt
+gg openair https://storage.openaip.net/openaip-system-exports/gg_asp_v2.txt
+gl openair https://storage.openaip.net/openaip-system-exports/gl_asp_v2.txt
+gq openair https://storage.openaip.net/openaip-system-exports/gq_asp_v2.txt
+gr openair https://storage.openaip.net/openaip-system-exports/gr_asp_v2.txt
+gw openair https://storage.openaip.net/openaip-system-exports/gw_asp_v2.txt
+gy openair https://storage.openaip.net/openaip-system-exports/gy_asp_v2.txt
+hk openair https://storage.openaip.net/openaip-system-exports/hk_asp_v2.txt
+hr openair https://storage.openaip.net/openaip-system-exports/hr_asp_v2.txt
+hu openair https://storage.openaip.net/openaip-system-exports/hu_asp_v2.txt
+id openair https://storage.openaip.net/openaip-system-exports/id_asp_v2.txt
+ie openair https://storage.openaip.net/openaip-system-exports/ie_asp_v2.txt
+il openair https://storage.openaip.net/openaip-system-exports/il_asp_v2.txt
+im openair https://storage.openaip.net/openaip-system-exports/im_asp_v2.txt
+in openair https://storage.openaip.net/openaip-system-exports/in_asp_v2.txt
+ir openair https://storage.openaip.net/openaip-system-exports/ir_asp_v2.txt
+is openair https://storage.openaip.net/openaip-system-exports/is_asp_v2.txt
+it openair https://storage.openaip.net/openaip-system-exports/it_asp_v2.txt
+je openair https://storage.openaip.net/openaip-system-exports/je_asp_v2.txt
+jp openair https://storage.openaip.net/openaip-system-exports/jp_asp_v2.txt
+ke openair https://storage.openaip.net/openaip-system-exports/ke_asp_v2.txt
+km openair https://storage.openaip.net/openaip-system-exports/km_asp_v2.txt
+kp openair https://storage.openaip.net/openaip-system-exports/kp_asp_v2.txt
+kz openair https://storage.openaip.net/openaip-system-exports/kz_asp_v2.txt
+la openair https://storage.openaip.net/openaip-system-exports/la_asp_v2.txt
+lk openair https://storage.openaip.net/openaip-system-exports/lk_asp_v2.txt
+lt openair https://storage.openaip.net/openaip-system-exports/lt_asp_v2.txt
+lu openair https://storage.openaip.net/openaip-system-exports/lu_asp_v2.txt
+lv openair https://storage.openaip.net/openaip-system-exports/lv_asp_v2.txt
+ly openair https://storage.openaip.net/openaip-system-exports/ly_asp_v2.txt
+ma openair https://storage.openaip.net/openaip-system-exports/ma_asp_v2.txt
+md openair https://storage.openaip.net/openaip-system-exports/md_asp_v2.txt
+mg openair https://storage.openaip.net/openaip-system-exports/mg_asp_v2.txt
+mk openair https://storage.openaip.net/openaip-system-exports/mk_asp_v2.txt
+ml openair https://storage.openaip.net/openaip-system-exports/ml_asp_v2.txt
+mm openair https://storage.openaip.net/openaip-system-exports/mm_asp_v2.txt
+mn openair https://storage.openaip.net/openaip-system-exports/mn_asp_v2.txt
+mr openair https://storage.openaip.net/openaip-system-exports/mr_asp_v2.txt
+mt openair https://storage.openaip.net/openaip-system-exports/mt_asp_v2.txt
+mu openair https://storage.openaip.net/openaip-system-exports/mu_asp_v2.txt
+mv openair https://storage.openaip.net/openaip-system-exports/mv_asp_v2.txt
+mw openair https://storage.openaip.net/openaip-system-exports/mw_asp_v2.txt
+mx openair https://storage.openaip.net/openaip-system-exports/mx_asp_v2.txt
+my openair https://storage.openaip.net/openaip-system-exports/my_asp_v2.txt
+mz openair https://storage.openaip.net/openaip-system-exports/mz_asp_v2.txt
+na openair https://storage.openaip.net/openaip-system-exports/na_asp_v2.txt
+nc openair https://storage.openaip.net/openaip-system-exports/nc_asp_v2.txt
+ne openair https://storage.openaip.net/openaip-system-exports/ne_asp_v2.txt
+nl openair https://storage.openaip.net/openaip-system-exports/nl_asp_v2.txt
+no openair https://storage.openaip.net/openaip-system-exports/no_asp_v2.txt
+np openair https://storage.openaip.net/openaip-system-exports/np_asp_v2.txt
+nz openair https://storage.openaip.net/openaip-system-exports/nz_asp_v2.txt
+om openair https://storage.openaip.net/openaip-system-exports/om_asp_v2.txt
+pf openair https://storage.openaip.net/openaip-system-exports/pf_asp_v2.txt
+pg openair https://storage.openaip.net/openaip-system-exports/pg_asp_v2.txt
+ph openair https://storage.openaip.net/openaip-system-exports/ph_asp_v2.txt
+pk openair https://storage.openaip.net/openaip-system-exports/pk_asp_v2.txt
+pl openair https://storage.openaip.net/openaip-system-exports/pl_asp_v2.txt
+pr openair https://storage.openaip.net/openaip-system-exports/pr_asp_v2.txt
+pt openair https://storage.openaip.net/openaip-system-exports/pt_asp_v2.txt
+py openair https://storage.openaip.net/openaip-system-exports/py_asp_v2.txt
+qa openair https://storage.openaip.net/openaip-system-exports/qa_asp_v2.txt
+re openair https://storage.openaip.net/openaip-system-exports/re_asp_v2.txt
+ro openair https://storage.openaip.net/openaip-system-exports/ro_asp_v2.txt
+rs openair https://storage.openaip.net/openaip-system-exports/rs_asp_v2.txt
+ru openair https://storage.openaip.net/openaip-system-exports/ru_asp_v2.txt
+rw openair https://storage.openaip.net/openaip-system-exports/rw_asp_v2.txt
+sa openair https://storage.openaip.net/openaip-system-exports/sa_asp_v2.txt
+sc openair https://storage.openaip.net/openaip-system-exports/sc_asp_v2.txt
+se openair https://storage.openaip.net/openaip-system-exports/se_asp_v2.txt
+si openair https://storage.openaip.net/openaip-system-exports/si_asp_v2.txt
+sk openair https://storage.openaip.net/openaip-system-exports/sk_asp_v2.txt
+sn openair https://storage.openaip.net/openaip-system-exports/sn_asp_v2.txt
+so openair https://storage.openaip.net/openaip-system-exports/so_asp_v2.txt
+ss openair https://storage.openaip.net/openaip-system-exports/ss_asp_v2.txt
+td openair https://storage.openaip.net/openaip-system-exports/td_asp_v2.txt
+tg openair https://storage.openaip.net/openaip-system-exports/tg_asp_v2.txt
+th openair https://storage.openaip.net/openaip-system-exports/th_asp_v2.txt
+tj openair https://storage.openaip.net/openaip-system-exports/tj_asp_v2.txt
+tl openair https://storage.openaip.net/openaip-system-exports/tl_asp_v2.txt
+tm openair https://storage.openaip.net/openaip-system-exports/tm_asp_v2.txt
+tn openair https://storage.openaip.net/openaip-system-exports/tn_asp_v2.txt
+tr openair https://storage.openaip.net/openaip-system-exports/tr_asp_v2.txt
+us openair https://storage.openaip.net/openaip-system-exports/us_asp_v2.txt
+uy openair https://storage.openaip.net/openaip-system-exports/uy_asp_v2.txt
+uz openair https://storage.openaip.net/openaip-system-exports/uz_asp_v2.txt
+ve openair https://storage.openaip.net/openaip-system-exports/ve_asp_v2.txt
+vu openair https://storage.openaip.net/openaip-system-exports/vu_asp_v2.txt
+za openair https://storage.openaip.net/openaip-system-exports/za_asp_v2.txt
