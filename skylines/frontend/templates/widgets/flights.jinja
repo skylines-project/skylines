@@ -1,6 +1,6 @@
 {# Links are not relative: this HTML is shown on other people's sites.
    Scheme is omitted because TLS ends at the outer proxy. #}
-<table class="{{ request.values.get('table_class', '') }}">
+<table class="{{ request.values.get('table_class', '')|e }}">
     <tr>
         <th class="col-date">Date</th>
         <th class="col-pilot">Pilot</th>
