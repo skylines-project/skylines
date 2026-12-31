@@ -1,8 +1,8 @@
-from datetime import datetime
 from flask import current_app
 from itsdangerous import BadSignature
 
 from skylines.database import db
+from skylines.lib.datetime import utcfromtimestamp
 
 
 class Client(object):
@@ -36,7 +36,7 @@ class AccessToken(object):
         return AccessToken(
             access_token,
             user_id=decoded["user"],
-            expires=datetime.utcfromtimestamp(decoded["exp"]),
+            expires=utcfromtimestamp(decoded["exp"]),
         )
 
     def __init__(self, access_token, user_id, expires, scopes=None):

@@ -1,9 +1,10 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from flask import Blueprint, request
 from werkzeug.exceptions import BadRequest, NotFound, NotImplemented
 
 from skylines.database import db
+from skylines.lib.datetime import utcfromtimestamp
 from skylines.model import User, TrackingFix, TrackingSession, Elevation
 
 lt24_blueprint = Blueprint("lt24", "skylines")
@@ -50,7 +51,7 @@ def _parse_fix(pilot):
         raise BadRequest("`tm` (time) parameter is missing.")
 
     try:
-        fix.time = datetime.utcfromtimestamp(int(request.values["tm"]))
+        fix.time = utcfromtimestamp(int(request.values["tm"]))
     except (ValueError, OverflowError):
         raise BadRequest("`tm` (time) has to be a POSIX timestamp.")
 

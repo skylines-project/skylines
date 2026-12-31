@@ -7,10 +7,6 @@ from datetime import datetime
 from sqlalchemy.sql.expression import or_, and_
 
 
-def _print_unicode(value):
-    print(value)
-
-
 class Welt2000(object):
     """Import all airports from the WELT2000 project"""
 
@@ -31,9 +27,7 @@ class Welt2000(object):
             i += 1
             if i % 100 == 0:
                 db.session.flush()
-                _print_unicode(
-                    "{}: {} {}".format(i, airport_w2k.country_code, airport_w2k.name)
-                )
+                print("{}: {} {}".format(i, airport_w2k.country_code, airport_w2k.name))
 
             # try to find this airport in the database
             near_airport = (
@@ -84,9 +78,7 @@ class Welt2000(object):
         )
 
         for airport in invalid_airports:
-            _print_unicode(
-                "{}  {}  {}".format(airport.country_code, airport.name, airport.icao)
-            )
+            print("{}  {}  {}".format(airport.country_code, airport.name, airport.icao))
             print("  invalidated")
 
             airport.valid_until = self.current_date
@@ -125,15 +117,13 @@ class Welt2000(object):
         distance = airport.distance(airport_w2k)
 
         if changed or distance > 0.1:
-            _print_unicode(
-                "{}  {}  {}".format(airport.country_code, airport.name, airport.icao)
-            )
+            print("{}  {}  {}".format(airport.country_code, airport.name, airport.icao))
 
             if distance > 0.1:
                 print("  moved by {}m".format(distance))
 
             for item in changed:
-                _print_unicode(
+                print(
                     "  {} from {} to {}".format(
                         item, row2dict(airport)[item], airport_w2k.__dict__[item]
                     )
