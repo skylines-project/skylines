@@ -9,6 +9,20 @@
             </span>
           {{/if}}
 
+          {{#if (and comment.user (eq comment.user.id account.user.id))}}
+            <button
+              type="button"
+              class="btn btn-danger btn-sm pull-right"
+              title={{t "delete-comment"}}
+              aria-label={{t "delete-comment"}}
+              disabled={{this.deleteCommentTask.isRunning}}
+              {{on "click" (perform this.deleteCommentTask comment)}}
+              data-test-delete-comment
+            >
+              {{svg-jar "remove" class="fa-svg"}}
+            </button>
+          {{/if}}
+
           {{markdown comment.text}}
         </td>
       </tr>

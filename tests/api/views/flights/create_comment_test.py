@@ -10,7 +10,7 @@ def test_create(db_session, client):
 
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
-    assert res.json["comments"] == [{"user": None, "text": "Yeah!"}]
+    assert res.json["comments"] == [{"id": comment.id, "user": None, "text": "Yeah!"}]
 
     res = client.post(
         "/flights/{id}/comments".format(id=flight.id),
@@ -18,13 +18,17 @@ def test_create(db_session, client):
         json={"text": "foobar"},
     )
     assert res.status_code == 200
-    assert res.json == {}
+    new_comment_id = res.json["id"]
 
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
     assert res.json["comments"] == [
-        {"user": None, "text": "Yeah!"},
-        {"user": {"id": john.id, "name": "John Doe"}, "text": "foobar"},
+        {"id": comment.id, "user": None, "text": "Yeah!"},
+        {
+            "id": new_comment_id,
+            "user": {"id": john.id, "name": "John Doe"},
+            "text": "foobar",
+        },
     ]
 
 
@@ -35,7 +39,7 @@ def test_unauthenticated(db_session, client):
 
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
-    assert res.json["comments"] == [{"user": None, "text": "Yeah!"}]
+    assert res.json["comments"] == [{"id": comment.id, "user": None, "text": "Yeah!"}]
 
     res = client.post(
         "/flights/{id}/comments".format(id=flight.id), json={"text": "foobar"}
@@ -48,7 +52,7 @@ def test_unauthenticated(db_session, client):
 
     res = client.get("/flights/{id}?extended".format(id=flight.id))
     assert res.status_code == 200
-    assert res.json["comments"] == [{"user": None, "text": "Yeah!"}]
+    assert res.json["comments"] == [{"id": comment.id, "user": None, "text": "Yeah!"}]
 
 
 def test_missing_flight(db_session, client):

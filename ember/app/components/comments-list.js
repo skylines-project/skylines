@@ -20,12 +20,27 @@ export default class CommentsList extends Component {
     let { user } = this.account;
 
     try {
-      yield this.ajax.request(`/api/flights/${id}/comments`, { method: 'POST', json: { text } });
+      let response = yield this.ajax.request(`/api/flights/${id}/comments`, {
+        method: 'POST',
+        json: { text },
+      });
       this.addCommentText = '';
-      this.args.comments.pushObject({ text, user });
+      this.args.comments.pushObject({ id: response.id, text, user });
     } catch (error) {
       this.notifications.error(this.intl.t('comment-error'));
     }
   }).drop())
   addCommentTask;
+
+  @(task(function* (comment) {
+    let flightId = this.args.flightId;
+
+    try {
+      yield this.ajax.request(`/api/flights/${flightId}/comments/${comment.id}`, { method: 'DELETE' });
+      this.args.comments.removeObject(comment);
+    } catch (error) {
+      this.notifications.error(this.intl.t('comment-delete-error'));
+    }
+  }).drop())
+  deleteCommentTask;
 }

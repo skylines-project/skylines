@@ -850,6 +850,27 @@ def add_comment(flight_id):
 
     db.session.commit()
 
+    return jsonify(id=comment.id)
+
+
+@flights_blueprint.route(
+    "/flights/<flight_id>/comments/<int:comment_id>", methods=("DELETE",)
+)
+@oauth.required()
+def delete_comment(flight_id, comment_id):
+    flight = get_requested_record(Flight, flight_id)
+    comment = get_requested_record(FlightComment, comment_id)
+
+    if comment.flight_id != flight.id:
+        return jsonify(), 404
+
+    current_user = User.get(request.user_id)
+    if not current_user or comment.user_id != current_user.id:
+        return jsonify(), 403
+
+    db.session.delete(comment)
+    db.session.commit()
+
     return jsonify()
 
 
