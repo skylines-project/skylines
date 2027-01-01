@@ -29,6 +29,8 @@ club-was-registered: Your club was successfully registered.
 clubs: Clubs
 comments: Comments
 comment-error: An error occured while adding your comment. Please try again later.
+comment-delete-error: An error occured while deleting your comment. Please try again later.
+delete-comment: Delete comment
 competition-id: Competition Id
 competitions: Competitions
 confirm-password: Confirm password
@@ -68,6 +70,9 @@ email-address: Email address
 email-exists-already: This email address exists already.
 email-unknown: This email address is unknown.
 error-text: It looks like there was an error while loading this page. Please try again later!
+export-data: Export My Data
+export-data-description: Download a JSON file with all data stored in your account (profile, flights, comments, tracking sessions and followers).
+export-data-error: An error occured while exporting your data. Please try again later.
 fai-triangle-distance: FAI Triangle Distance
 failed-to-parse-file: Failed to parse file
 file-upload-field: File upload field
@@ -131,6 +136,9 @@ map-3d:
   tilt-up: Tilt up
   zoom-in: Zoom in
   zoom-out: Zoom out
+make-private: Make Private
+make-private-flight: Make Flight Private
+make-private-flight-confirmation-text: Confirm to make this flight private. It will no longer be visible to other users.
 mark-all-as-read: Mark all as read
 members: Members
 members-of-CLUB: Members <small>of <a href="{clubURL}">{club}</a></small>

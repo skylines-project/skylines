@@ -162,6 +162,12 @@
               {{svg-jar "globe" class="fa-svg"}} {{t "publish"}}
             </button>
           {{/if}}
+
+          {{#if isPublic}}
+            <button type="button" class="btn btn-default btn-sm" onclick={{action (mut showUnpublishModal) true}} data-test-unpublish-button>
+              {{svg-jar "eye-slash" class="fa-svg"}} {{t "make-private"}}
+            </button>
+          {{/if}}
         </td>
       </tr>
     {{/if}}
@@ -229,6 +235,21 @@
     <modal.footer>
       <BsButton @onClick={{action modal.submit}} disabled={{publishTask.isRunning}} @type="primary">{{t "yes"}}</BsButton>
       <BsButton @onClick={{action modal.close}} disabled={{publishTask.isRunning}}>{{t "no"}}</BsButton>
+    </modal.footer>
+  </BsModal>
+
+  <BsModal @open={{showUnpublishModal}} @onSubmit={{perform unpublishTask}} @onHide={{action (mut showUnpublishModal) false}} as |modal|>
+    <modal.header>
+      <h4 class="modal-title">{{t "make-private-flight"}}</h4>
+    </modal.header>
+
+    <modal.body>
+      <label class="large">{{t "make-private-flight-confirmation-text"}}</label>
+    </modal.body>
+
+    <modal.footer>
+      <BsButton @onClick={{action modal.submit}} disabled={{unpublishTask.isRunning}} @type="primary">{{t "yes"}}</BsButton>
+      <BsButton @onClick={{action modal.close}} disabled={{unpublishTask.isRunning}}>{{t "no"}}</BsButton>
     </modal.footer>
   </BsModal>
 </div>

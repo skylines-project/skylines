@@ -232,7 +232,9 @@ class FlightSchema(Schema):
     score = fields.Float(attribute="index_score")
     speed = fields.Float()
 
-    privacyLevel = fields.Integer(attribute="privacy_level")
+    privacyLevel = fields.Integer(
+        attribute="privacy_level", validate=validate.Range(min=0, max=2)
+    )
 
     igcFile = fields.Nested(
         IGCFileSchema,
@@ -308,6 +310,7 @@ class FlightUploadSchema(Schema):
 
 
 class FlightCommentSchema(Schema):
+    id = fields.Integer(dump_only=True)
     user = fields.Nested(UserSchema, only=("id", "name"))
     text = fields.String(required=True)
 

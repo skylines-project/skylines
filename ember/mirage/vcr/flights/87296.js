@@ -1888,6 +1888,7 @@ export const EXTENDED = {
   ],
   comments: [
     {
+      id: 1,
       user: {
         id: 649,
         name: 'Jane Doe',

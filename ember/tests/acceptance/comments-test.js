@@ -26,12 +26,12 @@ module('Acceptance | Comments', function (hooks) {
 
   module('authenticated', function (hooks) {
     hooks.beforeEach(async function () {
-      let user = this.server.create('user', {
+      this.user = this.server.create('user', {
         firstName: 'John',
         lastName: 'Doe',
       });
 
-      await authenticateAs(user);
+      await authenticateAs(this.user);
     });
 
     test('shows existing comments and can add a new comment', async function (assert) {
@@ -41,6 +41,7 @@ module('Acceptance | Comments', function (hooks) {
       this.server.post('/api/flights/87296/comments', function (schema, request) {
         let payload = JSON.parse(request.requestBody);
         assert.step(`add-comment(${payload.text})`);
+        return { id: 2 };
       });
 
       await visit('/flights/87296');
@@ -100,9 +101,47 @@ module('Acceptance | Comments', function (hooks) {
       await waitFor('[data-test-spinner]');
       assert.dom('[data-test-spinner]').exists();
 
-      deferred.resolve();
+      deferred.resolve({ id: 2 });
       await settled();
       assert.dom('[data-test-spinner]').doesNotExist();
+    });
+
+    test('can delete own comment', async function (assert) {
+      this.server.get('/api/flights/87296/json', MockFlight.JSON);
+      this.server.get('/api/flights/87296', {
+        ...MockFlight.EXTENDED,
+        comments: [
+          {
+            id: 5,
+            user: { id: this.user.id, name: 'John Doe' },
+            text: 'My own comment',
+          },
+          {
+            id: 6,
+            user: { id: 649, name: 'Jane Doe' },
+            text: 'Not my comment',
+          },
+        ],
+      });
+
+      this.server.delete('/api/flights/87296/comments/5', function () {
+        assert.step('delete-comment(5)');
+        return {};
+      });
+
+      await visit('/flights/87296');
+      await click('[data-test-sidebar-tab="comments"]');
+      assert.dom('[data-test-comment]').exists({ count: 2 });
+
+      // only the own comment has a delete button
+      assert.dom('[data-test-comment="0"] [data-test-delete-comment]').exists();
+      assert.dom('[data-test-comment="1"] [data-test-delete-comment]').doesNotExist();
+
+      await click('[data-test-comment="0"] [data-test-delete-comment]');
+      assert.dom('[data-test-comment]').exists({ count: 1 });
+      assert.dom('[data-test-comment="0"]').hasText('Jane Doe:\xa0 Not my comment');
+
+      assert.verifySteps(['delete-comment(5)']);
     });
   });
 });

@@ -78,4 +78,12 @@ export default class FlightDetailsTable extends Component {
     this.set('showPublishModal', false);
   }).drop())
   publishTask;
+
+  @(task(function* () {
+    let id = this.get('flight.id');
+    yield this.ajax.request(`/api/flights/${id}/`, { method: 'POST', json: { privacyLevel: 2 } });
+    this.set('flight.privacyLevel', 2);
+    this.set('showUnpublishModal', false);
+  }).drop())
+  unpublishTask;
 }
