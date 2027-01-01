@@ -18,10 +18,11 @@ def backup():
     (transient, 48h rolling retention). Uses --single-transaction for a
     consistent snapshot with no downtime. Compresses with zstd.
 
-    Output path: BACKUP_DIR env var or /srv/skylines/dump (default).
+    Output path: BACKUP_DIR env var or /home/skylines/code/backups (default,
+    mounted from host via backup_data volume in docker-compose).
     Filename: skylines-YYYYMMDD-HHMMSS.dump.zst
     """
-    backup_dir = os.environ.get("BACKUP_DIR", "/srv/skylines/dump")
+    backup_dir = os.environ.get("BACKUP_DIR", "/home/skylines/code/backups")
     os.makedirs(backup_dir, exist_ok=True)
 
     timestamp = datetime.utcnow().strftime("%Y%m%d-%H%M%S")
