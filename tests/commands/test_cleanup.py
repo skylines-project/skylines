@@ -225,25 +225,124 @@ def test_cleanup_tracking_sessions_preserves_active(db_session, app):
 
 
 # ---------------------------------------------------------------------------
+# cleanup user-ips
+# ---------------------------------------------------------------------------
+
+
+def test_cleanup_user_ips_nulls_old_ips(db_session, app):
+    """IPs past retention are nulled, recent ones preserved, rows kept."""
+    from skylines.commands.cleanup import cleanup_user_ips
+
+    utcnow = datetime(2026, 12, 15, 12, 0, 0)
+    app.config["USER_IP_RETENTION_DAYS"] = 90
+
+    old = utcnow - timedelta(days=91)
+    recent = utcnow - timedelta(days=30)
+
+    john = users.john(
+        created=old, created_ip="10.0.0.1", login_time=old, login_ip="10.0.0.2"
+    )
+    jane = users.jane(
+        created=recent,
+        created_ip="10.0.0.3",
+        login_time=recent,
+        login_ip="10.0.0.4",
+    )
+    add_fixtures(db_session, john, jane)
+
+    with patch("skylines.commands.cleanup.datetime") as dt_mock:
+        dt_mock.utcnow.return_value = utcnow
+        with app.app_context():
+            count = cleanup_user_ips()
+
+    assert count == 2
+
+    john = db_session.query(User).filter_by(id=john.id).populate_existing().first()
+    jane = db_session.query(User).filter_by(id=jane.id).populate_existing().first()
+
+    assert john.created_ip is None
+    assert john.login_ip is None
+    # column-nulling only: the row and its timestamps are untouched
+    assert john.created == old
+    assert john.login_time == old
+
+    assert jane.created_ip == "10.0.0.3"
+    assert jane.login_ip == "10.0.0.4"
+
+
+def test_cleanup_user_ips_skips_null_login_time(db_session, app):
+    """login_ip is kept when login_time IS NULL; already-NULL IPs not counted."""
+    from skylines.commands.cleanup import cleanup_user_ips
+
+    utcnow = datetime(2026, 12, 15, 12, 0, 0)
+    app.config["USER_IP_RETENTION_DAYS"] = 90
+
+    old = utcnow - timedelta(days=365)
+
+    # old created, but no created_ip and no login_time -> nothing to clear
+    john = users.john(
+        created=old, created_ip=None, login_time=None, login_ip="10.0.0.9"
+    )
+    add_fixtures(db_session, john)
+
+    with patch("skylines.commands.cleanup.datetime") as dt_mock:
+        dt_mock.utcnow.return_value = utcnow
+        with app.app_context():
+            count = cleanup_user_ips()
+
+    assert count == 0
+
+    john = db_session.query(User).filter_by(id=john.id).populate_existing().first()
+    assert john.created_ip is None
+    assert john.login_ip == "10.0.0.9"
+
+
+def test_user_ip_retention_rejects_invalid(app):
+    """user_ip_retention() raises ValueError for days < 1, defaults to 90."""
+    from skylines.commands.cleanup import user_ip_retention
+
+    with app.app_context():
+        app.config["USER_IP_RETENTION_DAYS"] = 0
+        with pytest.raises(ValueError):
+            user_ip_retention()
+
+        app.config["USER_IP_RETENTION_DAYS"] = -1
+        with pytest.raises(ValueError):
+            user_ip_retention()
+
+        app.config["USER_IP_RETENTION_DAYS"] = 90
+        assert user_ip_retention() == timedelta(days=90)
+
+        app.config.pop("USER_IP_RETENTION_DAYS")
+        assert user_ip_retention() == timedelta(days=90)
+
+
+# ---------------------------------------------------------------------------
 # cleanup all
 # ---------------------------------------------------------------------------
 
 
 def test_cleanup_all_runs_everything(db_session, app):
-    """cleanup all runs tokens + recovery-keys + tracking-sessions."""
+    """cleanup all runs tokens + recovery-keys + tracking-sessions + user-ips."""
     from skylines.commands.cleanup import (
         cleanup_tokens,
         cleanup_recovery_keys,
         cleanup_tracking_sessions,
+        cleanup_user_ips,
     )
 
     utcnow = datetime(2026, 12, 15, 12, 0, 0)
     app.config["RECOVERY_KEY_TTL_HOURS"] = 24
     app.config["TRACKING_RETENTION_HOURS"] = 48
+    app.config["USER_IP_RETENTION_DAYS"] = 90
 
     john = users.john()
     john.recover_key = 12345
     john.recover_time = utcnow - timedelta(hours=48)
+    john.created = utcnow - timedelta(days=100)
+    john.created_ip = "10.1.1.1"
+    john.login_time = utcnow - timedelta(days=100)
+    john.login_ip = "10.1.1.2"
     add_fixtures(db_session, john)
 
     expired_token = RefreshToken(
@@ -264,13 +363,17 @@ def test_cleanup_all_runs_everything(db_session, app):
             tokens = cleanup_tokens()
             recovery = cleanup_recovery_keys()
             sessions = cleanup_tracking_sessions()
+            ips = cleanup_user_ips()
 
     assert tokens == 1
     assert recovery == 1
     assert sessions == 1
+    assert ips == 2
 
     john = db_session.query(User).filter_by(id=john.id).populate_existing().first()
     assert john.recover_key is None
+    assert john.created_ip is None
+    assert john.login_ip is None
     assert db_session.query(RefreshToken).count() == 0
     assert db_session.query(TrackingSession).count() == 0
 
