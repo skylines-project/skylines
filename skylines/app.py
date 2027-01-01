@@ -65,6 +65,23 @@ class SkyLines(Flask):
         load_geoid()
 
 
+def _apply_proxy_fix(app):
+    """Wrap app.wsgi_app with ProxyFix to trust X-Forwarded-For headers.
+
+    Without this, request.remote_addr returns the Docker gateway IP
+    instead of the original client IP when behind a reverse proxy.
+
+    Configurable via TRUSTED_PROXY_HOPS (default: 2, 0 disables ProxyFix).
+    Production chain: Client → Apache → Caddy → Flask = 2 trusted hops.
+    """
+    from werkzeug.middleware.proxy_fix import ProxyFix
+
+    trusted_hops = app.config.get("TRUSTED_PROXY_HOPS", 2)
+    if trusted_hops > 0:
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=trusted_hops, x_proto=1, x_host=1)
+    return app
+
+
 def create_app(*args, **kw):
     app = SkyLines(*args, **kw)
     app.add_sqlalchemy()
@@ -87,7 +104,7 @@ def create_frontend_app(*args, **kw):
 
     skylines.frontend.views.register(app)
 
-    return app
+    return _apply_proxy_fix(app)
 
 
 def create_api_app(*args, **kw):
@@ -105,7 +122,7 @@ def create_api_app(*args, **kw):
 
     skylines.api.views.register(app)
 
-    return app
+    return _apply_proxy_fix(app)
 
 
 def create_combined_app(*args, **kw):
@@ -116,7 +133,11 @@ def create_combined_app(*args, **kw):
 
     mounts = {"/api": api}
 
+    # Each sub-app already has ProxyFix applied (from create_frontend_app /
+    # create_api_app). DispatcherMiddleware routes by path, so each request
+    # passes through exactly one ProxyFix — no double-processing.
     frontend.wsgi_app = DispatcherMiddleware(frontend.wsgi_app, mounts)
+
     return frontend
 
 

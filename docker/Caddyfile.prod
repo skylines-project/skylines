@@ -57,8 +57,11 @@
 		health_timeout 5s
 
 		# Headers for proper client IP forwarding
+		# Append to X-Forwarded-For (preserving the chain from upstream proxies)
+		# instead of overwriting with {remote_host} (which would be the upstream
+		# proxy's IP, not the original client's).
 		header_up X-Real-IP {remote_host}
-		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-For "{http.request.header.X-Forwarded-For}, {remote_host}"
 		header_up X-Forwarded-Proto {scheme}
 	}
 }

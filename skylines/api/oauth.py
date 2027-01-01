@@ -140,6 +140,13 @@ class CustomRequestValidator(OAuth2RequestValidator):
                 refresh_token=token["refresh_token"], user_id=request.user.id
             )
             db.session.add(tok)
+
+            # Track login time and IP on new token issuance (password grant)
+            from flask import request as flask_request
+
+            request.user.login_time = datetime.utcnow()
+            request.user.login_ip = flask_request.remote_addr
+
             db.session.commit()
 
     def rotate_refresh_token(self, request):
