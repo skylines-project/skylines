@@ -113,7 +113,7 @@ module('Acceptance | Comments', function (hooks) {
         comments: [
           {
             id: 5,
-            user: { id: this.user.id, name: 'John Doe' },
+            user: { id: Number(this.user.id), name: 'John Doe' },
             text: 'My own comment',
           },
           {
