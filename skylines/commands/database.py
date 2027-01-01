@@ -1,4 +1,6 @@
 import os
+import subprocess
+from datetime import datetime
 
 import click
 from flask_migrate import stamp
@@ -6,6 +8,76 @@ from flask_migrate import stamp
 from skylines.database import db
 
 manager = click.Group(help="Perform database operations")
+
+
+@manager.command()
+def backup():
+    """Create a consistent PostgreSQL backup excluding regenerable tables.
+
+    Excludes `elevations` (23 GB, reproducible from SRTM) and `tracking_fixes`
+    (transient, 48h rolling retention). Uses --single-transaction for a
+    consistent snapshot with no downtime. Compresses with zstd.
+
+    Output path: BACKUP_DIR env var or /srv/skylines/dump (default).
+    Filename: skylines-YYYYMMDD-HHMMSS.dump.zst
+    """
+    backup_dir = os.environ.get("BACKUP_DIR", "/srv/skylines/dump")
+    os.makedirs(backup_dir, exist_ok=True)
+
+    timestamp = datetime.utcnow().strftime("%Y%m%d-%H%M%S")
+    output_path = os.path.join(backup_dir, "skylines-{}.dump.zst".format(timestamp))
+
+    # Build pg_dump command from SQLAlchemy engine URL
+    url = db.engine.url
+    cmd = [
+        "pg_dump",
+        "--host",
+        url.host or "localhost",
+        "--port",
+        str(url.port or 5432),
+        "--username",
+        url.username or "postgres",
+        "--dbname",
+        url.database,
+        "--format",
+        "custom",
+        "--single-transaction",
+        "--exclude-table",
+        "elevations",
+        "--exclude-table",
+        "tracking_fixes",
+        "--exclude-table",
+        "tracking_fixes_*",  # partitioned child tables
+    ]
+
+    env = os.environ.copy()
+    if url.password:
+        env["PGPASSWORD"] = url.password
+
+    click.echo(
+        "Backing up to {} (excluding elevations, tracking_fixes)...".format(output_path)
+    )
+
+    # Run pg_dump, pipe through zstd
+    pg_dump = subprocess.Popen(cmd, stdout=subprocess.PIPE, env=env)
+    zstd = subprocess.Popen(
+        ["zstd", "-o", output_path],
+        stdin=pg_dump.stdout,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    pg_dump.stdout.close()
+    _, stderr = zstd.communicate()
+    pg_dump.wait()
+
+    if pg_dump.returncode != 0 or zstd.returncode != 0:
+        click.echo("Backup failed: {}".format(stderr.decode()), err=True)
+        raise SystemExit(1)
+
+    size = os.path.getsize(output_path)
+    click.echo(
+        "Backup complete: {} ({:.1f} MB)".format(output_path, size / 1024 / 1024)
+    )
 
 
 def _grant_mapserver_access(password=None):
