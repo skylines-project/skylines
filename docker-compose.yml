@@ -13,9 +13,11 @@ x-app-env: &app-env
   PGPASSWORD: postgres
 
 x-app: &app
-  build:
-    context: .
-    target: ${SKYLINES_BUILD_TARGET:-backend}
+  # Shared image for all app services. Only `api` carries the build section,
+  # so `docker compose up --build` builds the Dockerfile once instead of once
+  # per service; the other services reuse the local tag (a fresh clone logs a
+  # harmless pull warning for the tag until the first build creates it).
+  image: ${SKYLINES_IMAGE:-skylines:dev}
   environment:
     <<: *app-env
     C_FORCE_ROOT: "1"
@@ -60,6 +62,9 @@ services:
 
   api:
     <<: *app
+    build:
+      context: .
+      target: ${SKYLINES_BUILD_TARGET:-backend}
     ports:
       - "5000:5000"
     volumes:
