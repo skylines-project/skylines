@@ -12,6 +12,7 @@ log = logging.getLogger(__name__)
 DEFAULT_RECOVERY_KEY_TTL_HOURS = 24
 DEFAULT_UNVERIFIED_ACCOUNT_TTL_HOURS = 168  # 7 days
 DEFAULT_ACTIVITY_FEED_RETENTION_DAYS = 90
+DEFAULT_USER_IP_RETENTION_DAYS = 90
 
 
 def recovery_key_ttl():
@@ -50,6 +51,15 @@ def tracking_retention():
     if hours < 1:
         raise ValueError("TRACKING_RETENTION_HOURS must be >= 1, got {}".format(hours))
     return timedelta(hours=hours)
+
+
+def user_ip_retention():
+    days = current_app.config.get(
+        "USER_IP_RETENTION_DAYS", DEFAULT_USER_IP_RETENTION_DAYS
+    )
+    if days < 1:
+        raise ValueError("USER_IP_RETENTION_DAYS must be >= 1, got {}".format(days))
+    return timedelta(days=days)
 
 
 def cleanup_tokens():
@@ -137,7 +147,35 @@ def cleanup_activity_feed():
     return count
 
 
-@click.group(help="TTL-based cleanup of expired tokens, keys and sessions")
+def cleanup_user_ips():
+    """Null user IP columns past retention (no rows are deleted).
+
+    created_ip is cleared when created is older than the retention window,
+    login_ip when login_time is older (users without a login_time keep their
+    login_ip).
+    """
+    cutoff = datetime.utcnow() - user_ip_retention()
+    created_count = (
+        db.session.query(User)
+        .filter(User.created_ip.isnot(None), User.created < cutoff)
+        .update({User.created_ip: None}, synchronize_session=False)
+    )
+    login_count = (
+        db.session.query(User)
+        .filter(
+            User.login_ip.isnot(None),
+            User.login_time.isnot(None),
+            User.login_time < cutoff,
+        )
+        .update({User.login_ip: None}, synchronize_session=False)
+    )
+    db.session.commit()
+    return created_count + login_count
+
+
+@click.group(
+    help="TTL-based cleanup of expired tokens, keys, sessions, accounts, events and user IPs"
+)
 def manager():
     pass
 
@@ -177,6 +215,13 @@ def activity_feed_command():
     click.echo("{} old events deleted.".format(count))
 
 
+@manager.command("user-ips")
+def user_ips_command():
+    """Null user IP columns past retention."""
+    count = cleanup_user_ips()
+    click.echo("{} old user IP addresses cleared.".format(count))
+
+
 @manager.command("all")
 def all_command():
     """Run all cleanup tasks."""
@@ -190,3 +235,5 @@ def all_command():
     click.echo("{} unverified accounts deleted.".format(unverified))
     events = cleanup_activity_feed()
     click.echo("{} old events deleted.".format(events))
+    ips = cleanup_user_ips()
+    click.echo("{} old user IP addresses cleared.".format(ips))

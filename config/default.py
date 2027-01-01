@@ -27,6 +27,11 @@ SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 1800}
 # time-partitioned, row delete otherwise).
 TRACKING_RETENTION_HOURS = int(os.getenv("TRACKING_RETENTION_HOURS", "48"))
 
+# Retention window for user IP addresses (users.created_ip / users.login_ip),
+# in days. `manage.py cleanup user-ips` nulls IPs whose reference timestamp
+# (created / login_time) is older than this.
+USER_IP_RETENTION_DAYS = int(os.getenv("USER_IP_RETENTION_DAYS", "90"))
+
 # Number of reverse proxy hops to trust for X-Forwarded-For parsing.
 # Counts the direct peer as hop 0. Production: Client → Apache → Caddy → Flask
 # means TRUSTED_PROXY_HOPS=2 (trust Caddy as direct peer + Apache as first XFF
