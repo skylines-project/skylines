@@ -143,6 +143,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 \
     libfmt10 \
     curl \
+    postgresql-client \
+    zstd \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=python-builder /usr/local/lib/python3.12/site-packages/ /usr/local/lib/python3.12/site-packages/
