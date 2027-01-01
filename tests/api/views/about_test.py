@@ -24,6 +24,15 @@ def test_license(client):
     assert "GNU AFFERO GENERAL PUBLIC LICENSE" in content
 
 
+def test_privacy(client):
+    res = client.get("/privacy")
+    assert res.status_code == 200
+
+    content = res.json["content"]
+    assert "# Privacy Policy" in content
+    assert "Philipp Wollschlegel" in content
+
+
 def test_changelog(client):
     res = client.get("/changelog")
     assert res.status_code == 200

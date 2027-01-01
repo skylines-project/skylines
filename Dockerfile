@@ -159,7 +159,7 @@ COPY migrations/ /home/skylines/code/migrations/
 COPY backend/ /home/skylines/code/backend/
 COPY airspace/ /home/skylines/code/airspace/
 COPY manage.py wsgi_skylines.py /home/skylines/code/
-COPY AUTHORS.md LICENSE CHANGELOG.md /home/skylines/code/
+COPY AUTHORS.md LICENSE CHANGELOG.md PRIVACY.md /home/skylines/code/
 
 # Copy built frontend assets from Stage 1
 COPY --from=frontend /build/skylines/frontend/static/ /home/skylines/code/skylines/frontend/static/

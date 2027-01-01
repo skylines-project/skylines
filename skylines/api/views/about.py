@@ -39,6 +39,17 @@ def license():
     return jsonify(content=content)
 
 
+@about_blueprint.route("/privacy")
+def privacy():
+    path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "PRIVACY.md"
+    )
+    with open(path, "rb") as f:
+        content = f.read().decode("utf-8")
+
+    return jsonify(content=content)
+
+
 @about_blueprint.route("/changelog")
 def changelog():
     from skylines.lib.changelog import parse_latest_release

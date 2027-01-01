@@ -27,6 +27,10 @@ export default function (config) {
         },
       });
 
+      this.get('/api/privacy', {
+        content: '# Privacy Policy\\n\\nTest privacy policy for Philipp Wollschlegel\\n',
+      });
+
       Clubs.register(this);
       Notifications.register(this);
       Settings.register(this);

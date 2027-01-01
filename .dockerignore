@@ -34,7 +34,7 @@ postgres_data
 !AUTHORS.md
 !LICENSE
 !CHANGELOG.md
-PRIVACY.md
+!PRIVACY.md
 
 # Logs
 *.log
