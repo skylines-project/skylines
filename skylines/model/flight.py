@@ -38,7 +38,7 @@ class Flight(db.Model):
     time_modified = db.Column(DateTime, nullable=False, default=datetime.utcnow)
 
     pilot_id = db.Column(
-        Integer, db.ForeignKey("users.id", ondelete="SET NULL"), index=True
+        Integer, db.ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     pilot = db.relationship("User", foreign_keys=[pilot_id])
 

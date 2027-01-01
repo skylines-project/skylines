@@ -33,8 +33,12 @@ def delete_account():
     if not current_user.validate_password(json["password"]):
         return jsonify(error="wrong-password"), 403
 
-    current_user.delete()
-    db.session.commit()
+    try:
+        current_user.delete()
+        db.session.commit()
+    except ValueError as e:
+        db.session.rollback()
+        return jsonify(error="account-deletion-blocked", message=str(e)), 422
 
     return jsonify()
 

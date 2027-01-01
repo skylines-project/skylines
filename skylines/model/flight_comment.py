@@ -25,7 +25,7 @@ class FlightComment(db.Model):
     )
 
     user_id = db.Column(
-        Integer, db.ForeignKey("users.id", ondelete="SET NULL"), index=True
+        Integer, db.ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     user = db.relationship("User", lazy="joined")
 

@@ -333,9 +333,19 @@ class User(db.Model):
     ##############################
 
     def delete(self):
+        from skylines.model.club import Club
         from skylines.model.follower import Follower
         from skylines.model.igcfile import IGCFile
 
+        # Prevent deletion if user owns clubs — ownership must be transferred first
+        owned_clubs = db.session.query(Club).filter_by(owner_id=self.id).count()
+        if owned_clubs > 0:
+            raise ValueError(
+                "Cannot delete account: user owns {} club(s). "
+                "Transfer ownership first.".format(owned_clubs)
+            )
+
+        # Delete physical IGC files from disk before DB rows are cascade-deleted
         for row in db.session.query(IGCFile).filter_by(owner_id=self.id):
             files.delete_file(row.filename)
 
