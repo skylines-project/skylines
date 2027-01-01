@@ -273,3 +273,146 @@ def test_cleanup_all_runs_everything(db_session, app):
     assert john.recover_key is None
     assert db_session.query(RefreshToken).count() == 0
     assert db_session.query(TrackingSession).count() == 0
+
+
+# ---------------------------------------------------------------------------
+# cleanup activity-feed
+# ---------------------------------------------------------------------------
+
+
+def test_cleanup_activity_feed_deletes_old_events(db_session, app):
+    """Events older than retention are deleted, recent ones preserved."""
+    from skylines.commands.cleanup import cleanup_activity_feed
+    from skylines.model import Event, Notification
+
+    utcnow = datetime(2026, 12, 15, 12, 0, 0)
+    app.config["ACTIVITY_FEED_RETENTION_DAYS"] = 90
+
+    john = users.john()
+    add_fixtures(db_session, john)
+
+    # Old event (should be deleted)
+    old_event = Event(type=Event.Type.FLIGHT, actor_id=john.id)
+    old_event.time = utcnow - timedelta(days=91)
+
+    # Recent event (should be preserved)
+    recent_event = Event(type=Event.Type.FLIGHT, actor_id=john.id)
+    recent_event.time = utcnow - timedelta(days=30)
+
+    # Event exactly at boundary (should be preserved — strict <)
+    boundary_event = Event(type=Event.Type.FLIGHT, actor_id=john.id)
+    boundary_event.time = utcnow - timedelta(days=90)
+
+    add_fixtures(db_session, old_event, recent_event, boundary_event)
+
+    # Add notifications to old and recent events
+    old_notif = Notification(event_id=old_event.id, recipient_id=john.id)
+    recent_notif = Notification(event_id=recent_event.id, recipient_id=john.id)
+    add_fixtures(db_session, old_notif, recent_notif)
+
+    old_event_id = old_event.id
+    recent_event_id = recent_event.id
+    boundary_event_id = boundary_event.id
+
+    with patch("skylines.commands.cleanup.datetime") as dt_mock:
+        dt_mock.utcnow.return_value = utcnow
+        with app.app_context():
+            count = cleanup_activity_feed()
+
+    assert count == 1  # Only the old event
+
+    # Verify events
+    assert db_session.query(Event).filter_by(id=old_event_id).first() is None
+    assert db_session.query(Event).filter_by(id=recent_event_id).first() is not None
+    assert db_session.query(Event).filter_by(id=boundary_event_id).first() is not None
+
+    # Verify notifications cascaded
+    assert (
+        db_session.query(Notification).filter_by(event_id=old_event_id).first() is None
+    )
+    assert (
+        db_session.query(Notification).filter_by(event_id=recent_event_id).first()
+        is not None
+    )
+
+
+def test_cleanup_activity_feed_at_midnight(db_session, app):
+    """Rolling UTC cutoff works correctly at midnight."""
+    from skylines.commands.cleanup import cleanup_activity_feed
+    from skylines.model import Event
+
+    # Just past midnight UTC
+    utcnow = datetime(2026, 12, 16, 0, 0, 5)
+    app.config["ACTIVITY_FEED_RETENTION_DAYS"] = 90
+
+    john = users.john()
+    add_fixtures(db_session, john)
+
+    # Event from 90 days + 1 hour ago (should be deleted)
+    old_event = Event(type=Event.Type.FLIGHT, actor_id=john.id)
+    old_event.time = utcnow - timedelta(days=90, hours=1)
+
+    # Event from 89 days 23 hours ago (should be preserved)
+    recent_event = Event(type=Event.Type.FLIGHT, actor_id=john.id)
+    recent_event.time = utcnow - timedelta(days=89, hours=23)
+
+    add_fixtures(db_session, old_event, recent_event)
+    old_id = old_event.id
+    recent_id = recent_event.id
+
+    with patch("skylines.commands.cleanup.datetime") as dt_mock:
+        dt_mock.utcnow.return_value = utcnow
+        with app.app_context():
+            count = cleanup_activity_feed()
+
+    assert count == 1
+    assert db_session.query(Event).filter_by(id=old_id).first() is None
+    assert db_session.query(Event).filter_by(id=recent_id).first() is not None
+
+
+def test_cleanup_activity_feed_preserves_flight_comments(db_session, app):
+    """Flight comments are never deleted by activity-feed cleanup.
+
+    The cleanup only deletes from the events table. Flight comments
+    have their own deletion rules and are not affected.
+    """
+    from skylines.commands.cleanup import cleanup_activity_feed
+    from skylines.model import Event, FlightComment
+
+    utcnow = datetime(2026, 12, 15, 12, 0, 0)
+    app.config["ACTIVITY_FEED_RETENTION_DAYS"] = 90
+
+    john = users.john()
+    add_fixtures(db_session, john)
+
+    # Create old event (should be deleted)
+    old_event = Event(type=Event.Type.FLIGHT_COMMENT, actor_id=john.id)
+    old_event.time = utcnow - timedelta(days=100)
+    add_fixtures(db_session, old_event)
+
+    with patch("skylines.commands.cleanup.datetime") as dt_mock:
+        dt_mock.utcnow.return_value = utcnow
+        with app.app_context():
+            count = cleanup_activity_feed()
+
+    assert count == 1  # Old event deleted
+
+    # Verify no flight comments were touched
+    assert db_session.query(FlightComment).count() == 0
+
+
+def test_activity_feed_retention_rejects_invalid(app):
+    """activity_feed_retention() raises ValueError for days < 1."""
+    from skylines.commands.cleanup import activity_feed_retention
+
+    with app.app_context():
+        app.config["ACTIVITY_FEED_RETENTION_DAYS"] = 0
+        with pytest.raises(ValueError):
+            activity_feed_retention()
+
+        app.config["ACTIVITY_FEED_RETENTION_DAYS"] = -1
+        with pytest.raises(ValueError):
+            activity_feed_retention()
+
+        app.config["ACTIVITY_FEED_RETENTION_DAYS"] = 90
+        assert activity_feed_retention() == timedelta(days=90)

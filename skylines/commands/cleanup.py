@@ -5,11 +5,13 @@ import click
 from flask import current_app
 
 from skylines.database import db
-from skylines.model import RefreshToken, TrackingSession, User
+from skylines.model import Event, RefreshToken, TrackingSession, User
 
 log = logging.getLogger(__name__)
 
 DEFAULT_RECOVERY_KEY_TTL_HOURS = 24
+DEFAULT_UNVERIFIED_ACCOUNT_TTL_HOURS = 168  # 7 days
+DEFAULT_ACTIVITY_FEED_RETENTION_DAYS = 90
 
 
 def recovery_key_ttl():
@@ -19,6 +21,28 @@ def recovery_key_ttl():
     if hours < 1:
         raise ValueError("RECOVERY_KEY_TTL_HOURS must be >= 1, got {}".format(hours))
     return timedelta(hours=hours)
+
+
+def unverified_account_ttl():
+    hours = current_app.config.get(
+        "UNVERIFIED_ACCOUNT_TTL_HOURS", DEFAULT_UNVERIFIED_ACCOUNT_TTL_HOURS
+    )
+    if hours < 1:
+        raise ValueError(
+            "UNVERIFIED_ACCOUNT_TTL_HOURS must be >= 1, got {}".format(hours)
+        )
+    return timedelta(hours=hours)
+
+
+def activity_feed_retention():
+    days = current_app.config.get(
+        "ACTIVITY_FEED_RETENTION_DAYS", DEFAULT_ACTIVITY_FEED_RETENTION_DAYS
+    )
+    if days < 1:
+        raise ValueError(
+            "ACTIVITY_FEED_RETENTION_DAYS must be >= 1, got {}".format(days)
+        )
+    return timedelta(days=days)
 
 
 def tracking_retention():
@@ -77,6 +101,42 @@ def cleanup_tracking_sessions():
     return count
 
 
+def cleanup_unverified_accounts():
+    """Delete unverified user accounts past the TTL.
+
+    Only deletes accounts where email_verified is FALSE and created
+    is older than UNVERIFIED_ACCOUNT_TTL_HOURS (default 7 days).
+    """
+    cutoff = datetime.utcnow() - unverified_account_ttl()
+    count = (
+        db.session.query(User)
+        .filter(
+            User.email_verified == False,  # noqa: E712
+            User.created < cutoff,
+        )
+        .delete(synchronize_session=False)
+    )
+    db.session.commit()
+    return count
+
+
+def cleanup_activity_feed():
+    """Delete events (and cascaded notifications) past retention.
+
+    Uses a rolling UTC cutoff based on Event.time. Notifications are
+    deleted via database ON DELETE CASCADE. Flight comments, flights,
+    and user accounts are never touched.
+    """
+    cutoff = datetime.utcnow() - activity_feed_retention()
+    count = (
+        db.session.query(Event)
+        .filter(Event.time < cutoff)
+        .delete(synchronize_session=False)
+    )
+    db.session.commit()
+    return count
+
+
 @click.group(help="TTL-based cleanup of expired tokens, keys and sessions")
 def manager():
     pass
@@ -103,6 +163,20 @@ def tracking_sessions_command():
     click.echo("{} old tracking sessions deleted.".format(count))
 
 
+@manager.command("unverified-accounts")
+def unverified_accounts_command():
+    """Delete unverified user accounts past TTL."""
+    count = cleanup_unverified_accounts()
+    click.echo("{} unverified accounts deleted.".format(count))
+
+
+@manager.command("activity-feed")
+def activity_feed_command():
+    """Delete old events and cascaded notifications."""
+    count = cleanup_activity_feed()
+    click.echo("{} old events deleted.".format(count))
+
+
 @manager.command("all")
 def all_command():
     """Run all cleanup tasks."""
@@ -112,3 +186,7 @@ def all_command():
     click.echo("{} expired recovery keys cleared.".format(recovery))
     sessions = cleanup_tracking_sessions()
     click.echo("{} old tracking sessions deleted.".format(sessions))
+    unverified = cleanup_unverified_accounts()
+    click.echo("{} unverified accounts deleted.".format(unverified))
+    events = cleanup_activity_feed()
+    click.echo("{} old events deleted.".format(events))
