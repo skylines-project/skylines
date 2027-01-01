@@ -73,6 +73,8 @@ Router.map(function () {
     this.route('tracking');
   });
 
+  this.route('privacy', { path: '/privacy' });
+
   this.route('about', function () {
     this.route('imprint');
     this.route('license');

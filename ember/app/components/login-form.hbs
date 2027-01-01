@@ -30,4 +30,8 @@
 
   <LinkTo @route="users.recover">{{t "forgot-password"}}</LinkTo>
   <LinkTo @route="users.new">{{t "dont-have-an-account"}}</LinkTo>
+
+  <p class="help-block">
+    <LinkTo @route="privacy" data-test-login-privacy={{if inline "dropdown" "main"}}>{{t "privacy-policy"}}</LinkTo>
+  </p>
 </form>

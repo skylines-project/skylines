@@ -49,6 +49,10 @@
     <button class="btn btn-primary btn-block" type="submit" disabled={{or saveTask.isRunning (not validations.isValid)}}>
       {{t (if saveTask.isRunning "registering" "register")}}
     </button>
+
+    <p class="help-block">
+      <LinkTo @route="privacy" data-test-register-privacy>{{t "privacy-policy"}}</LinkTo>
+    </p>
   </form>
 
 </div>

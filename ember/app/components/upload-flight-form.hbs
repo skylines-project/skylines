@@ -93,5 +93,9 @@
     <button class="btn btn-primary btn-block" type="submit" disabled={{this.submitDisabled}} data-test-submit-button>
       {{t (if uploadTask.isRunning "uploading" "upload")}}
     </button>
+
+    <p class="help-block">
+      <LinkTo @route="privacy" data-test-upload-privacy>{{t "privacy-policy"}}</LinkTo>
+    </p>
   </form>
 </div>
