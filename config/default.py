@@ -27,6 +27,13 @@ SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 1800}
 # time-partitioned, row delete otherwise).
 TRACKING_RETENTION_HOURS = int(os.getenv("TRACKING_RETENTION_HOURS", "48"))
 
+# Number of reverse proxy hops to trust for X-Forwarded-For parsing.
+# Counts the direct peer as hop 0. Production: Client → Apache → Caddy → Flask
+# means TRUSTED_PROXY_HOPS=2 (trust Caddy as direct peer + Apache as first XFF
+# entry; the client IP is the second XFF entry). Dev (Caddy only): 1.
+# Set to 0 to disable ProxyFix entirely (e.g. direct exposure without proxy).
+TRUSTED_PROXY_HOPS = int(os.getenv("TRUSTED_PROXY_HOPS", "2"))
+
 ASSETS_LOAD_DIR = os.path.join(base, "skylines", "frontend", "static")
 
 SKYLINES_FILES_PATH = os.path.join(base, "htdocs", "files")
