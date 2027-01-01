@@ -1,6 +1,7 @@
 volumes:
   postgres_data:
   files_data:
+  backup_data:
   mapproxy_cache:
 
 x-app-env: &app-env
@@ -64,6 +65,7 @@ services:
       - "5000:5000"
     volumes:
       - files_data:/home/skylines/code/htdocs/files
+      - backup_data:/home/skylines/code/backups
     depends_on:
       db:
         condition: service_healthy

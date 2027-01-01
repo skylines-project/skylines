@@ -20,6 +20,12 @@ volumes:
       type: none
       o: bind
       device: ${SKYLINES_FILES_DIR:?SKYLINES_FILES_DIR is required}
+  backup_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${SKYLINES_BACKUP_DIR:-/srv/skylines/dump}
   mapproxy_cache:
   caddy_data:
   caddy_config:
@@ -116,6 +122,7 @@ services:
         wsgi_skylines:application
     volumes:
       - files_data:/home/skylines/code/htdocs/files
+      - backup_data:/home/skylines/code/backups
     depends_on:
       db:
         condition: service_healthy
