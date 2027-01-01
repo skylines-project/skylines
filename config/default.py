@@ -34,6 +34,19 @@ TRACKING_RETENTION_HOURS = int(os.getenv("TRACKING_RETENTION_HOURS", "48"))
 # Set to 0 to disable ProxyFix entirely (e.g. direct exposure without proxy).
 TRUSTED_PROXY_HOPS = int(os.getenv("TRUSTED_PROXY_HOPS", "2"))
 
+# TTL for unverified user accounts before automated deletion.
+# Default: 168 hours (7 days). Used by `manage.py cleanup unverified-accounts`.
+UNVERIFIED_ACCOUNT_TTL_HOURS = int(os.getenv("UNVERIFIED_ACCOUNT_TTL_HOURS", "168"))
+
+# Minimum seconds between verification email resend requests.
+VERIFICATION_RESEND_INTERVAL_SECONDS = int(
+    os.getenv("VERIFICATION_RESEND_INTERVAL_SECONDS", "3600")
+)
+
+# Retention period for activity-feed metadata (events + notifications).
+# Default: 90 days. Used by `manage.py cleanup activity-feed`.
+ACTIVITY_FEED_RETENTION_DAYS = int(os.getenv("ACTIVITY_FEED_RETENTION_DAYS", "90"))
+
 ASSETS_LOAD_DIR = os.path.join(base, "skylines", "frontend", "static")
 
 SKYLINES_FILES_PATH = os.path.join(base, "htdocs", "files")

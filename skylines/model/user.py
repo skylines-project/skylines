@@ -76,6 +76,12 @@ class User(db.Model):
     recover_time = db.Column(DateTime)
     recover_ip = db.Column(INET)
 
+    # Email verification
+
+    email_verified = db.Column(Boolean, nullable=False, default=False)
+    verification_token = db.Column(Unicode(64), nullable=True, unique=True)
+    verification_sent_at = db.Column(DateTime, nullable=True)
+
     # Units settings
 
     distance_unit = db.Column(SmallInteger, nullable=False, default=1)
@@ -135,6 +141,10 @@ class User(db.Model):
     @staticmethod
     def by_recover_key(key):
         return User.query(recover_key=key).first()
+
+    @staticmethod
+    def by_verification_token(token):
+        return User.query(verification_token=token).first()
 
     ##############################
 
@@ -266,6 +276,12 @@ class User(db.Model):
         self.recover_time = datetime.utcnow()
         self.recover_ip = ip
         return self.recover_key
+
+    def generate_verification_token(self):
+        """Generate a new email verification token."""
+        self.verification_token = os.urandom(32).hex()
+        self.verification_sent_at = datetime.utcnow()
+        return self.verification_token
 
     def revoke_sessions(self):
         # Does not commit: caller commits password write + bump + delete together.

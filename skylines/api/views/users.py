@@ -72,11 +72,22 @@ def new_post():
     user = User(**data)
 
     user.created_ip = request.remote_addr
+    user.email_verified = False
+    user.generate_verification_token()
     db.session.add(user)
 
     create_new_user_event(user)
 
     db.session.commit()
+
+    # Send verification email. Don't fail registration if SMTP is down —
+    # the user can request a resend later.
+    try:
+        send_verification_mail(user)
+    except ServiceUnavailable:
+        current_app.logger.warning(
+            "Failed to send verification email to %s", user.email_address
+        )
 
     return jsonify(user=UserSchema().dump(user).data)
 
@@ -158,6 +169,98 @@ The SkyLines Team
                 "Please try again later or contact the developers."
             )
         )
+
+
+def send_verification_mail(user):
+    text = """Hi %s,
+
+welcome to SkyLines! Please verify your email address by clicking
+on the following link:
+
+ https://skylines.aero/users/verify?key=%s
+
+If you did not create this account, you can ignore this email.
+
+The SkyLines Team
+""" % (
+        user.name,
+        user.verification_token,
+    )
+
+    msg = MIMEText(text.encode("utf-8"), "plain", "utf-8")
+    msg["Subject"] = "SkyLines email verification"
+    msg["From"] = current_app.config["EMAIL_FROM"]
+    msg["To"] = user.email_address
+    msg["Date"] = formatdate(localtime=1)
+
+    try:
+        smtp = smtplib.SMTP(current_app.config["SMTP_SERVER"])
+        smtp.ehlo()
+        smtp.sendmail(
+            current_app.config["EMAIL_FROM"],
+            user.email_address,
+            msg.as_string(),
+        )
+        smtp.quit()
+
+    except:
+        raise ServiceUnavailable(
+            description=(
+                "The mail server is currently not reachable. "
+                "Please try again later or contact the developers."
+            )
+        )
+
+
+@users_blueprint.route("/users/verify", methods=["GET"])
+def verify_get():
+    token = request.args.get("key", "")
+    if not token:
+        return jsonify(error="invalid-request"), 400
+
+    user = User.by_verification_token(token)
+    if not user:
+        return jsonify(error="verification-token-unknown"), 422
+
+    if user.email_verified:
+        return jsonify(error="already-verified"), 422
+
+    user.email_verified = True
+    user.verification_token = None
+    user.verification_sent_at = None
+    db.session.commit()
+
+    return jsonify()
+
+
+@users_blueprint.route("/users/resend-verification", methods=["POST"])
+@oauth.required()
+def resend_verification_post():
+    user = User.get(request.user_id)
+    if not user:
+        return jsonify(error="invalid-token"), 401
+
+    if user.email_verified:
+        return jsonify(error="already-verified"), 422
+
+    # Rate limit: only allow resend if last send was > 1 hour ago
+    resend_interval = current_app.config.get(
+        "VERIFICATION_RESEND_INTERVAL_SECONDS", 3600
+    )
+    if user.verification_sent_at:
+        elapsed = (datetime.utcnow() - user.verification_sent_at).total_seconds()
+        if elapsed < resend_interval:
+            return jsonify(error="resend-too-soon"), 429
+
+    user.generate_verification_token()
+    db.session.commit()
+
+    try:
+        send_verification_mail(user)
+    except ServiceUnavailable:
+        return jsonify(error="mail-service-unavailable"), 503
+
+    return jsonify()
 
 
 def recover_step2_post(json):
