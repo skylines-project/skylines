@@ -145,7 +145,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     postgresql-client \
     zstd \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -sf /usr/lib/postgresql/*/bin/pg_dump /usr/local/bin/pg_dump
 
 COPY --from=python-builder /usr/local/lib/python3.12/site-packages/ /usr/local/lib/python3.12/site-packages/
 COPY --from=python-builder /usr/local/bin/gunicorn /usr/local/bin/gunicorn
