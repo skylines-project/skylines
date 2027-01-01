@@ -65,24 +65,78 @@ are described honestly rather than presented as active controls.
 
 The following providers receive data when the corresponding feature is used.
 Their own privacy policies govern copies they retain; SkyLines does not control
-those copies.
+those copies. Each entry notes whether the flow is default-on or opt-in.
 
-- **OpenStreetMap, OpenTopoMap, Esri, and Cesium Ion:** the browser sends the
-  visitor's IP address and requested map, satellite, or terrain data when the
-  corresponding layer is loaded.
-- **WeGlide:** receives the opt-in IGC file, WeGlide user ID, and date of birth
-  described above. SkyLines stores the API response with the uploaded-flight
-  data.
+### Map and terrain tiles (requested by the browser)
+
+Map tiles are requested **directly by the visitor's browser** from the
+provider. The provider sees the visitor's IP address, browser request headers,
+and the requested map area and zoom level. No SkyLines account data, flight
+data, or session cookies are included in these requests. The base-layer choice
+is stored in a `base_layer` cookie in the visitor's browser.
+
+| Provider | Used for | Data sent | Activation |
+| --- | --- | --- | --- |
+| OpenTopoMap (`tile.opentopomap.org`) | "OpenTopoMap" relief base map (map data © OpenStreetMap contributors; SRTM elevation © Viewfinder Panoramas) | IP address, requested tiles | **Default-on** — this is the default base layer |
+| OpenStreetMap (`tile.openstreetmap.org`) | "OpenStreetMap" base map | IP address, requested tiles | Opt-in — only when selected in the layer switcher |
+| Esri ArcGIS Online (`server.arcgisonline.com`) | "Satellite" imagery base map | IP address, requested tiles | Opt-in — only when selected in the layer switcher |
+| Cesium ion (`ion.cesium.com`) | 3D globe terrain (Cesium World Terrain, asset ID 1) | IP address, requested terrain tiles; requests authenticate with a public access token embedded in the SkyLines JavaScript bundle | Opt-in — only after clicking the 3D button on a flight or tracking page |
+
+Selecting the "Empty" base layer disables external base-map requests.
+
+### Self-hosted map and elevation data (no third-party requests)
+
+- **MapProxy and MapServer** run inside the SkyLines deployment and serve the
+  airspace (© OpenAIP), airport, and Mountain Wave Project overlay layers
+  under `/mapproxy`. MapProxy has **no external upstream configured**; these
+  tile requests never leave the SkyLines servers.
+- **Elevation data** (SRTM) is downloaded once at setup from
+  [Viewfinder Panoramas](https://viewfinderpanoramas.org/) and stored in a
+  local PostGIS raster table. This is a one-time administrative import: no
+  user data is sent, and no runtime requests go to Viewfinder Panoramas.
+
+### WeGlide (opt-in flight export)
+
+- WeGlide export is **opt-in per upload** and disabled by default.
+- When enabled, the SkyLines **server** sends the raw IGC file, the user's
+  WeGlide user ID, and date of birth to `https://api.weglide.org/v1/igcfile`.
+  This is a server-to-server request: WeGlide sees the SkyLines server's IP
+  address, not the visitor's.
+- The HTTP status and JSON response are stored with the uploaded flight
+  (`igc_files.weglide_status`, `igc_files.weglide_data`) and retained
+  according to the uploaded-flights row in the retention table above.
+- WeGlide's own privacy policy governs the copy it retains.
+
+### Live tracking ingest (inbound only)
+
+- SkyLines exposes a LiveTrack24-compatible endpoint (`/track.php`,
+  `/client.php`) so that tracking devices and apps can push position fixes
+  **to** SkyLines using the user's tracking key. This flow is inbound only;
+  SkyLines does not send tracking data to LiveTrack24.
+
+### Email, TLS, and code hosting
+
 - **Configured SMTP relay:** delivers account and recovery email. Recovery
   email includes the requesting IP address.
 - **Let's Encrypt:** is used for certificate issuance and renewal when
-  automatic TLS is enabled.
+  automatic TLS is enabled (`SITE_ADDRESS` set to a public hostname).
 - **GitHub, GHCR, and GitHub Actions:** process source code, user-submitted
-  issues, CI metadata, and container-registry data. Do not include sensitive
+  issues, CI metadata, and container-registry data. The SkyLines application
+  itself sends no user data to GitHub at runtime. Do not include sensitive
   personal data in public issues or reports.
 
-MapProxy map tiles are self-hosted; no external MapProxy upstream is currently
-configured. Sentry error reporting is not currently enabled.
+### Audited services not in use
+
+The following services were audited for this policy and are **not integrated**
+in the current codebase; no data is sent to them:
+
+- **Bing Maps** — not used; no Bing maps, tiles, or keys exist in the codebase.
+- **Mapbox** — not used; no Mapbox maps, tiles, or keys exist in the codebase.
+- **maps-for-free.com** — not used; elevation data comes from Viewfinder
+  Panoramas (see above).
+- **Sentry** — not used; no Sentry DSN or SDK is configured in the backend,
+  frontend, or Docker Compose files, and no error data is transmitted to
+  third-party error-reporting services.
 
 ## Security
 
