@@ -13,7 +13,12 @@ logger = get_task_logger(__name__)
 def analyse_flight(flight_id, full=2048, triangle=6144, sprint=512):
     logger.info("Analysing flight %d" % flight_id)
 
-    if analysis.analyse_flight(Flight.get(flight_id), full, triangle, sprint):
+    flight = Flight.get(flight_id)
+    if flight is None:
+        logger.warning("Flight %d no longer exists." % flight_id)
+        return
+
+    if analysis.analyse_flight(flight, full, triangle, sprint):
         db.session.commit()
     else:
         logger.warning("Analysis of flight %d failed." % flight_id)
@@ -24,6 +29,9 @@ def find_meetings(flight_id):
     logger.info("Searching for near flights of flight %d" % flight_id)
 
     flight = Flight.get(flight_id)
+    if flight is None:
+        logger.warning("Flight %d no longer exists." % flight_id)
+        return
 
     # Update FlightPathChunks of current flight
     FlightPathChunks.update_flight_path(flight)
@@ -48,6 +56,8 @@ def find_meetings(flight_id):
     # Insert new meetings into table
     for flight_id, meetings in other_flights.items():
         other_flight = Flight.get(flight_id)
+        if other_flight is None:
+            continue
 
         for meeting in meetings:
             FlightMeetings.add_meeting(
