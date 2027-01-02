@@ -674,9 +674,25 @@ def test_cli_failed_download_keeps_rows_and_exits_nonzero(
 
 
 def test_country_filter_is_case_insensitive(db_session, app, airspace_workdir):
-    path = str(airspace_workdir.join("de.txt"))
-    _write(path, VALID_OPENAIR)
+    # The --country filter is applied to the country codes from the list
+    # file, so this must go through the list file branch. The direct --url
+    # branch lowercases the country code in import_airspace() already.
+    path = str(airspace_workdir.join("zz.txt"))
+    listing = str(airspace_workdir.join("list.txt"))
+    _write(
+        path,
+        "* c\n"
+        "AC D\n"
+        "AN Case Filter Zone\n"
+        "AL 500ft MSL\n"
+        "AH 3000 m MSL\n" + OPENAIR_POLYGON,
+    )
+    _write(listing, "zz openair file://{0}\n".format(path))
 
-    _import_file(app, path, country="DE")
+    with app.app_context():
+        AirspaceCommand().run(listing, None, ["ZZ"], None, None, False)
 
-    assert Airspace.query().filter_by(country_code="de", name="New Only").count() == 1
+    count = (
+        Airspace.query().filter_by(country_code="zz", name="Case Filter Zone").count()
+    )
+    assert count == 1
