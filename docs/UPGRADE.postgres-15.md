@@ -5,8 +5,8 @@
 Upgrade production database from `postgis/postgis:12-2.5` to `postgis/postgis:15-3.3`.
 Postgres 12 is EOL since Nov 2024. This upgrade is required before Kubernetes migration (#2764).
 
-**Database size:** ~31 GB total (23 GB `elevations` raster, ~8 GB actual data)
-**Estimated downtime:** 30-60 minutes
+- **Database size:** ~31 GB total (23 GB `elevations` raster, ~8 GB actual data)
+- **Estimated downtime:** 30-60 minutes
 
 ## Pre-upgrade checklist
 
@@ -78,12 +78,14 @@ docker exec -i skylines-db-1 pg_restore \
 PostGIS 3.x moved raster to a separate `postgis_raster` extension. Options:
 
 **Option A: Enable postgis_raster and restore elevations**
+
 ```bash
 docker exec skylines-db-1 psql -U skylines -d skylines -c "CREATE EXTENSION IF NOT EXISTS postgis_raster;"
 # Then restore elevations table separately
 ```
 
 **Option B: Skip elevations, regenerate from SRTM**
+
 - App treats missing elevations gracefully (returns None)
 - Can regenerate incrementally or write import script
 - Recommended for initial upgrade

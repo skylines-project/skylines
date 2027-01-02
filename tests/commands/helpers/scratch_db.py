@@ -38,6 +38,7 @@ def create_scratch_database(name, with_extensions=True):
         try:
             cur = conn.cursor()
             cur.execute("CREATE EXTENSION IF NOT EXISTS postgis")
+            cur.execute("CREATE EXTENSION IF NOT EXISTS postgis_raster")
             cur.execute("CREATE EXTENSION IF NOT EXISTS fuzzystrmatch")
             cur.close()
         finally:

@@ -172,7 +172,7 @@ jobs:
             -e PGPASSWORD=postgres \
             postgis/postgis:15-3.3 \
             psql -h 127.0.0.1 -U postgres -d skylines_test \
-            -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;"
+            -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS postgis_raster; CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;"
 
       - name: Run tests and check known failures
         run: |
