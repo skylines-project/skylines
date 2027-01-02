@@ -102,6 +102,15 @@ When creating issues: add to board, set Area and Work type, leave Status unset f
 When starting work: set Status to **In Progress** and link a PR.
 When blocked: set Status to **Blocked** with a comment explaining the dependency.
 
+### Issue updates
+
+Always update the linked GitHub issue when starting work, after significant changes, and before every handoff—even when the code is still local:
+
+- Add a progress comment with the scope, branch/worktree or PR, verification performed, and remaining risks or blockers.
+- Keep checklist boxes accurate: check only implemented and verified items, and leave open work unchecked.
+- Link the PR when one exists and synchronize the project board **Status** with the semantics above.
+- State explicitly when work is uncommitted or has no PR; close the issue only after final verification.
+
 ## Common Bug Patterns
 
 - **SQLAlchemy unmapped attributes**: assigning `obj.foo = x` when `foo` isn't a column silently drops the value — no error, nothing persisted
