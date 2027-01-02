@@ -24,3 +24,16 @@
   margin: 0 6px;
   background: #008eda;
 }
+
+.key-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.qr-code {
+  display: block;
+  margin: 0 auto 20px;
+}
