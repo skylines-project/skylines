@@ -102,3 +102,35 @@ def test_get_live_default_max_age(db_session, client):
         assert decode_time(json["flights"][1]["barogram_t"]) == get_fixes_times_seconds(
             expected_fixes
         )
+
+
+def test_get_live_skips_missing_users(db_session, client):
+    """Unknown user ids are skipped instead of 404ing the whole request"""
+    utcnow = datetime(year=2020, month=12, day=20, hour=20)
+
+    john = users.john()
+    fixes = [
+        live_fix.create(john, utcnow - timedelta(hours=age_hour), 10, 20)
+        for age_hour in range(3, 0, -1)
+    ]
+
+    add_fixtures(db_session, john, *fixes)
+
+    with patch("skylines.model.tracking.datetime") as datetime_mock:
+        datetime_mock.utcnow.return_value = utcnow
+
+        res = client.get("/live/{john},999999".format(john=john.id))
+
+        assert res.status_code == 200
+        json = res.json
+
+        assert [pilot["id"] for pilot in json["pilots"]] == [john.id]
+        assert [flight["sfid"] for flight in json["flights"]] == [john.id]
+
+
+def test_get_live_all_users_missing(db_session, client):
+    """If none of the requested users exist, an empty result is returned"""
+    res = client.get("/live/999999,999998")
+
+    assert res.status_code == 200
+    assert res.json == {"flights": [], "pilots": []}
