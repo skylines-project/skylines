@@ -270,31 +270,38 @@ def test_cleanup_user_ips_nulls_old_ips(db_session, app):
     assert jane.login_ip == "10.0.0.4"
 
 
-def test_cleanup_user_ips_skips_null_login_time(db_session, app):
-    """login_ip is kept when login_time IS NULL; already-NULL IPs not counted."""
+def test_cleanup_user_ips_nulls_login_ip_when_login_time_is_null(db_session, app):
+    """With login_time IS NULL, created is the age check for login_ip."""
     from skylines.commands.cleanup import cleanup_user_ips
 
     utcnow = datetime(2026, 12, 15, 12, 0, 0)
     app.config["USER_IP_RETENTION_DAYS"] = 90
 
     old = utcnow - timedelta(days=365)
+    recent = utcnow - timedelta(days=30)
 
-    # old created, but no created_ip and no login_time -> nothing to clear
+    # old account, never logged in -> login_ip cleared via created fallback
     john = users.john(
         created=old, created_ip=None, login_time=None, login_ip="10.0.0.9"
     )
-    add_fixtures(db_session, john)
+    # recent account, never logged in -> login_ip kept
+    jane = users.jane(
+        created=recent, created_ip=None, login_time=None, login_ip="10.0.0.10"
+    )
+    add_fixtures(db_session, john, jane)
 
     with patch("skylines.commands.cleanup.datetime") as dt_mock:
         dt_mock.utcnow.return_value = utcnow
         with app.app_context():
             count = cleanup_user_ips()
 
-    assert count == 0
+    assert count == 1
 
     john = db_session.query(User).filter_by(id=john.id).populate_existing().first()
+    jane = db_session.query(User).filter_by(id=jane.id).populate_existing().first()
     assert john.created_ip is None
-    assert john.login_ip == "10.0.0.9"
+    assert john.login_ip is None
+    assert jane.login_ip == "10.0.0.10"
 
 
 def test_user_ip_retention_rejects_invalid(app):

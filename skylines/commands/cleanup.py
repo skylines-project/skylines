@@ -151,8 +151,9 @@ def cleanup_user_ips():
     """Null user IP columns past retention (no rows are deleted).
 
     created_ip is cleared when created is older than the retention window,
-    login_ip when login_time is older (users without a login_time keep their
-    login_ip).
+    login_ip when login_time is older. Users without a login_time fall back
+    to the account creation time (created) for the age check, so a login_ip
+    is never retained forever.
     """
     cutoff = datetime.utcnow() - user_ip_retention()
     created_count = (
@@ -169,8 +170,17 @@ def cleanup_user_ips():
         )
         .update({User.login_ip: None}, synchronize_session=False)
     )
+    no_login_count = (
+        db.session.query(User)
+        .filter(
+            User.login_ip.isnot(None),
+            User.login_time.is_(None),
+            User.created < cutoff,
+        )
+        .update({User.login_ip: None}, synchronize_session=False)
+    )
     db.session.commit()
-    return created_count + login_count
+    return created_count + login_count + no_login_count
 
 
 @click.group(
