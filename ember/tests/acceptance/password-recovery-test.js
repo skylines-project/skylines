@@ -24,8 +24,8 @@ module('Acceptance | Password Recovery', function (hooks) {
       assert.dom('[data-test-submit-button]').isDisabled();
 
       await fillIn('[data-test-email-input] input', 'foo@bar.com');
-      assert.dom('[data-test-email-input] [data-test-validation-message]').hasText('This email address is unknown.');
-      assert.dom('[data-test-submit-button]').isDisabled();
+      assert.dom('[data-test-email-input] [data-test-validation-message]').doesNotExist();
+      assert.dom('[data-test-submit-button]').isNotDisabled();
 
       await fillIn('[data-test-email-input] input', 'johnny@dee.com');
       assert.dom('[data-test-email-input] [data-test-validation-message]').doesNotExist();
@@ -39,7 +39,16 @@ module('Acceptance | Password Recovery', function (hooks) {
       assert.ok(user.recoveryKey);
     });
 
-    test('Admin users can request password recovery links', async function (assert) {
+    test('Unknown email addresses receive the same response', async function (assert) {
+      await visit('/users/recover');
+      await fillIn('[data-test-email-input] input', 'foo@bar.com');
+      await click('[data-test-submit-button]');
+      assert.dom('[data-test-error-message]').doesNotExist();
+      assert.dom('[data-test-success-message]').exists();
+      assert.equal(currentURL(), '/users/recover');
+    });
+
+    test('Admin users get the same response as other users', async function (assert) {
       let admin = this.server.create('user', { admin: true });
       let user = this.server.create('user', { email: 'johnny@dee.com' });
 
@@ -48,7 +57,8 @@ module('Acceptance | Password Recovery', function (hooks) {
       await visit('/users/recover');
       await fillIn('[data-test-email-input] input', 'johnny@dee.com');
       await click('[data-test-submit-button]');
-      assert.dom('[data-test-success-message]').includesText('http://skylines.aero/users/recover?key=abc123def');
+      assert.dom('[data-test-success-message]').exists();
+      assert.dom('[data-test-success-message]').doesNotIncludeText('key=');
       assert.equal(currentURL(), '/users/recover');
 
       user.reload();

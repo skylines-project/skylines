@@ -85,12 +85,12 @@ def test_cleanup_recovery_keys_clears_expired(db_session, app):
     app.config["RECOVERY_KEY_TTL_HOURS"] = 24
 
     john = users.john()
-    john.recover_key = 12345
+    john.recover_key = "abc123"
     john.recover_time = utcnow - timedelta(hours=25)  # expired
     john.recover_ip = "10.0.0.1"
 
     jane = users.jane()
-    jane.recover_key = 67890
+    jane.recover_key = "def456"
     jane.recover_time = utcnow - timedelta(hours=1)  # still valid
     jane.recover_ip = "10.0.0.2"
 
@@ -110,7 +110,7 @@ def test_cleanup_recovery_keys_clears_expired(db_session, app):
     assert john.recover_time is None
     assert john.recover_ip is None
 
-    assert jane.recover_key == 67890
+    assert jane.recover_key == "def456"
     assert jane.recover_time == utcnow - timedelta(hours=1)
 
 
@@ -337,7 +337,7 @@ def test_cleanup_all_runs_everything(db_session, app):
     app.config["USER_IP_RETENTION_DAYS"] = 90
 
     john = users.john()
-    john.recover_key = 12345
+    john.recover_key = "abc123"
     john.recover_time = utcnow - timedelta(hours=48)
     john.created = utcnow - timedelta(days=100)
     john.created_ip = "10.1.1.1"

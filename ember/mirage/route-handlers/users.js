@@ -45,8 +45,6 @@ export function register(server) {
   });
 
   server.post('/api/users/recover', function (schema, request) {
-    let { user: currentUser } = getSession(schema);
-
     let json;
     try {
       json = JSON.parse(request.requestBody);
@@ -75,18 +73,11 @@ export function register(server) {
       }
 
       let user = schema.users.findBy({ email });
-      if (!user) {
-        return new Response(422, {}, { error: 'email-unknown' });
+      if (user) {
+        user.update({ recoveryKey: 'abc123def' });
       }
 
-      user.update({ recoveryKey: 'abc123def' });
-
-      if (currentUser?.admin) {
-        let url = `http://skylines.aero/users/recover?key=${user.recoveryKey}`;
-        return { url };
-      } else {
-        return {};
-      }
+      return {};
     }
   });
 }

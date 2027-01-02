@@ -10,7 +10,7 @@ def test_password_recovery_revokes_sessions(db_session, client):
 
     john.generate_recover_key("127.0.0.1")
     db_session.commit()
-    recovery_key = "%x" % john.recover_key
+    recovery_key = john.recover_key
 
     john_tokens = password_grant(client, john.email_address, john.original_password)
     jane_tokens = password_grant(client, jane.email_address, jane.original_password)
