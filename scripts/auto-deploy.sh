@@ -27,16 +27,15 @@ CURRENT=$(cat "$STATE" 2>/dev/null || echo "")
 SHORT="${LATEST:0:7}"
 log "New commit: $SHORT"
 
-# Check CI status via check-runs API (public)
-CI_STATUS=$(curl -s "https://api.github.com/repos/$REPO/commits/$LATEST/check-runs" | \
+# Check CI status via Actions API (public, needs full SHA)
+CI_STATUS=$(curl -s "https://api.github.com/repos/$REPO/actions/runs?head_sha=$LATEST" | \
     python3 -c "
 import sys, json
 data = json.load(sys.stdin)
-runs = data.get('check_runs', [])
-# Find the CI workflow run
+runs = data.get('workflow_runs', [])
 for r in runs:
     if r.get('name') == 'CI':
-        print(r.get('status', '') + '/' + str(r.get('conclusion', '')))
+        print(r.get('status', '') + '/' + str(r.get('conclusion') or ''))
         break
 else:
     print('unknown')
