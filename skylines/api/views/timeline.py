@@ -2,6 +2,7 @@ from flask import Blueprint, request
 from sqlalchemy.orm import subqueryload, contains_eager
 from sqlalchemy.sql.expression import or_
 
+from skylines.api.args import parse_pagination
 from skylines.api.json import jsonify
 from skylines.model.event import Event
 from skylines.model import Flight
@@ -24,8 +25,7 @@ def _list():
 
     query = _filter_query(query, request.args)
 
-    page = request.args.get("page", type=int, default=1)
-    per_page = request.args.get("per_page", type=int, default=50)
+    page, per_page = parse_pagination(request.args)
 
     events = query.limit(per_page).offset((page - 1) * per_page).all()
 

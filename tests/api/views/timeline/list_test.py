@@ -115,3 +115,9 @@ def test_paging(db_session, client):
     res = client.get("/timeline?per_page=40&page=2")
     assert res.status_code == 200
     assert len(res.json["events"]) == 35
+
+
+def test_invalid_paging(client):
+    for query in ("page=0", "page=-1", "per_page=-1", "per_page=0"):
+        res = client.get("/timeline?" + query)
+        assert res.status_code == 400
