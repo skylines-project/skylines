@@ -225,6 +225,70 @@ def test_cleanup_tracking_sessions_preserves_active(db_session, app):
 
 
 # ---------------------------------------------------------------------------
+# cleanup unverified-accounts
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.usefixtures("files_folder")
+def test_cleanup_unverified_accounts_removes_disk_files(db_session, app):
+    """Bulk delete removes the users' physical IGC files from disk."""
+    import os
+
+    from skylines.commands.cleanup import cleanup_unverified_accounts
+    from skylines.lib import files
+    from skylines.model import IGCFile
+    from tests.data import igcs
+
+    utcnow = datetime(2026, 12, 15, 12, 0, 0)
+    app.config["UNVERIFIED_ACCOUNT_TTL_HOURS"] = 168
+
+    with open(igcs.simple_path, "rb") as f:
+        filename = files.add_file("simple.igc", f)
+    assert os.path.isfile(files.filename_to_path(filename))
+
+    # unverified account past the TTL (7 days) -> deleted with its files
+    john = users.john(created=utcnow - timedelta(days=8), email_verified=False)
+    add_fixtures(db_session, john)
+    add_fixtures(db_session, igcs.simple(owner=john, filename=filename))
+
+    # verified account of the same age -> preserved
+    jane = users.jane(created=utcnow - timedelta(days=8), email_verified=True)
+    add_fixtures(db_session, jane)
+
+    with patch("skylines.commands.cleanup.datetime") as dt_mock:
+        dt_mock.utcnow.return_value = utcnow
+        with app.app_context():
+            count = cleanup_unverified_accounts()
+
+    assert count == 1
+    assert db_session.query(User).filter_by(id=john.id).first() is None
+    assert db_session.query(User).filter_by(id=jane.id).first() is not None
+    assert db_session.query(IGCFile).count() == 0
+    assert not os.path.isfile(files.filename_to_path(filename))
+
+
+def test_cleanup_unverified_accounts_skips_club_owners(db_session, app):
+    """Users who own clubs are not deleted (User.delete() would refuse)."""
+    from skylines.commands.cleanup import cleanup_unverified_accounts
+    from skylines.model import Club
+
+    utcnow = datetime(2026, 12, 15, 12, 0, 0)
+    app.config["UNVERIFIED_ACCOUNT_TTL_HOURS"] = 168
+
+    john = users.john(created=utcnow - timedelta(days=8), email_verified=False)
+    add_fixtures(db_session, john)
+    add_fixtures(db_session, Club(name="Test Club", owner_id=john.id))
+
+    with patch("skylines.commands.cleanup.datetime") as dt_mock:
+        dt_mock.utcnow.return_value = utcnow
+        with app.app_context():
+            count = cleanup_unverified_accounts()
+
+    assert count == 0
+    assert db_session.query(User).filter_by(id=john.id).first() is not None
+
+
+# ---------------------------------------------------------------------------
 # cleanup user-ips
 # ---------------------------------------------------------------------------
 

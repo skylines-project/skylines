@@ -5,7 +5,8 @@ import click
 from flask import current_app
 
 from skylines.database import db
-from skylines.model import Event, RefreshToken, TrackingSession, User
+from skylines.lib import files
+from skylines.model import Club, Event, IGCFile, RefreshToken, TrackingSession, User
 
 log = logging.getLogger(__name__)
 
@@ -116,17 +117,36 @@ def cleanup_unverified_accounts():
 
     Only deletes accounts where email_verified is FALSE and created
     is older than UNVERIFIED_ACCOUNT_TTL_HOURS (default 7 days).
+
+    Physical IGC files are removed from disk before each chunk is
+    bulk-deleted; the DB cascades alone would orphan the files.
+    Users who own clubs are skipped, mirroring User.delete().
     """
     cutoff = datetime.utcnow() - unverified_account_ttl()
-    count = (
-        db.session.query(User)
-        .filter(
-            User.email_verified == False,  # noqa: E712
-            User.created < cutoff,
-        )
-        .delete(synchronize_session=False)
+
+    # club.owner_id is nullable; exclude NULLs so NOT IN keeps matching
+    club_owners = db.session.query(Club.owner_id).filter(Club.owner_id.isnot(None))
+    query = db.session.query(User).filter(
+        User.email_verified == False,  # noqa: E712
+        User.created < cutoff,
+        ~User.id.in_(club_owners),
     )
-    db.session.commit()
+
+    count = 0
+    while True:
+        batch = query.limit(100).all()
+        if not batch:
+            break
+        for user in batch:
+            for row in db.session.query(IGCFile).filter_by(owner_id=user.id):
+                files.delete_file(row.filename)
+        count += (
+            db.session.query(User)
+            .filter(User.id.in_([user.id for user in batch]))
+            .delete(synchronize_session=False)
+        )
+        db.session.commit()
+
     return count
 
 
