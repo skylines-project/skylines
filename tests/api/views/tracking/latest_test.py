@@ -50,6 +50,20 @@ def test_get_latest_default_max_age(db_session, client):
         }
 
 
+def test_get_latest_uses_tracking_callsign(db_session, client):
+    utcnow = datetime(year=2020, month=12, day=20, hour=12)
+    john = users.john(tracking_callsign="TH")
+    latest_fix = live_fix.create(john, utcnow - timedelta(minutes=5), 11, 21)
+    add_fixtures(db_session, john, latest_fix)
+
+    with patch("skylines.model.tracking.datetime") as datetime_mock:
+        datetime_mock.utcnow.return_value = utcnow
+        res = client.get("/tracking/latest.json")
+
+    assert res.status_code == 200
+    assert res.json["fixes"][0]["pilot"]["name"] == "TH"
+
+
 def test_get_latest_jsonp_callback(db_session, client):
     """JSONP wraps the JSON body and keeps non-ASCII pilot names intact"""
     utcnow = datetime(year=2020, month=12, day=20, hour=12)

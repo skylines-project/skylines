@@ -71,7 +71,10 @@ def latest():
         json = dict(
             time=fix.time.isoformat() + "Z",
             location=fix.location.to_wkt(),
-            pilot=dict(id=fix.pilot_id, name=fix.pilot.name),
+            pilot=dict(
+                id=fix.pilot_id,
+                name=fix.pilot.tracking_callsign or fix.pilot.name,
+            ),
         )
 
         optional_attributes = [
