@@ -668,8 +668,8 @@ def _get_near_flights(flight, location, time, max_distance=1000):
                 flight.timestamps[next_larger] - flight.timestamps[next_smaller]
             ).total_seconds()
 
-            point_next = trace[closest]
-            point_prev = trace[closest]
+            point_next = trace[next_larger]
+            point_prev = trace[next_smaller]
 
             point = [
                 point_prev[0] + (point_next[0] - point_prev[0]) * dx,
