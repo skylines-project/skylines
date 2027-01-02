@@ -671,3 +671,12 @@ def test_cli_failed_download_keeps_rows_and_exits_nonzero(
     assert "de" in result.output
     assert Airspace.query().filter_by(country_code="de", name="Old DE").count() == 1
     assert not os.path.exists(os.path.join(app.config["SKYLINES_TEMPORARY_DIR"], "de"))
+
+
+def test_country_filter_is_case_insensitive(db_session, app, airspace_workdir):
+    path = str(airspace_workdir.join("de.txt"))
+    _write(path, VALID_OPENAIR)
+
+    _import_file(app, path, country="DE")
+
+    assert Airspace.query().filter_by(country_code="de", name="New Only").count() == 1

@@ -118,7 +118,9 @@ class AirspaceCommand(object):
                             )
                         )
 
-                    if country and country_code.lower() not in country:
+                    if country and country_code.lower() not in [
+                        c.lower() for c in country
+                    ]:
                         continue
 
                     try:
