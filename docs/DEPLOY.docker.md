@@ -457,24 +457,57 @@ Data is stored in Docker volumes:
 | `caddy_data` | TLS certificates | Recommended |
 | `caddy_config` | Caddy config cache | Low |
 
-### Backup Strategy
+### Database backup and restore
+
+`python manage.py db backup` runs `pg_dump` (custom format,
+`--single-transaction` for a consistent snapshot without locking tables or
+downtime) and compresses the dump with zstd. The regenerable `elevations`
+table and the transient `tracking_fixes` partitions are excluded. Dumps are
+written to `/home/skylines/code/backups` in the container, which is the
+`backup_data` volume bind-mounted from `${SKYLINES_BACKUP_DIR:-/srv/skylines/dump}`
+on the host:
 
 ```bash
-# Backup PostgreSQL
-docker compose -f docker-compose.prod.yml exec db \
-  pg_dump -U skylines skylines > backup-$(date +%Y%m%d).sql
-
-# Backup IGC files (find volume mount point)
-docker volume inspect skylines_files_data --format '{{ .Mountpoint }}'
-# Then backup that directory
+# Manual backup -> /srv/skylines/dump/skylines-YYYYMMDD-HHMMSS.dump.zst on the host
+docker compose -f docker-compose.prod.yml exec api \
+  python manage.py db backup
 ```
 
-### Restore from Backup
+Restore decompresses zstd on the fly and runs `pg_restore` into the database
+from `DATABASE_URL` (plain, uncompressed `.dump` files are accepted too).
+Stop the `api` and `worker` services first so no writes hit the database
+during the restore:
 
 ```bash
-# Restore PostgreSQL
-docker compose -f docker-compose.prod.yml exec -T db \
-  psql -U skylines skylines < backup.sql
+docker compose -f docker-compose.prod.yml stop api worker
+
+# --clean drops existing objects before recreating them, --if-exists skips
+# missing ones; omit both when restoring into an empty database
+docker compose -f docker-compose.prod.yml exec api \
+  python manage.py db restore /home/skylines/code/backups/skylines-YYYYMMDD-HHMMSS.dump.zst \
+    --clean --if-exists
+
+docker compose -f docker-compose.prod.yml start api worker
+```
+
+The stack does not delete old dumps. Schedule backups and a 30-day retention
+prune with host cron:
+
+```cron
+# /etc/cron.d/skylines-backup — nightly backup, prune dumps older than 30 days
+0 3 * * * root cd /opt/skylines && docker compose -f docker-compose.prod.yml exec api python manage.py db backup
+0 4 * * * root find /srv/skylines/dump -name 'skylines-*.dump.zst' -mtime +30 -delete
+```
+
+### File backups (IGC uploads)
+
+The database dump does not include uploaded IGC files. Back up the
+`files_data` volume (bind-mounted from `SKYLINES_FILES_DIR`, usually
+`/srv/skylines/files`) with your file-level backup tool:
+
+```bash
+docker volume inspect skylines_files_data --format '{{ .Mountpoint }}'
+# Then backup that directory
 ```
 
 ## Database Migrations
