@@ -5,32 +5,29 @@
 Upgrade production database from `postgis/postgis:12-2.5` to `postgis/postgis:15-3.3`.
 Postgres 12 is EOL since Nov 2024. This upgrade is required before Kubernetes migration (#2764).
 
-- **Database size:** ~31 GB total (23 GB `elevations` raster, ~8 GB actual data)
-- **Estimated downtime:** 30-60 minutes
+- **Database size:** ~8 GB actual data (23 GB `elevations` raster excluded — regenerated from SRTM after upgrade)
+- **Estimated downtime:** 15-30 minutes
 
 ## Pre-upgrade checklist
 
 - [ ] Announce maintenance window to users
 - [ ] Verify latest backup exists in `/srv/skylines/dump/`
-- [ ] Take a full backup including `elevations` (see step 1)
-- [ ] Verify disk space: need ~35 GB free for new data directory
+- [ ] Create fresh backup: `docker exec skylines-api-1 python manage.py db backup`
+- [ ] Verify disk space: need ~15 GB free for new data directory
 - [ ] Pull new image: `docker pull postgis/postgis:15-3.3`
 
 ## Upgrade procedure
 
-### Step 1: Full backup (including elevations)
+### Step 1: Full backup (excluding elevations)
 
 ```bash
 # On skylines-new (10.21.40.220)
-# Full dump including elevations — this will be large (~20 GB compressed)
-docker exec skylines-api-1 pg_dump \
-  --host db --port 5432 --username skylines --dbname skylines \
-  --format custom --file /tmp/full-backup.pre-upgrade.dump
+# Elevations are excluded — they will be regenerated from SRTM after upgrade.
+# This keeps the backup small (~4 GB compressed vs ~20 GB with elevations).
+docker exec skylines-api-1 python manage.py db backup
 
-# Copy to host
-mkdir -p /srv/skylines/upgrade
-chmod 777 /srv/skylines/upgrade
-docker cp skylines-api-1:/tmp/full-backup.pre-upgrade.dump /srv/skylines/upgrade/
+# Verify backup landed on host
+ls -la /srv/skylines/dump/
 ```
 
 ### Step 2: Stop application
@@ -62,33 +59,48 @@ docker compose -f docker-compose.prod.yml up -d db
 docker compose -f docker-compose.prod.yml ps db
 ```
 
-### Step 5: Restore data (excluding elevations first)
+### Step 5: Restore data
 
 ```bash
-# Restore without elevations (raster needs special handling in PostGIS 3.x)
+# Restore from the backup created in Step 1.
+# The backup already excludes elevations and tracking_fixes.
+# Decompress and restore:
+zstd -d /srv/skylines/dump/skylines-YYYYMMDD-HHMMSS.dump.zst -o /tmp/restore.dump
 docker exec -i skylines-db-1 pg_restore \
   --username skylines --dbname skylines \
   --no-owner --no-privileges \
-  --exclude-table=elevations \
-  < /srv/skylines/upgrade/full-backup.pre-upgrade.dump
+  < /tmp/restore.dump
+rm /tmp/restore.dump
 ```
 
 ### Step 6: Handle elevations table
 
-PostGIS 3.x moved raster to a separate `postgis_raster` extension. Options:
+PostGIS 3.x moved raster to a separate `postgis_raster` extension. We skip
+elevations in the migration and regenerate from SRTM source data afterward.
+The app treats missing elevations gracefully (returns None for elevation
+lookups). Flights can still be uploaded, viewed, and shared.
 
-**Option A: Enable postgis_raster and restore elevations**
+**During migration:** ensure `postgis_raster` extension exists so the
+`elevations` table schema can be created empty:
 
 ```bash
 docker exec skylines-db-1 psql -U skylines -d skylines -c "CREATE EXTENSION IF NOT EXISTS postgis_raster;"
-# Then restore elevations table separately
 ```
 
-**Option B: Skip elevations, regenerate from SRTM**
+**After migration:** regenerate elevation data using the existing `srtm/`
+scripts. Source data is available at `https://mapgen-data.sigkill.ch/srtm3/`
+(GeoTIFF) or via `srtm/download.sh` (HGT from viewfinderpanoramas.org).
 
-- App treats missing elevations gracefully (returns None)
-- Can regenerate incrementally or write import script
-- Recommended for initial upgrade
+```bash
+# On skylines-new, from the skylines repo checkout:
+cd srtm
+./download.sh   # ~8 GB, several hours
+./extract.sh    # ~15 GB
+./import.sh     # loads into elevations table via raster2pgsql
+```
+
+See `srtm/README.md` for details. Import can also be done incrementally
+for specific regions using the tile naming scheme documented there.
 
 ### Step 7: Run migrations
 
