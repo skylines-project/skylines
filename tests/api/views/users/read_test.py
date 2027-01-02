@@ -22,6 +22,25 @@ def test_read_user(db_session, client):
     }
 
 
+def test_read_own_profile_includes_email(db_session, client):
+    john = users.john()
+    add_fixtures(db_session, john)
+
+    res = client.get("/users/{id}".format(id=john.id), headers=auth_for(john))
+    assert res.status_code == 200
+    assert res.json["email"] == john.email_address
+
+
+def test_read_other_profile_omits_email(db_session, client):
+    john = users.john()
+    jane = users.jane()
+    add_fixtures(db_session, john, jane)
+
+    res = client.get("/users/{id}".format(id=jane.id), headers=auth_for(john))
+    assert res.status_code == 200
+    assert "email" not in res.json
+
+
 def test_following(db_session, client):
     john = users.john()
     jane = users.jane()

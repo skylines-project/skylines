@@ -399,7 +399,7 @@ def mark_user_notifications_read(user):
 def read(user_id):
     user = get_requested_record(User, user_id)
 
-    user_schema = CurrentUserSchema() if user_id == request.user_id else UserSchema()
+    user_schema = CurrentUserSchema() if user.id == request.user_id else UserSchema()
     user_json = user_schema.dump(user).data
 
     if request.user_id:
