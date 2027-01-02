@@ -9,12 +9,6 @@
   grid-template-columns: repeat(3, 32px);
   grid-auto-rows: 32px;
 
-  // Not enough room below the other map buttons, e.g. on phones in landscape mode
-  @media (max-height: 520px) {
-    top: 12px;
-    right: 52px;
-  }
-
   button {
     padding: 0;
 

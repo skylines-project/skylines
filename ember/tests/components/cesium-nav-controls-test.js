@@ -72,11 +72,13 @@ module('Integration | Component | cesium-nav-controls', function (hooks) {
   });
 
   test('buttons move the camera', async function (assert) {
+    assert.dom('[data-test-cesium-nav] button').exists({ count: 9 });
+    assert.dom(button('zoom-in')).doesNotExist();
+    assert.dom(button('zoom-out')).doesNotExist();
+
     let expected = {
       'pan-up': ['rotate', 'right', 0.015],
       'pan-right': ['rotate', 'forward', -0.015],
-      'zoom-in': ['zoomIn', 200],
-      'zoom-out': ['zoomIn', -200],
       reset: ['lookAt', 'center', 0, round(toRadians(-90)), 1000],
     };
 
@@ -124,5 +126,11 @@ module('Integration | Component | cesium-nav-controls', function (hooks) {
 
     await triggerKeyEvent(canvas, 'keydown', 'ArrowUp', { shiftKey: true });
     assert.deepEqual(this.calls[2], ['rotate', 'right', round(toRadians(-10))]);
+
+    await triggerKeyEvent(canvas, 'keydown', '+');
+    assert.deepEqual(this.calls[3], ['zoomIn', 200]);
+
+    await triggerKeyEvent(canvas, 'keydown', '-');
+    assert.deepEqual(this.calls[4], ['zoomIn', -200]);
   });
 });

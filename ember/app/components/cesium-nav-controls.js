@@ -8,7 +8,8 @@ const PAN = 0.15;
 const ANGLE = 10;
 const ZOOM = 0.2;
 
-// In display order, three per row. `step` is smaller while a key is held down.
+// Buttons are in display order, three per row. Zoom stays keyboard-only (`+`/`-`);
+// Cesium already supports scroll and pinch. `step` is smaller while a key is held down.
 const CONTROLS = [
   ['rotate-left', 'Shift+ArrowLeft', 'rotate-left', '', (scene, step) => orbit(scene, ANGLE * step, 0)],
   ['pan-up', 'ArrowUp', 'chevron-up', '', (scene, step) => pan(scene, 0, PAN * step)],
@@ -26,7 +27,7 @@ const CONTROLS = [
 export default class CesiumNavControls extends Component {
   @service intl;
 
-  controls = CONTROLS;
+  controls = CONTROLS.filter(({ id }) => id !== 'zoom-in' && id !== 'zoom-out');
 
   constructor() {
     super(...arguments);
