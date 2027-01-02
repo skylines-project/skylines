@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import Column, func, cast, Float
+from sqlalchemy import Column, func
 from sqlalchemy.types import Integer, Float, String, DateTime
 from sqlalchemy.sql.expression import cast, or_
 from geoalchemy2.types import Geometry, Geography
