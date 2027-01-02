@@ -32,6 +32,14 @@
 		-Server
 	}
 
+	# Reject oversized uploads at the proxy (413), matching Flask's
+	# MAX_CONTENT_LENGTH (50 * 1024 * 1024 bytes) in config/default.py.
+	# Note: Caddy uses request_body/max_size — client_max_body_size is
+	# nginx syntax. MiB (not MB) so both limits are exactly equal.
+	request_body {
+		max_size 50MiB
+	}
+
 	# MapProxy tile server (mapproxy nginx expects the /mapproxy prefix)
 	handle /mapproxy/* {
 		reverse_proxy mapproxy:80
