@@ -34,6 +34,11 @@ export default class MapClickHandler extends Component {
     return this.closestFlight ? this.closestFlight.closestPoint : this.coordinate;
   }
 
+  get geoUri() {
+    let [lon, lat] = toLonLat(this.overlayPosition);
+    return `geo:${lat},${lon}`;
+  }
+
   @action addOverlay(element) {
     this.overlay = new Overlay({ element });
     this.args.map.addOverlay(this.overlay);

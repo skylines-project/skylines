@@ -16,7 +16,8 @@
 }
 
 .nearby-flights-button,
-.location-info-button {
+.location-info-button,
+.maps-link {
   composes: box;
   display: block;
   margin-top: 5px;
@@ -25,6 +26,10 @@
   font: inherit;
   cursor: pointer;
   pointer-events: auto;
+}
+
+.maps-link {
+  text-decoration: none;
 }
 
 .location-info {

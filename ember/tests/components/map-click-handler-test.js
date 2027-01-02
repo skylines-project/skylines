@@ -1,11 +1,44 @@
-import { render } from '@ember/test-helpers';
+import { render, settled } from '@ember/test-helpers';
 import hbs from 'htmlbars-inline-precompile';
 import { module, test } from 'qunit';
+
+import { run } from '@ember/runloop';
+
+import { fromLonLat } from 'ol/proj';
 
 import { setupRenderingTest } from '../test-helpers';
 
 module('Integration | Component | map-click-handler', function (hooks) {
   setupRenderingTest(hooks);
+
+  test('renders "Open in Maps" link with geo: URI of the clicked location', async function (assert) {
+    let clickHandler;
+    let overlayElement;
+    this.set('map', {
+      on: (event, handler) => {
+        if (event === 'click') {
+          clickHandler = handler;
+        }
+      },
+      // ol/Overlay moves the element into its own container div
+      addOverlay: overlay => {
+        overlayElement = overlay.getElement();
+      },
+      removeOverlay: () => {},
+    });
+
+    await render(hbs`<MapClickHandler @map={{this.map}} />`);
+
+    run(() => clickHandler({ coordinate: fromLonLat([8.5, 50]) }));
+    await settled();
+
+    let link = overlayElement.querySelector('a');
+    assert.dom(link).hasText('Open in Maps');
+
+    let [lat, lon] = link.getAttribute('href').slice(4).split(',').map(Number);
+    assert.ok(Math.abs(lat - 50) < 1e-9, `latitude in geo: URI (${lat})`);
+    assert.ok(Math.abs(lon - 8.5) < 1e-9, `longitude in geo: URI (${lon})`);
+  });
 
   test('3D hides original overlays but not the synchronized clone', async function (assert) {
     await render(hbs`
