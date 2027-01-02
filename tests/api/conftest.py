@@ -1,4 +1,7 @@
+import os
+
 import pytest
+import redis
 from werkzeug.datastructures import Headers
 
 from flask import Response, json
@@ -44,3 +47,19 @@ class ApiResponse(Response):
 def client(app):
     with app.test_client(use_cookies=False) as client:
         yield client
+
+
+def _clear_rate_limits():
+    client = redis.Redis.from_url(
+        os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+    )
+    keys = list(client.scan_iter(match="rate_limit:*"))
+    if keys:
+        client.delete(*keys)
+
+
+@pytest.fixture(autouse=True)
+def clear_rate_limits():
+    _clear_rate_limits()
+    yield
+    _clear_rate_limits()
