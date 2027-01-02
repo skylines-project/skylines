@@ -13,6 +13,7 @@ from skylines.api.json import jsonify
 from skylines.database import db
 from skylines.api.oauth import oauth
 from skylines.lib.dbutil import get_requested_record
+from skylines.lib.rate_limit import rate_limit
 from skylines.model import User, Flight, Follower, Location, Notification, Event
 from skylines.model.notification import (
     create_new_user_event,
@@ -52,6 +53,7 @@ def _list():
 
 
 @users_blueprint.route("/users", methods=["POST"], strict_slashes=False)
+@rate_limit("signup")
 def new_post():
     json = request.get_json()
     if json is None:
@@ -93,6 +95,7 @@ def new_post():
 
 
 @users_blueprint.route("/users/recover", methods=["POST"])
+@rate_limit("recover")
 @oauth.optional()
 def recover_post():
     json = request.get_json()
@@ -234,6 +237,7 @@ def verify_get():
 
 
 @users_blueprint.route("/users/resend-verification", methods=["POST"])
+@rate_limit("resend-verification")
 @oauth.required()
 def resend_verification_post():
     user = User.get(request.user_id)
@@ -296,6 +300,7 @@ def recover_step2_post(json):
 
 
 @users_blueprint.route("/users/check-email", methods=["POST"])
+@rate_limit("check-email")
 @oauth.optional()
 def check_email():
     current_user = User.get(request.user_id) if request.user_id else None

@@ -14,6 +14,7 @@ from oauthlib.oauth2.rfc6749.tokens import random_token_generator
 
 from skylines.database import db
 from skylines.model import User, Client, RefreshToken, AccessToken
+from skylines.lib.rate_limit import rate_limit
 from skylines.lib.types import is_bytes
 
 
@@ -178,7 +179,20 @@ oauth = CustomProvider()
 oauth._validator = CustomRequestValidator()
 
 
+def _oauth_rate_limit_key(req):
+    """Rate limit only password grants (brute-force target).
+
+    Refresh token grants are legitimate session maintenance — many pilots
+    behind one NAT (gliding clubs) refresh simultaneously. Returning None
+    skips rate limiting for these requests.
+    """
+    if req.form.get("grant_type") == "refresh_token":
+        return None
+    return req.remote_addr
+
+
 @oauth.blueprint.route("/oauth/token", methods=["POST"])
+@rate_limit("oauth-token", limit=5, window=15 * 60, key_func=_oauth_rate_limit_key)
 @oauth.token_handler
 def access_token(*args, **kwargs):
     return None
