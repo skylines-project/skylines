@@ -1,8 +1,46 @@
-import { render } from '@ember/test-helpers';
+import { render, settled } from '@ember/test-helpers';
 import hbs from 'htmlbars-inline-precompile';
 import { module, test } from 'qunit';
 
 import { setupRenderingTest } from '../test-helpers';
+
+function createMap() {
+  let listeners = {};
+  return {
+    on(type, fn) {
+      listeners[type] = listeners[type] || [];
+      listeners[type].push(fn);
+    },
+    click(event) {
+      (listeners.click || []).forEach(fn => fn(event));
+    },
+    addOverlay() {},
+    removeOverlay() {},
+    getPixelFromCoordinate() {
+      return [0, 0];
+    },
+  };
+}
+
+function createFlights({ closestPoint = [10, 20, 100, 43275], hit = true } = {}) {
+  return {
+    source: {
+      getClosestFeatureToCoordinate() {
+        if (!hit) {
+          return null;
+        }
+
+        return {
+          getGeometry: () => ({ getClosestPoint: () => closestPoint }),
+          get: key => (key === 'sfid' ? 1 : undefined),
+        };
+      },
+    },
+    findBy() {
+      return { id: 1 };
+    },
+  };
+}
 
 module('Integration | Component | map-click-handler', function (hooks) {
   setupRenderingTest(hooks);
@@ -40,5 +78,49 @@ module('Integration | Component | map-click-handler', function (hooks) {
     standardContainer.classList.remove('olcs-hideoverlay');
 
     assert.strictEqual(getComputedStyle(stopEventOverlay).visibility, 'visible', 'original overlay is restored in 2D');
+  });
+
+  test('3D track clicks seek to the closest fix', async function (assert) {
+    this.set('map', createMap());
+    this.set('flights', createFlights());
+    this.set('cesiumEnabled', true);
+    this.set('seekTime', null);
+    this.set('onTimeChange', time => this.set('seekTime', time));
+
+    await render(hbs`
+      <MapClickHandler
+        @map={{this.map}}
+        @flights={{this.flights}}
+        @cesiumEnabled={{this.cesiumEnabled}}
+        @onTimeChange={{this.onTimeChange}}
+      />
+    `);
+
+    this.map.click({ coordinate: [10, 20] });
+    await settled();
+
+    assert.strictEqual(this.seekTime, 43275, 'seeks to the clicked track time');
+  });
+
+  test('2D track clicks leave hover seeking unchanged', async function (assert) {
+    this.set('map', createMap());
+    this.set('flights', createFlights());
+    this.set('cesiumEnabled', false);
+    this.set('seekTime', null);
+    this.set('onTimeChange', time => this.set('seekTime', time));
+
+    await render(hbs`
+      <MapClickHandler
+        @map={{this.map}}
+        @flights={{this.flights}}
+        @cesiumEnabled={{this.cesiumEnabled}}
+        @onTimeChange={{this.onTimeChange}}
+      />
+    `);
+
+    this.map.click({ coordinate: [10, 20] });
+    await settled();
+
+    assert.strictEqual(this.seekTime, null, 'does not seek from the 2D click handler');
   });
 });

@@ -68,6 +68,11 @@ export default class MapClickHandler extends Component {
     this.closestFlight = this.findClosestFlightPoint(this.coordinate);
     this.locationData = null;
 
+    // 3D disables hover seeking, so a track click must set the playback time.
+    if (this.args.cesiumEnabled && this.closestFlight && this.args.onTimeChange) {
+      this.args.onTimeChange(this.closestFlight.closestPoint[3]);
+    }
+
     this.showCircle(this.overlayPosition);
 
     // stop bubbeling
