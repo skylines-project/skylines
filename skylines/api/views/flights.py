@@ -812,7 +812,7 @@ def delete(flight_id):
     flight = get_requested_record(Flight, flight_id, joinedload=[Flight.igc_file])
 
     current_user = User.get(request.user_id)
-    if not flight.is_writable(current_user):
+    if not flight.may_delete(current_user):
         abort(403)
 
     files.delete_file(flight.igc_file.filename)
