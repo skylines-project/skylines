@@ -39,8 +39,9 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: skylines
     healthcheck:
-      test: pg_isready -U postgres
+      test: pg_isready -U postgres -d skylines
       interval: 5s
       timeout: 5s
       retries: 10
