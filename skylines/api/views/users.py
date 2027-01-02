@@ -115,22 +115,19 @@ def recover_step1_post(json):
         return jsonify(error="validation-failed", fields=e.messages), 422
 
     user = User.by_email_address(data["email_address"])
-    if not user:
-        return jsonify(error="email-unknown"), 422
+    if user:
+        user.generate_recover_key(request.remote_addr)
+        db.session.commit()
 
-    user.generate_recover_key(request.remote_addr)
-    db.session.commit()
+        try:
+            send_recover_mail(user)
+        except ServiceUnavailable:
+            current_app.logger.warning(
+                "Failed to send recovery email to %s", user.email_address
+            )
 
-    current_user = User.get(request.user_id) if request.user_id else None
-    if current_user and current_user.admin:
-        url = "https://skylines.aero/users/recover?key=%x" % user.recover_key
-        return jsonify(url=url)
-
-    try:
-        send_recover_mail(user)
-    except ServiceUnavailable:
-        return jsonify(error="mail-service-unavailable"), 503
-
+    # Identical response whether the email exists or not (anti-enumeration),
+    # including when the mail server is down.
     return jsonify()
 
 
@@ -140,7 +137,7 @@ def send_recover_mail(user):
 you have asked to recover your password (from IP %s).  To enter a new
 password, click on the following link:
 
- https://skylines.aero/users/recover?key=%x
+ https://skylines.aero/users/recover?key=%s
 
 The SkyLines Team
 """ % (
@@ -273,7 +270,7 @@ def recover_step2_post(json):
     except ValidationError as e:
         return jsonify(error="validation-failed", fields=e.messages), 422
 
-    user = User.by_recover_key(int(data["recover_key"], base=16))
+    user = User.by_recover_key(data["recover_key"])
     if not user:
         return jsonify(error="recovery-key-unknown"), 422
 

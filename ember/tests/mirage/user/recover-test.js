@@ -28,26 +28,6 @@ module('Mirage | User', function (hooks) {
         assert.ok(user.recoveryKey);
       });
 
-      test('returns the url if the requesting user is an admin', async function (assert) {
-        let admin = this.server.create('user', { admin: true });
-        this.server.create('mirage-session', { user: admin });
-
-        let user = this.server.create('user', { email: 'foo@bar.com' });
-        assert.notOk(user.recoveryKey);
-
-        let response = await fetch('/api/users/recover', {
-          method: 'POST',
-          body: JSON.stringify({ email: 'foo@bar.com' }),
-        });
-        assert.equal(response.status, 201);
-
-        let responsePayload = await response.json();
-        assert.matchJson(responsePayload, { url: 'http://skylines.aero/users/recover?key=abc123def' });
-
-        user.reload();
-        assert.ok(user.recoveryKey);
-      });
-
       test('returns 422 if `email` field is missing', async function (assert) {
         let user = this.server.create('user', { email: 'foo@bar.com' });
         assert.notOk(user.recoveryKey);
@@ -65,15 +45,15 @@ module('Mirage | User', function (hooks) {
         assert.notOk(user.recoveryKey);
       });
 
-      test('returns 422 if email is unknown', async function (assert) {
+      test('returns the same response if email is unknown', async function (assert) {
         let response = await fetch('/api/users/recover', {
           method: 'POST',
           body: JSON.stringify({ email: 'foo@bar.com' }),
         });
-        assert.equal(response.status, 422);
+        assert.equal(response.status, 201);
 
         let responsePayload = await response.json();
-        assert.matchJson(responsePayload, { error: 'email-unknown' });
+        assert.matchJson(responsePayload, {});
       });
     });
 

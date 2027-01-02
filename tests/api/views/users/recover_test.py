@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import email
 import re
+from datetime import datetime
 
 try:
     from unittest.mock import MagicMock, patch
@@ -8,6 +9,7 @@ except ImportError:
     from mock import MagicMock, patch
 
 from skylines.model import User
+from tests.api import auth_for
 from tests.data import add_fixtures, users
 
 
@@ -18,11 +20,31 @@ def _as_text(value):
 
 
 def test_recover_step1_unknown_email(db_session, client):
+    """Unknown emails get the same response as known ones (no enumeration)."""
     add_fixtures(db_session, users.john())
 
     res = client.post("/users/recover", json={"email": "missing@example.com"})
-    assert res.status_code == 422
-    assert res.json == {"error": "email-unknown"}
+    assert res.status_code == 200
+    assert res.json == {}
+
+
+def test_recover_step1_admin_gets_no_recovery_url(db_session, client):
+    """Admins get the same generic response; no recovery URL is exposed."""
+    john = users.john()
+    admin = users.test_admin()
+    add_fixtures(db_session, john, admin)
+
+    smtp = MagicMock()
+    with patch("skylines.api.views.users.smtplib.SMTP", return_value=smtp):
+        res = client.post(
+            "/users/recover",
+            json={"email": john.email_address},
+            headers=auth_for(admin),
+        )
+
+    assert res.status_code == 200
+    assert res.json == {}
+    smtp.sendmail.assert_called_once()
 
 
 def test_recover_step1_sends_mail(db_session, client):
@@ -45,12 +67,12 @@ def test_recover_step1_sends_mail(db_session, client):
 
     # MIMEText encodes the body as base64; decode before reading the key.
     payload = parsed.get_payload(decode=True)
-    match = re.search(rb"key=([0-9a-fA-F]+)", payload)
+    match = re.search(rb"key=([A-Za-z0-9_-]+)", payload)
     assert match is not None
     recovery_key = match.group(1).decode("ascii")
 
     stored = User.get(john.id)
-    assert stored.recover_key == int(recovery_key, 16)
+    assert stored.recover_key == recovery_key
 
 
 def test_recover_step1_sends_mail_with_unicode_name(db_session, client):
@@ -108,7 +130,7 @@ def test_recover_step2_expired_key(db_session, client, app):
     # Backdate the key beyond the TTL
     john.recover_time = datetime.utcnow() - timedelta(hours=48)
     add_fixtures(db_session, john)
-    recovery_key = "%x" % john.recover_key
+    recovery_key = john.recover_key
     password_before = User.get(john.id).password
 
     app.config["RECOVERY_KEY_TTL_HOURS"] = 24
@@ -133,7 +155,7 @@ def test_recover_step2_valid_key_within_ttl(db_session, client, app):
     john = users.john()
     john.generate_recover_key("127.0.0.1")
     add_fixtures(db_session, john)
-    recovery_key = "%x" % john.recover_key
+    recovery_key = john.recover_key
 
     app.config["RECOVERY_KEY_TTL_HOURS"] = 24
 
@@ -148,3 +170,29 @@ def test_recover_step2_valid_key_within_ttl(db_session, client, app):
     assert stored.recover_key is None
     assert stored.recover_time is None
     assert stored.recover_ip is None
+
+
+def test_recover_step2_legacy_hex_key(db_session, client, app):
+    """Pre-migration hex keys (from to_hex() migration) still work.
+
+    The migration converts old integer keys to lowercase hex strings via
+    PostgreSQL to_hex(), matching the old %x email link format.
+    """
+    john = users.john()
+    # Simulate a pre-migration key: integer 0x1a2b3c converted via to_hex()
+    john.recover_key = "1a2b3c"
+    john.recover_time = datetime.utcnow()
+    john.recover_ip = "127.0.0.1"
+    add_fixtures(db_session, john)
+
+    app.config["RECOVERY_KEY_TTL_HOURS"] = 24
+
+    res = client.post(
+        "/users/recover",
+        json={"recoveryKey": "1a2b3c", "password": "new-password"},
+    )
+    assert res.status_code == 200
+
+    stored = User.get(john.id)
+    assert stored.validate_password("new-password")
+    assert stored.recover_key is None

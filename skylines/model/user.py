@@ -1,4 +1,5 @@
 import os
+import secrets
 import struct
 from datetime import datetime
 from hashlib import sha256
@@ -72,7 +73,7 @@ class User(db.Model):
 
     # Password recovery information
 
-    recover_key = db.Column(Integer)
+    recover_key = db.Column(Unicode(64))
     recover_time = db.Column(DateTime)
     recover_ip = db.Column(INET)
 
@@ -272,7 +273,7 @@ class User(db.Model):
             flight.club_id = club_id
 
     def generate_recover_key(self, ip):
-        self.recover_key = struct.unpack("I", os.urandom(4))[0] & 0x7FFFFFFF
+        self.recover_key = secrets.token_urlsafe(32)
         self.recover_time = datetime.utcnow()
         self.recover_ip = ip
         return self.recover_key
