@@ -796,6 +796,30 @@ overrides), the script respects it.
 
 Find digests in GitHub Actions job summaries or the [GHCR package page](https://github.com/skylines-project/skylines/pkgs/container/skylines).
 
+### Configuration file sync
+
+The deploy script only updates the Docker image digest in `.env`. It does **not**
+sync `docker-compose.prod.yml` or `docker/Caddyfile.prod` from the repository.
+When PRs change these files, sync them manually:
+
+```bash
+# From your local repo checkout:
+scp docker-compose.prod.yml root@<prod-host>:/opt/skylines/
+scp docker/Caddyfile.prod root@<prod-host>:/opt/skylines/docker/
+
+# On the prod host, validate and reload:
+cd /opt/skylines
+docker compose -f docker-compose.prod.yml config --quiet  # validate compose
+docker exec skylines-caddy-1 caddy reload --config /etc/caddy/Caddyfile
+```
+
+Changes to `db` or `redis` service definitions (image, command, volumes) require
+a container recreate, not just a reload:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --force-recreate <service>
+```
+
 ### Manual upgrade
 
 For manual deployments without the script:
