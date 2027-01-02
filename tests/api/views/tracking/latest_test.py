@@ -7,6 +7,9 @@ try:
 except ImportError:
     from mock import patch
 from datetime import datetime, timedelta
+
+import pytest
+
 from tests.data import add_fixtures, users, live_fix
 
 
@@ -80,3 +83,59 @@ def test_get_latest_jsonp_callback(db_session, client):
             }
         ]
     }
+
+
+@pytest.mark.parametrize(
+    "callback",
+    [
+        "alert(document.cookie)",
+        "foo;alert(1)",
+        "foo')",
+        'foo";alert(1);//',
+        "foo bar",
+        "foo-bar",
+        "<script>",
+        "foo';alert(1);//",
+        "foo[0]",
+        "foo{bar}",
+        # Prototype pollution / Function constructor access:
+        "constructor.constructor",
+        "constructor",
+        "foo.constructor",
+        "__proto__",
+        "foo.__proto__",
+        "prototype",
+        "foo.prototype",
+        # Trailing newline bypass (regex $ anchor matches before \n):
+        "foo\n",
+        "foo\r\n",
+        # Empty dot-segments:
+        "foo..bar",
+        ".foo",
+        "foo.",
+    ],
+)
+def test_get_latest_jsonp_rejects_malicious_callback(db_session, client, callback):
+    """callback parameter is validated to prevent script injection"""
+    res = client.get("/tracking/latest.json", query_string={"callback": callback})
+    assert res.status_code == 400
+
+
+@pytest.mark.parametrize(
+    "callback",
+    [
+        "foo",
+        "myCb",
+        "my.callback",
+        "my_callback",
+        "my$callback",
+        "jQuery123456789",
+        "app.controllers.flights",
+    ],
+)
+def test_get_latest_jsonp_accepts_valid_callback(db_session, client, callback):
+    """Valid JSONP callback names are accepted"""
+    res = client.get("/tracking/latest.json", query_string={"callback": callback})
+    assert res.status_code == 200
+    assert res.mimetype == "application/javascript"
+    assert res.get_data(as_text=True).startswith(callback + "(")
