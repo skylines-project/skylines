@@ -64,6 +64,25 @@ export default class FlightDetailsTable extends Component {
   @safeComputed('weglideFlightId', id => `${config.WeGlide.web}/flights/${id}`) weglideLink;
 
   @(task(function* () {
+    let headers = Object.assign({}, this.ajax.headers);
+    let response = yield fetch(`/api/flights/${this.flight.id}/igc`, { headers });
+    if (!response.ok) {
+      return;
+    }
+
+    let blob = yield response.blob();
+    let url = URL.createObjectURL(blob);
+    let link = document.createElement('a');
+    link.href = url;
+    link.download = this.flight.igcFile.filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }).drop())
+  downloadIgcTask;
+
+  @(task(function* () {
     let id = this.get('flight.id');
     yield this.ajax.request(`/api/flights/${id}/`, { method: 'DELETE' });
     this.set('showDeleteModal', false);

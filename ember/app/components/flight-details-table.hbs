@@ -175,9 +175,21 @@
   </table>
 
   <p>
-    <a href="/files/{{flight.igcFile.filename}}" title={{flight.igcFile.filename}} class="btn btn-default" data-href-to-ignore>
-      {{svg-jar "download" class="fa-svg large"}} IGC
-    </a>
+    {{#if (eq flight.privacyLevel 2)}}
+      <button
+        type="button"
+        class="btn btn-default"
+        title={{flight.igcFile.filename}}
+        onclick={{action (perform downloadIgcTask)}}
+        data-test-igc-download
+      >
+        {{svg-jar "download" class="fa-svg large"}} IGC
+      </button>
+    {{else}}
+      <a href="/files/{{flight.igcFile.filename}}" title={{flight.igcFile.filename}} class="btn btn-default" data-href-to-ignore>
+        {{svg-jar "download" class="fa-svg large"}} IGC
+      </a>
+    {{/if}}
 
     <span title={{t "pin-button-title"}}>
       <PinButton @flightId={{flight.id}} />

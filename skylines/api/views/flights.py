@@ -1,7 +1,14 @@
 import math
 from datetime import datetime, timedelta
 
-from flask import Blueprint, request, abort, current_app, make_response
+from flask import (
+    Blueprint,
+    request,
+    abort,
+    current_app,
+    make_response,
+    send_from_directory,
+)
 
 from sqlalchemy import func, literal_column
 from sqlalchemy.sql.expression import or_, and_
@@ -538,6 +545,20 @@ def read(flight_id):
         contest_legs=contest_legs,
         phases=phases,
         performance=performance,
+    )
+
+
+@flights_blueprint.route("/flights/<flight_id>/igc", strict_slashes=False)
+@oauth.optional()
+def igc(flight_id):
+    flight = get_requested_record(Flight, flight_id, joinedload=[Flight.igc_file])
+
+    current_user = User.get(request.user_id) if request.user_id else None
+    if not flight.is_viewable(current_user):
+        return jsonify(), 404
+
+    return send_from_directory(
+        current_app.config["SKYLINES_FILES_PATH"], flight.igc_file.filename
     )
 
 

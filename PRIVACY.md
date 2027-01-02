@@ -52,9 +52,9 @@ are described honestly rather than presented as active controls.
 - New flight uploads start as private and become public during verification.
   Flight privacy levels are public, link-only, and private. Public content can
   be copied and redistributed by others.
-- **Raw IGC warning:** `/files/<filename>` currently serves raw files without
-  authentication or a flight-privacy check. Treat raw file URLs as potentially
-  public, including URLs associated with private flights.
+- **Raw IGC files:** `/files/<filename>` serves an IGC only when a related
+  flight is public or link-only. Private IGC downloads go through
+  `/api/flights/<id>/igc` and require permission to view the flight.
 - Recent live-tracking positions can be publicly visible through the live API.
   Tracking data is retained according to the schedule above.
 - WeGlide export is opt-in per upload. When enabled, SkyLines sends the IGC
