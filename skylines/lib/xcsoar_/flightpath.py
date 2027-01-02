@@ -102,6 +102,11 @@ def cumulative_distance(fixes, start_fix, end_fix):
 
 
 def get_elevation(fixes):
+    from flask import current_app
+
+    if not current_app.config.get("ELEVATIONS_ENABLED", True):
+        return [list(fix) for fix in fixes]
+
     shortener = int(max(1, len(fixes) / 1000))
 
     coordinates = [(fix[2]["longitude"], fix[2]["latitude"]) for fix in fixes]
