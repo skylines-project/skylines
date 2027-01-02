@@ -15,8 +15,8 @@ def backup():
     """Create a consistent PostgreSQL backup excluding regenerable tables.
 
     Excludes `elevations` (23 GB, reproducible from SRTM) and `tracking_fixes`
-    (transient, 48h rolling retention). pg_dump uses a consistent snapshot
-    by default (MVCC), so no downtime. Compresses with zstd.
+    (transient, 48h rolling retention). Uses --single-transaction for a
+    consistent snapshot with no downtime. Compresses with zstd.
 
     Output path: BACKUP_DIR env var or /home/skylines/code/backups (default,
     mounted from host via backup_data volume in docker-compose).
@@ -42,6 +42,7 @@ def backup():
         url.database,
         "--format",
         "custom",
+        "--single-transaction",
         "--exclude-table",
         "elevations",
         "--exclude-table",
