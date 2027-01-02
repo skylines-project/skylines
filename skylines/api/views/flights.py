@@ -662,7 +662,9 @@ def _get_near_flights(flight, location, time, max_distance=1000):
             point = trace[closest]
         else:
             # interpolate flight trace between two fixes
-            next_smaller = closest if flight.timestamps[closest] < time else closest - 1
+            next_smaller = (
+                closest if flight.timestamps[closest] <= time else closest - 1
+            )
             next_larger = closest if flight.timestamps[closest] > time else closest + 1
             dx = (time - flight.timestamps[next_smaller]).total_seconds() / (
                 flight.timestamps[next_larger] - flight.timestamps[next_smaller]
