@@ -59,6 +59,10 @@
   margin: 0px;
 }
 
+.cesium-enabled .ol-zoom {
+  display: none;
+}
+
 .ol-attribution:not(.ol-collapsed) {
   background: white;
 }

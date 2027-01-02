@@ -1,4 +1,4 @@
-<div class="relative-fullscreen" ...attributes {{set-map-target this.map}}>
+<div class="relative-fullscreen {{if cesiumEnabled 'cesium-enabled'}}" ...attributes {{set-map-target this.map}}>
   <BackgroundLayers @map={{map}} />
   <LayerSwitcher @map={{map}} />
   <MapClickHandler
