@@ -27,6 +27,12 @@ SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 1800}
 # time-partitioned, row delete otherwise).
 TRACKING_RETENTION_HOURS = int(os.getenv("TRACKING_RETENTION_HOURS", "48"))
 
+# Enable elevation lookups for tracking fixes. Set to False when the
+# elevations table is empty (e.g. after a database migration, before SRTM
+# data is re-imported). PostGIS raster functions have ~100-300ms per-call
+# overhead even on empty tables, which blocks tracking fix ingest.
+ELEVATIONS_ENABLED = os.getenv("ELEVATIONS_ENABLED", "true").lower() == "true"
+
 # Retention window for user IP addresses (users.created_ip / users.login_ip),
 # in days. `manage.py cleanup user-ips` nulls IPs whose reference timestamp
 # (created / login_time) is older than this.
