@@ -4,6 +4,7 @@ from sqlalchemy.sql.expression import or_
 
 import pytz
 
+from skylines.api.args import parse_pagination
 from skylines.api.json import jsonify
 from skylines.database import db
 from skylines.api.oauth import oauth
@@ -48,8 +49,7 @@ def _list():
 
     query = _filter_query(query, request.args)
 
-    page = request.args.get("page", type=int, default=1)
-    per_page = request.args.get("per_page", type=int, default=50)
+    page, per_page = parse_pagination(request.args)
 
     query = query.limit(per_page)
     query = query.offset((page - 1) * per_page)

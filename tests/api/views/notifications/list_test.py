@@ -44,3 +44,13 @@ def test_list_all(db_session, client):
             )
         }
     )
+
+
+def test_invalid_paging(db_session, client):
+    john = users.john()
+    db_session.add(john)
+    db_session.commit()
+
+    for query in ("page=0", "page=-1", "per_page=-1", "per_page=0"):
+        res = client.get("/notifications?" + query, headers=auth_for(john))
+        assert res.status_code == 400
