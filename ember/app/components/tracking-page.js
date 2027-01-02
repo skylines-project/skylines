@@ -117,8 +117,12 @@ export default class extends Component {
         .then(data => {
           updateFlight(flights, data);
         })
-        .catch(() => {
-          // ignore update errors
+        .catch(error => {
+          if (error.status === 404) {
+            // No active tracking data — stop polling for this flight
+            flights.removeObject(flight);
+          }
+          // ignore other update errors
         });
     });
   }

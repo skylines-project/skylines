@@ -101,10 +101,11 @@ def _parse_fix(pilot):
                 "`cog` (course over ground) has to be an integer value in degrees."
             )
 
-        if not 0 <= fix.track < 360:
+        if not 0 <= fix.track <= 360:
             raise BadRequest(
                 "`cog` (course over ground) has to be a valid angle between 0 and 360 degrees."
             )
+        fix.track = fix.track % 360
 
     if fix.location_wkt is not None:
         fix.elevation = Elevation.get(fix.location_wkt)
