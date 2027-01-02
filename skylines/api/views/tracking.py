@@ -95,7 +95,11 @@ def latest():
 @tracking_blueprint.route("/tracking/<user_ids>", strict_slashes=False)
 @tracking_blueprint.route("/live/<user_ids>", strict_slashes=False)
 def read(user_ids):
-    pilots = get_requested_record_list(User, user_ids, joinedload=[User.club])
+    pilots = get_requested_record_list(
+        User, user_ids, missing_ok=True, joinedload=[User.club]
+    )
+    if not pilots:
+        abort(404)
 
     color_gen = color.generator()
     for pilot in pilots:

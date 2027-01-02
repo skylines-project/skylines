@@ -59,7 +59,7 @@ def _parse_id_list(ids):
     return out
 
 
-def get_requested_record_list(model, ids, **kw):
+def get_requested_record_list(model, ids, missing_ok=False, **kw):
     """Similar to get_requested_record(), but expects a
     comma-separated list of ids, and returns a list of (unique)
     records."""
@@ -68,11 +68,11 @@ def get_requested_record_list(model, ids, **kw):
     q = model.query().filter(model.id.in_(ids))
     q = _patch_query(q, **kw)
     records = {record.id: record for record in q}
-    if len(records) != len(ids):
+    if len(records) != len(ids) and not missing_ok:
         raise NotFound(
             description=(
                 "Sorry, {num_missing} of the requested records ({ids}) do not exist in our database."
             ).format(num_missing=(len(ids) - len(records)), ids=ids)
         )
 
-    return [records[id] for id in ids]
+    return [records[id] for id in ids if id in records]
