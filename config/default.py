@@ -18,6 +18,13 @@ EMAIL_FROM = "SkyLines <no-reply@skylines.aero>"
 # This should probably be changed for a multi-threaded production server
 CACHE_TYPE = "simple"
 
+# Max request body size (IGC uploads); larger bodies get a 413 from Flask.
+# Keep in sync with request_body max_size in docker/Caddyfile.prod.
+# Note: with Werkzeug 0.15.x, this only applies to requests with a
+# Content-Length header — chunked transfer encoding bypasses this cap.
+# The Caddy request_body limit is the authoritative cap for chunked bodies.
+MAX_CONTENT_LENGTH = 50 * 1024 * 1024  # 50 MiB
+
 SQLALCHEMY_DATABASE_URI = "postgresql:///skylines"
 SQLALCHEMY_TRACK_MODIFICATIONS = False
 SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 1800}

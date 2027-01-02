@@ -336,3 +336,23 @@ def test_upload_with_weglide(db_session, client):
             ),
         }
     )
+
+
+def test_upload_exceeds_max_content_length(db_session, client, monkeypatch):
+    john = users.john()
+    db_session.add(john)
+    db_session.commit()
+
+    # Shrink the limit so any real upload exceeds it
+    monkeypatch.setitem(client.application.config, "MAX_CONTENT_LENGTH", 1)
+
+    data = dict(
+        pilotId=john.id,
+        pilotName="test",
+        files=(igcs.simple_path,),
+    )
+
+    res = client.post("/flights/upload", headers=auth_for(john), data=data)
+    assert res.status_code == 413
+    assert res.is_json
+    assert "message" in res.json
