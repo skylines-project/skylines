@@ -121,7 +121,7 @@ jobs:
 
     services:
       db:
-        image: postgis/postgis:12-2.5
+        image: postgis/postgis:15-3.3
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -170,7 +170,7 @@ jobs:
         run: |
           docker run --rm --network host \
             -e PGPASSWORD=postgres \
-            postgis/postgis:12-2.5 \
+            postgis/postgis:15-3.3 \
             psql -h 127.0.0.1 -U postgres -d skylines_test \
             -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;"
 

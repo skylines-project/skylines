@@ -66,7 +66,7 @@ x-app: &app
 
 services:
   db:
-    image: postgis/postgis:12-2.5
+    image: postgis/postgis:15-3.3
     volumes:
       - postgres_data:/var/lib/postgresql/data
     environment:
