@@ -17,7 +17,7 @@ export default class SearchRoute extends Route {
     this.set('searchTextService.text', searchText);
 
     if (searchText) {
-      return this.ajax.request(`/api/search?text=${searchText}`);
+      return this.ajax.request(`/api/search?text=${encodeURIComponent(searchText)}`);
     }
   }
 
