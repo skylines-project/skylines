@@ -875,6 +875,11 @@ def delete_comment(flight_id, comment_id):
 
 
 def get_elevations_for_flight(flight):
+    from flask import current_app
+
+    if not current_app.config.get("ELEVATIONS_ENABLED", True):
+        return []
+
     cached_elevations = cache.get("elevations_" + flight.__repr__())
     if cached_elevations:
         return cached_elevations
