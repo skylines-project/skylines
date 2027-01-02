@@ -1,120 +1,58 @@
 #!/usr/bin/env bash
-# Auto-deploy script for SkyLines production.
-# Checks for new images on GHCR and deploys if CI passed and no migrations.
+# Simple auto-deploy for SkyLines — runs on prod via cron.
+# Uses GitHub API (public, no auth) + GHCR public image tags.
 #
-# Install as cron job on prod server:
-#   */5 * * * * /opt/skylines/scripts/auto-deploy.sh >> /var/log/skylines-auto-deploy.log 2>&1
-#
-# Environment:
-#   SKYLINES_DIR  - Path to repo (default: /opt/skylines)
-#   CHECK_MIGRATIONS - Set to 1 to skip deploys when migrations detected (default: 1)
+# Cron: */5 * * * * /opt/skylines/scripts/auto-deploy.sh >> /var/log/auto-deploy.log 2>&1
 
 set -euo pipefail
 
-readonly SKYLINES_DIR="${SKYLINES_DIR:-/opt/skylines}"
-readonly IMAGE_REGISTRY="ghcr.io/skylines-project/skylines"
-readonly STATE_FILE="${SKYLINES_DIR}/.last-deployed-digest"
-readonly CHECK_MIGRATIONS="${CHECK_MIGRATIONS:-1}"
+DIR="/opt/skylines"
+STATE="$DIR/.last-deployed-sha"
+REPO="skylines-project/skylines"
+IMAGE="ghcr.io/$REPO"
 
-log() {
-    echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] $*"
-}
+log() { echo "[$(date -u '+%H:%M:%S')] $*"; }
 
-die() {
-    log "ERROR: $*"
-    exit 1
-}
+cd "$DIR"
 
-# Get currently deployed digest
-get_current_digest() {
-    if [ -f "$STATE_FILE" ]; then
-        cat "$STATE_FILE"
-    else
-        grep "SKYLINES_IMAGE=" "${SKYLINES_DIR}/.env" 2>/dev/null | cut -d'@' -f2 || echo ""
-    fi
-}
+# Get latest master SHA from GitHub API (public, no auth)
+LATEST=$(curl -s "https://api.github.com/repos/$REPO/commits/master" | \
+    python3 -c "import sys,json; print(json.load(sys.stdin)['sha'])" 2>/dev/null || echo "")
+[ -z "$LATEST" ] && { log "Can't reach GitHub"; exit 0; }
 
-# Get latest image digest from GHCR
-get_latest_digest() {
-    # Use Docker to inspect the latest master image
-    # This requires docker to be logged in to GHCR
-    docker buildx imagetools inspect "${IMAGE_REGISTRY}:master" --format '{{json .Manifest}}' 2>/dev/null | \
-        python3 -c "import sys,json; print(json.load(sys.stdin)['digest'])" 2>/dev/null || \
-    skopeo inspect "docker://${IMAGE_REGISTRY}:master" --format '{{.Digest}}' 2>/dev/null || \
-    echo ""
-}
+CURRENT=$(cat "$STATE" 2>/dev/null || echo "")
+[ "$LATEST" = "$CURRENT" ] && exit 0
 
-# Check if the latest master commit has migrations
-has_migrations() {
-    local sha="$1"
-    cd "$SKYLINES_DIR"
-    git fetch origin master --quiet 2>/dev/null || return 0
-    if git log --name-only --pretty=format:"" -5 "origin/master" 2>/dev/null | grep -q "migrations/versions/"; then
-        return 0  # has migrations
-    fi
-    return 1  # no migrations
-}
+log "New commit: ${LATEST:0:7}"
 
-main() {
-    log "Checking for updates..."
+# Check for migrations
+git fetch origin master --quiet 2>/dev/null || true
+if git log --name-only --pretty=format:"" -3 origin/master 2>/dev/null | grep -q "migrations/versions/"; then
+    log "Migrations detected — skipping (manual deploy required)"
+    echo "$LATEST" > "$STATE"
+    exit 0
+fi
 
-    cd "$SKYLINES_DIR"
+# Pull image tagged with commit SHA (CI pushes sha-<sha> tags)
+SHA_TAG="sha-${LATEST:0:7}"
+log "Pulling $IMAGE:$SHA_TAG"
+if ! docker pull "$IMAGE:$SHA_TAG" --quiet 2>&1; then
+    log "Image not ready yet (CI may still be running) — will retry"
+    exit 0
+fi
 
-    # Get current and latest digests
-    CURRENT=$(get_current_digest)
-    LATEST=$(get_latest_digest)
+DIGEST=$(docker inspect "$IMAGE:$SHA_TAG" --format '{{index .RepoDigests 0}}' | cut -d'@' -f2)
+log "Digest: $DIGEST"
 
-    if [ -z "$LATEST" ]; then
-        log "Could not fetch latest digest — skipping"
-        exit 0
-    fi
+# Deploy
+sed -i "s|SKYLINES_IMAGE=.*|SKYLINES_IMAGE=$IMAGE@$DIGEST|" .env
+docker compose -f docker-compose.prod.yml pull api worker tracking cleanup --quiet 2>&1
+docker compose -f docker-compose.prod.yml up -d --quiet 2>&1
 
-    log "Current: ${CURRENT:-none}"
-    log "Latest:  $LATEST"
+echo "$LATEST" > "$STATE"
 
-    if [ "$CURRENT" = "$LATEST" ]; then
-        log "Already up to date"
-        exit 0
-    fi
-
-    # Check for migrations if enabled
-    if [ "$CHECK_MIGRATIONS" = "1" ]; then
-        git fetch origin master --quiet 2>/dev/null || true
-        if git log --name-only --pretty=format:"" -3 origin/master 2>/dev/null | grep -q "migrations/versions/"; then
-            log "Migrations detected in recent commits — skipping auto-deploy"
-            log "Manual deploy required. Check: git log --name-only origin/master -3"
-            exit 0
-        fi
-    fi
-
-    log "New image available — deploying $LATEST"
-
-    # Sync config files from repo
-    git fetch origin master --quiet 2>/dev/null || true
-    git checkout origin/master -- docker-compose.prod.yml docker/Caddyfile.prod 2>/dev/null || true
-
-    # Run deploy script
-    if [ -f "${SKYLINES_DIR}/scripts/deploy.sh" ]; then
-        "${SKYLINES_DIR}/scripts/deploy.sh" "$LATEST"
-    else
-        # Fallback: manual deploy
-        sed -i "s|SKYLINES_IMAGE=.*|SKYLINES_IMAGE=${IMAGE_REGISTRY}@${LATEST}|" "${SKYLINES_DIR}/.env"
-        docker compose -f docker-compose.prod.yml pull api worker tracking cleanup
-        docker compose -f docker-compose.prod.yml up -d
-    fi
-
-    # Save state
-    echo "$LATEST" > "$STATE_FILE"
-
-    # Verify
-    sleep 10
-    HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://skylines.aero/ || echo "000")
-    if [ "$HTTP_CODE" = "200" ]; then
-        log "Deploy verified — site is up (HTTP $HTTP_CODE)"
-    else
-        log "WARNING: Deploy verification failed (HTTP $HTTP_CODE)"
-        exit 1
-    fi
-}
-
-main "$@"
+# Verify
+sleep 10
+CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://skylines.aero/ || echo "000")
+log "Deploy done — HTTP $CODE"
+[ "$CODE" != "200" ] && exit 1
