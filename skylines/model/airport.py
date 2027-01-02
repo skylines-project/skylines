@@ -66,7 +66,14 @@ class Airport(db.Model):
             date = datetime.utcnow()
 
         location = location.to_wkt_element()
-        distance = func.ST_Distance(cls.location_wkt, location)
+
+        # Use <-> KNN operator instead of ST_Distance for GiST index support.
+        # ST_Distance in ORDER BY forces a full table scan with per-row distance
+        # calculation (~400ms for 23k airports). The <-> operator uses the GiST
+        # index on location_wkt for near-instant nearest-neighbor lookup.
+        # Both return planar distance in SRID units (degrees for EPSG:4326)
+        # for POINT geometries, so distance_threshold semantics are unchanged.
+        distance = cls.location_wkt.op("<->")(location)
 
         airport = (
             db.session.query(cls, distance.label("distance"))
