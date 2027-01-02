@@ -43,6 +43,7 @@ x-app-env: &app-env
   SMTP_SERVER: ${SMTP_SERVER:-localhost}
   EMAIL_FROM: ${EMAIL_FROM:-SkyLines <no-reply@skylines.aero>}
   HOME: /tmp
+  ELEVATIONS_ENABLED: ${ELEVATIONS_ENABLED:-true}
 
 x-app: &app
   image: ${SKYLINES_IMAGE:-ghcr.io/skylines-project/skylines:latest}

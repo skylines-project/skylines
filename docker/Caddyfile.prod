@@ -61,8 +61,8 @@
 	reverse_proxy api:5000 {
 		# Health checks to upstream
 		health_uri /
-		health_interval 30s
-		health_timeout 5s
+		health_interval 10s
+		health_timeout 30s
 
 		# Headers for proper client IP forwarding
 		# Append to X-Forwarded-For (preserving the chain from upstream proxies)
