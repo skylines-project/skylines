@@ -10,9 +10,15 @@
       <BsAlert @type="danger" @dismissible={{false}}>{{error}}</BsAlert>
     {{/if}}
 
-    <p style="margin: 10px 0px 20px;">
-      {{t "your-live-tracking-key"}} <span local-class="tracking-key">{{key}}</span>
-    </p>
+    <div local-class="key-row">
+      <p style="margin: 10px 0px 20px;">
+        {{t "your-live-tracking-key"}} <span local-class="tracking-key">{{key}}</span>
+      </p>
+
+      {{#if key}}
+        <QrCode @value={{key}} local-class="qr-code" />
+      {{/if}}
+    </div>
 
     <form {{action (perform saveTask) on="submit"}}>
       <button class="btn btn-primary btn-block" type="submit" disabled={{saveTask.isRunning}}>
