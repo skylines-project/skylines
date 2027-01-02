@@ -81,6 +81,64 @@ def backup():
     )
 
 
+@manager.command()
+@click.argument("dump_file", type=click.Path(exists=True, dir_okay=False))
+@click.option("--clean", is_flag=True, help="Drop objects before recreating them")
+@click.option(
+    "--if-exists", is_flag=True, help="Skip errors when dropping missing objects"
+)
+def restore(dump_file, clean, if_exists):
+    """Restore a backup created by `db backup` into the configured database.
+
+    Accepts zstd-compressed (.dump.zst, decompressed on the fly) or plain
+    pg_dump custom-format files. Stop the api/worker services first so no
+    writes hit the database during the restore. Use --clean --if-exists to
+    replace the objects of an existing database.
+    """
+    url = db.engine.url
+    cmd = [
+        "pg_restore",
+        "--host",
+        url.host or "localhost",
+        "--port",
+        str(url.port or 5432),
+        "--username",
+        url.username or "postgres",
+        "--dbname",
+        url.database,
+    ]
+    if clean:
+        cmd.append("--clean")
+    if if_exists:
+        cmd.append("--if-exists")
+
+    env = os.environ.copy()
+    if url.password:
+        env["PGPASSWORD"] = url.password
+
+    click.echo("Restoring {} into {}...".format(dump_file, url.database))
+
+    # pg_restore reads the archive from stdin; zstd decompresses on the fly
+    if dump_file.endswith(".zst"):
+        zstd = subprocess.Popen(["zstd", "-dc", dump_file], stdout=subprocess.PIPE)
+        stdin = zstd.stdout
+    else:
+        zstd = None
+        stdin = open(dump_file, "rb")
+
+    pg_restore = subprocess.Popen(cmd, stdin=stdin, stderr=subprocess.PIPE, env=env)
+    stdin.close()
+    _, stderr = pg_restore.communicate()
+    if zstd is not None:
+        zstd.wait()
+
+    if pg_restore.returncode != 0 or (zstd is not None and zstd.returncode != 0):
+        click.echo("Restore failed: {}".format(stderr.decode()), err=True)
+        raise SystemExit(1)
+
+    click.echo("Restore complete.")
+
+
 def _grant_mapserver_access(password=None):
     """Create or update the mapserver role and grant read-only access to GIS tables.
 
