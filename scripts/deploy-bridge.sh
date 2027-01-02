@@ -44,7 +44,7 @@ main() {
 
     # Wait for CI to complete on this SHA
     log "Waiting for CI on ${LATEST_SHA:0:7}..."
-    for i in $(seq 1 60); do
+    for _ in $(seq 1 60); do
         STATUS=$(gh run list --branch master --limit 5 --json status,conclusion,headSha \
             -q ".[] | select(.headSha == \"$LATEST_SHA\") | .status" 2>/dev/null | head -1)
         if [ "$STATUS" = "completed" ]; then
