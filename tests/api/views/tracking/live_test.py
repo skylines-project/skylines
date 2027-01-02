@@ -88,3 +88,64 @@ def test_get_live_filter_by_last_update(db_session, client):
         assert decode_time(json["barogram_t"]) == get_fixes_times_seconds(
             expected_fixes
         )
+
+
+def test_last_update_equal_to_last_point_returns_200(db_session, client):
+    """A poll with last_update at the last point keeps the live trace.
+
+    When no newer fix has arrived, the incremental path is only the linking
+    fix. That is still a live trace, so the JSON endpoint must return 200
+    with the usual payload keys. Unknown pilots and pilots with no live
+    trace still 404.
+    """
+    utcnow = datetime(year=2020, month=12, day=20, hour=20)
+
+    john = users.john()
+    jane = users.jane()
+    fixes = []
+    for age_hour in range(5, 0, -1):
+        time = utcnow - timedelta(hours=age_hour)
+        fixes.append(live_fix.create(john, time, 10 + age_hour * 0.01, 20))
+
+    add_fixtures(db_session, john, jane, *fixes)
+
+    with patch("skylines.model.tracking.datetime") as datetime_mock:
+        datetime_mock.utcnow.return_value = utcnow
+
+        res = client.get("/live/{id}/json".format(id=john.id))
+        assert res.status_code == 200
+        last_update = decode_time(res.json["barogram_t"])[-1]
+
+        res = client.get(
+            "/live/{id}/json?last_update={last_update}".format(
+                id=john.id, last_update=last_update
+            )
+        )
+        assert res.status_code == 200
+        json = res.json
+        assert json["sfid"] == john.id
+        assert set(json) == {
+            "points",
+            "barogram_t",
+            "barogram_h",
+            "elevations",
+            "enl",
+            "geoid",
+            "sfid",
+        }
+        # Frontend ignores updates with fewer than two decoded points.
+        assert len(decode_time(json["barogram_t"])) < 2
+
+        unknown = client.get(
+            "/live/999999/json?last_update={last_update}".format(
+                last_update=last_update
+            )
+        )
+        assert unknown.status_code == 404
+
+        no_trace = client.get(
+            "/live/{id}/json?last_update={last_update}".format(
+                id=jane.id, last_update=last_update
+            )
+        )
+        assert no_trace.status_code == 404

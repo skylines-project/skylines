@@ -162,7 +162,15 @@ def json(user_id):
 
 def _get_flight_path(pilot, threshold=0.001, last_update=None):
     fp = _get_flight_path2(pilot, last_update=last_update)
-    if not fp or len(fp) < 2:
+    # reduce() crashes on an empty path. A full trace needs two points; an
+    # incremental poll may only have the linking fix when nothing newer arrived.
+    if last_update is not None and (not fp or len(fp) < 2):
+        full_fp = _get_flight_path2(pilot)
+        if not full_fp or len(full_fp) < 2:
+            return None
+        if not fp:
+            fp = full_fp[-1:]
+    elif not fp or len(fp) < 2:
         return None
 
     num_levels = 4
