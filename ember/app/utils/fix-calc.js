@@ -66,10 +66,14 @@ export default class FixCalc extends EmberObject {
       time = this.time + dt * (PLAYBACK_SPEED / 1000);
 
       if (time > this.maxEndTime) {
-        this.stopPlayback();
+        time = this.maxEndTime;
       }
 
       this.setTime(time);
+
+      if (time >= this.maxEndTime) {
+        this.stopPlayback();
+      }
     }
   }).drop())
   playbackTask;
