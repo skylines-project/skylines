@@ -7,6 +7,7 @@ import { task, rawTimeout } from 'ember-concurrency';
 
 export default class NotificationCounterService extends Service {
   @service ajax;
+  @service session;
 
   @tracked counter = 0;
   @gt('counter', 0) hasUnread;
@@ -24,11 +25,13 @@ export default class NotificationCounterService extends Service {
 
   @(task(function* () {
     while (true) {
-      try {
-        let { events } = yield this.ajax.request('/api/notifications');
-        this.set('counter', events.filter(it => it.unread).length);
-      } catch (error) {
-        // ignore errors and try again in 60 sec
+      if (this.session.isAuthenticated) {
+        try {
+          let { events } = yield this.ajax.request('/api/notifications');
+          this.set('counter', events.filter(it => it.unread).length);
+        } catch (error) {
+          // ignore errors and try again in 60 sec
+        }
       }
 
       yield rawTimeout(60000);

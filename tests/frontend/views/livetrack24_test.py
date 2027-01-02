@@ -56,6 +56,24 @@ def test_track_sessionless_fix_stores_values(client, pilot, method):
 
 
 @pytest.mark.parametrize("method", ["GET", "POST"])
+def test_track_cog_360_normalized_to_zero(client, pilot, method):
+    response = track(
+        client,
+        method,
+        leolive=1,
+        user=format(pilot.tracking_key, "X"),
+        tm=1577836790,
+        lat="50.5",
+        lon="6.1",
+        cog="360",
+    )
+
+    assert response.status_code == 200
+    fix = TrackingFix.query().one()
+    assert fix.track == 0
+
+
+@pytest.mark.parametrize("method", ["GET", "POST"])
 def test_track_sessionless_fix_without_position(client, pilot, method):
     tm = 1577836790  # 2019-12-31 23:59:50 UTC
     response = track(
@@ -386,7 +404,7 @@ def test_track_crosses_utc_midnight_with_frozen_clock(client, db_session):
                 "tm": "1",
                 "lat": "1",
                 "lon": "2",
-                "cog": "360",
+                "cog": "361",
             },
             400,
             "Bad Request",
