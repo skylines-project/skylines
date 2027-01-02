@@ -1,5 +1,6 @@
 volumes:
   postgres_data:
+  redis_data:
   files_data:
   backup_data:
   mapproxy_cache:
@@ -46,6 +47,9 @@ services:
 
   redis:
     image: redis:8-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
     healthcheck:
       test: redis-cli ping
       interval: 5s

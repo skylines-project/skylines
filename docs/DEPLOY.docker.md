@@ -452,6 +452,7 @@ Data is stored in Docker volumes:
 |--------|----------|-----------------|
 | `postgres_data` | PostgreSQL database | **Critical** |
 | `files_data` | IGC flight files | **Critical** |
+| `redis_data` | Celery broker queue + task results (1-day TTL); may contain PII in task payloads | Low |
 | `mapproxy_cache` | Tile cache | Low (regenerated) |
 | `caddy_data` | TLS certificates | Recommended |
 | `caddy_config` | Caddy config cache | Low |
@@ -740,7 +741,10 @@ WeGlide user ID and birthday. Keep rejected-task logs out of tickets and chat.
 
    `LLEN` covers queued jobs; `HLEN` and `ZCARD` cover deliveries still being
    processed. If any count is non-zero, keep waiting with the old worker
-   running. Do not delete Redis keys or restart Redis—the queue is in memory.
+   running. Draining before worker replacement is still required to avoid
+   **duplicate** execution — with Redis AOF persistence, queued jobs survive
+   restarts and may be redelivered after `visibility_timeout` (default 3600s).
+   Do not delete Redis keys — the queue now persists in the `redis_data` volume.
 
 3. Once all counts are zero, stop the old worker and deploy the new digest:
 
