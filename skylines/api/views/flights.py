@@ -560,8 +560,13 @@ def json(flight_id):
     last_modified = flight.time_modified.strftime("%a, %d %b %Y %H:%M:%S GMT")
     modified_since = request.headers.get("If-Modified-Since")
     etag = request.headers.get("If-None-Match")
+    current_etag = "%s-%s-%s" % (
+        flight.igc_file.md5,
+        flight.competition_id or "",
+        last_modified,
+    )
     if (modified_since and modified_since == last_modified) or (
-        etag and etag == flight.igc_file.md5
+        etag and etag == current_etag
     ):
         return ("", 304)
 
@@ -591,7 +596,7 @@ def json(flight_id):
     )
 
     resp.headers["Last-Modified"] = last_modified
-    resp.headers["Etag"] = flight.igc_file.md5
+    resp.headers["Etag"] = current_etag
     return resp
 
 
