@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import Column, func
+from sqlalchemy import Column, func, cast, Float
 from sqlalchemy.types import Integer, Float, String, DateTime
 from sqlalchemy.sql.expression import cast, or_
 from geoalchemy2.types import Geometry, Geography
@@ -73,7 +73,9 @@ class Airport(db.Model):
         # index on location_wkt for near-instant nearest-neighbor lookup.
         # Both return planar distance in SRID units (degrees for EPSG:4326)
         # for POINT geometries, so distance_threshold semantics are unchanged.
-        distance = cls.location_wkt.op("<->")(location)
+        # Cast to Float — the <-> operator returns double precision, but
+        # GeoAlchemy2 would otherwise wrap the result with ST_AsEWKB().
+        distance = cast(cls.location_wkt.op("<->")(location), Float)
 
         airport = (
             db.session.query(cls, distance.label("distance"))
